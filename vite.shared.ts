@@ -12,6 +12,7 @@ export const appConfig = (appUrl: string) =>
     const env = loadEnv(mode, root, '');
 
     return {
+      base: env.VITE_BASE_PATH || '/',
       plugins: [react()],
       resolve: { alias: { '@': fileURLToPath(new URL('./src', appUrl)) } },
       server: {

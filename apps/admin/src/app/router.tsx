@@ -16,27 +16,30 @@ const merchantRoutes: RouteObject[] = [
   },
 ];
 
-export const router = createBrowserRouter([
-  {
-    path: '/login',
-    lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })),
-  },
-  {
-    element: <RequireAuth />,
-    errorElement: <ErrorScreen />,
-    children: [
-      {
-        element: <AppLayout />,
-        children: [
-          { index: true, element: <HomeRedirect /> },
-          ...SECTIONS.map<RouteObject>(({ path, permission, page }) => ({
-            element: <RequirePermission permission={permission} />,
-            children: [{ path, lazy: page }, ...(path === '/merchants' ? merchantRoutes : [])],
-          })),
-          { path: '*', element: <ErrorScreen kind="notFound" /> },
-        ],
-      },
-    ],
-  },
-  { path: '*', element: <Navigate to="/" replace /> },
-]);
+export const router = createBrowserRouter(
+  [
+    {
+      path: '/login',
+      lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })),
+    },
+    {
+      element: <RequireAuth />,
+      errorElement: <ErrorScreen />,
+      children: [
+        {
+          element: <AppLayout />,
+          children: [
+            { index: true, element: <HomeRedirect /> },
+            ...SECTIONS.map<RouteObject>(({ path, permission, page }) => ({
+              element: <RequirePermission permission={permission} />,
+              children: [{ path, lazy: page }, ...(path === '/merchants' ? merchantRoutes : [])],
+            })),
+            { path: '*', element: <ErrorScreen kind="notFound" /> },
+          ],
+        },
+      ],
+    },
+    { path: '*', element: <Navigate to="/" replace /> },
+  ],
+  { basename: import.meta.env.BASE_URL },
+);

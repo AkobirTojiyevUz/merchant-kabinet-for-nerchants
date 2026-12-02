@@ -27,12 +27,15 @@ const cabinet: RouteObject = {
   ],
 };
 
-export const router = createBrowserRouter([
-  {
-    element: <PublicLayout />,
-    errorElement: <ErrorScreen />,
-    children: [...registrationRoutes, ...authRoutes],
-  },
-  cabinet,
-  { path: '*', element: <Navigate to="/" replace /> },
-]);
+export const router = createBrowserRouter(
+  [
+    {
+      element: <PublicLayout />,
+      errorElement: <ErrorScreen />,
+      children: [...registrationRoutes, ...authRoutes],
+    },
+    cabinet,
+    { path: '*', element: <Navigate to="/" replace /> },
+  ],
+  { basename: import.meta.env.BASE_URL },
+);

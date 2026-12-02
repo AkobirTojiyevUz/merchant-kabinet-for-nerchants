@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { EventTimeline, formatDate, QueryState, useAction } from '@uzcard/ui';
+import { EventTimeline, QueryState, useAction } from '@uzcard/ui';
 import { Alert, Button, Card, Drawer, Flex, Grid, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
