@@ -1,0 +1,107 @@
+import type { InstallmentTerm, ISODate, OfferDocument, ProductCode, ProductStatus } from './domain';
+
+/** Status as the server reports it: stored state with derived suspension already applied. */
+export interface TerminalProduct {
+  status: ProductStatus;
+  reason: TerminalReason | null;
+  reasonParams?: Record<string, string>;
+  updatedAt: ISODate;
+}
+
+export type TerminalReason = 'processing_timeout' | 'mcc_not_allowed' | 'merchant_blocked' | 'offer_expired';
+
+export interface IslamicCondition {
+  term: InstallmentTerm;
+  source: 'default' | 'merchant';
+  status: 'pending' | 'active';
+}
+
+export interface Terminal {
+  tid: string;
+  mid: string;
+  model: string;
+  acquirerBank: string;
+  address: string;
+  mcc: string;
+  branchId: string | null;
+  products: {
+    uzcard: TerminalProduct | null;
+    islamic: (TerminalProduct & { conditions: IslamicCondition[] }) | null;
+  };
+}
+
+export interface TerminalHistoryEntry {
+  at: ISODate;
+  text: string;
+  actor: string | null;
+}
+
+export type Weekday = 'weekdays' | 'saturday' | 'sunday';
+
+/** "10:00–21:00", "off" (day off) or "" (not filled). */
+export type Hours = Record<Weekday, string>;
+
+export interface BranchPhoto {
+  id: string;
+  url: string | null;
+  label: string;
+  status: 'ok' | 'review' | 'rejected';
+}
+
+export type BranchPublication =
+  | { state: 'visible' }
+  | { state: 'archived' }
+  | { state: 'unpublished'; reason: 'merchant_blocked' | 'no_hours' | 'no_location' | 'no_active_terminal' };
+
+export interface Branch {
+  id: string;
+  name: string;
+  shortName: string;
+  city: string;
+  address: string;
+  phone: string | null;
+  description: string | null;
+  hours: Hours;
+  location: { lat: number; lng: number } | null;
+  photos: BranchPhoto[];
+  archived: boolean;
+  terminalIds: string[];
+  publication: BranchPublication;
+}
+
+export type OfferSignatureState = 'signed' | 'awaiting' | 'overdue' | 'archived' | 'notConnected';
+
+export interface OfferRecord {
+  id: string;
+  document: OfferDocument;
+  version: string;
+  effectiveFrom: ISODate;
+  signDeadline: ISODate | null;
+  state: OfferSignatureState;
+  signedAt: ISODate | null;
+  docNumber: string | null;
+  changes: { clause: string; title: string; text: string }[];
+}
+
+export type NotificationType =
+  | 'terminal_error'
+  | 'offer_new_version'
+  | 'new_terminals'
+  | 'branch_unpublished'
+  | 'terminal_active'
+  | 'photo_rejected'
+  | 'logo_approved';
+
+export interface MerchantNotification {
+  id: string;
+  type: NotificationType;
+  actionable: boolean;
+  read: boolean;
+  createdAt: ISODate;
+  /** Interpolation values for the localised title/body (`notifications:type.{type}.*`). */
+  params: Record<string, string>;
+  /** In-app link the CTA opens, e.g. "/cabinet/terminals?tid=10000202". */
+  link: string | null;
+}
+
+export type { ProductCode };

@@ -1,0 +1,46 @@
+{
+  "title": "Operatsiyalar",
+  "titleScoped": "Operatsiyalar · {{branch}}",
+  "subtitle": "Terminallaringiz bo‘yicha muddatli to‘lov savdolari. Ma’lumotlar {{date}} holatiga, sutkada bir marta yangilanadi.",
+  "subtitleScoped": "Siz faqat o‘z filialingizni ko‘rasiz. Ma’lumotlar {{date}} holatiga.",
+  "refundHint": "Qaytarish terminalda, oddiy karta kabi amalga oshiriladi.",
+  "guideLink": "Kassir uchun yo‘riqnoma",
+  "exported": "CSV yuklandi: {{count}} ta operatsiya",
+  "stillUnavailable": "Operatsiyalar hali ham mavjud emas. Keyinroq urinib ko‘ring",
+  "statusAll": "Hammasi",
+  "found_one": "{{count}} ta operatsiya topildi · ma’lumotlar {{date}} holatiga",
+  "found_other": "{{count}} ta operatsiya topildi · ma’lumotlar {{date}} holatiga",
+  "turnover": "{{sales}} ta muvaffaqiyatli, jami {{amount}}",
+  "empty": "Operatsiyalar topilmadi",
+  "periods": {
+    "today": "Bugun",
+    "7": "7 kun",
+    "30": "30 kun",
+    "90": "90 kun",
+    "custom": "O‘z davrim"
+  },
+  "filters": {
+    "period": "Davr",
+    "dates": "Sanalar",
+    "branch": "Filial",
+    "allBranches": "Barcha filiallar",
+    "terminal": "Terminal",
+    "allTerminals": "Barcha terminallar",
+    "product": "Mahsulot",
+    "allProducts": "Barcha mahsulotlar",
+    "rrn": "RRN bo‘yicha qidirish",
+    "rrnPlaceholder": "12 ta raqam"
+  },
+  "columns": {
+    "date": "Sana",
+    "place": "Filial · terminal",
+    "amount": "Summa",
+    "product": "Mahsulot · muddat",
+    "status": "Holat",
+    "card": "Karta"
+  },
+  "unavailable": {
+    "title": "Operatsiyalar vaqtincha yuklanmayapti",
+    "body": "Terminallar, mahsulotlar va hujjatlar odatdagidek ishlayapti. Keyinroq urinib ko‘ring."
+  }
+}

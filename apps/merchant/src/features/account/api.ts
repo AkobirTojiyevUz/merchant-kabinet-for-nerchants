@@ -1,0 +1,30 @@
+import { queryOptions } from '@tanstack/react-query';
+import { unwrap } from '@uzcard/ui';
+import { http } from '@/shared/api';
+import type { ISODate, Me } from '@/shared/types/domain';
+
+export interface AccountSession {
+  id: string;
+  device: string;
+  city: string;
+  lastSeenAt: ISODate;
+  current: boolean;
+}
+
+export interface SessionsInfo {
+  sessions: AccountSession[];
+  lastLogin: { at: ISODate; city: string } | null;
+}
+
+export const accountApi = {
+  updateEmail: (email: string | null) => unwrap(http.put<Me>('/me', { email })),
+  changePassword: (current: string, password: string) =>
+    unwrap(http.post<void>('/me/password', { current, password })),
+  sendTwoFactorCode: (enabled: boolean) =>
+    unwrap(http.post<{ maskedPhone: string }>('/me/2fa/otp', { enabled })),
+  setTwoFactor: (enabled: boolean, code: string) => unwrap(http.post<Me>('/me/2fa', { enabled, code })),
+  sessions: () => unwrap(http.get<SessionsInfo>('/me/sessions')),
+  endOtherSessions: () => unwrap(http.delete<void>('/me/sessions/others')),
+};
+
+export const sessionsQuery = queryOptions({ queryKey: ['me', 'sessions'], queryFn: accountApi.sessions });

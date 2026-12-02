@@ -1,0 +1,36 @@
+.map {
+  position: relative;
+  height: 240px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  overflow: hidden;
+  background-color: var(--color-surface-alt);
+  background-image:
+    linear-gradient(var(--color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}
+
+.hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 28px;
+  color: var(--brand-primary);
+  pointer-events: none;
+}

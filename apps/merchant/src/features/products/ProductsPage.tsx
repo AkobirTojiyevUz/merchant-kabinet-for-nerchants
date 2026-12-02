@@ -1,0 +1,114 @@
+import { PageHeader } from '@uzcard/ui';
+import { Button, Card, Col, Flex, Row, Skeleton, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { StatusBadge } from '@/shared/ui/StatusBadge';
+import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
+import type { ProductTotals } from '@/features/terminals/status';
+import type { ProductSummary } from './types';
+import { useProductData } from './useProductData';
+import styles from './products.module.css';
+
+type Fact = { key: string; label: string; value: string };
+
+function useFacts() {
+  const { t } = useTranslation('products');
+
+  return (code: ProductCode, totals: ProductTotals, summary: ProductSummary | undefined): Fact[] => {
+    const state = {
+      key: 'state',
+      label: t('fact.state'),
+      value: totals.error ? t('fact.errors', { count: totals.error }) : t('fact.noErrors'),
+    };
+    if (code === 'uzcard') {
+      return [
+        {
+          key: 'terminals',
+          label: t('fact.terminals'),
+          value: t('fact.working', { active: totals.active, total: totals.total }),
+        },
+        state,
+        {
+          key: 'more',
+          label: t('fact.more'),
+          value: totals.rejected ? t('fact.rejected', { count: totals.rejected }) : '—',
+        },
+      ];
+    }
+    return [
+      {
+        key: 'terminals',
+        label: t('fact.terminals'),
+        value: totals.connected
+          ? t('fact.connected', { count: totals.connected })
+          : t('fact.suitable', { count: totals.suitable }),
+      },
+      {
+        key: 'offer',
+        label: t('fact.offer'),
+        value: summary?.offerSigned
+          ? t('fact.offerSigned', { version: summary.offerVersion })
+          : t('fact.offerOnConnect'),
+      },
+      state,
+    ];
+  };
+}
+
+export function ProductMark({ code }: { code: ProductCode }) {
+  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'uzcard' ? 'U' : 'I'}</span>;
+}
+
+function ProductCard({ code }: { code: ProductCode }) {
+  const { t } = useTranslation(['products', 'common']);
+  const navigate = useNavigate();
+  const facts = useFacts();
+  const { summary, totals, loading } = useProductData(code);
+  const connected = code === 'uzcard' || (summary?.offerSigned && totals.connected > 0);
+
+  return (
+    <Card className={styles.card}>
+      {loading ? (
+        <Skeleton active />
+      ) : (
+        <Flex vertical gap={16}>
+          <Flex align="center" gap={12} wrap>
+            <ProductMark code={code} />
+            <Typography.Title level={4} style={{ margin: 0, flex: 1 }}>
+              {t(`common:product.${code}`)}
+            </Typography.Title>
+            {summary && <StatusBadge group="productAggregate" value={summary.aggregate} />}
+          </Flex>
+          <Typography.Text type="secondary">{t(`description.${code}`)}</Typography.Text>
+          <div className={styles.facts}>
+            {facts(code, totals, summary).map((f) => (
+              <div key={f.key} className={styles.fact}>
+                <span className="muted">{f.label}</span>
+                <b>{f.value}</b>
+              </div>
+            ))}
+          </div>
+          <Button type="primary" style={{ alignSelf: 'flex-start' }} onClick={() => void navigate(code)}>
+            {connected ? t('open') : t('connect')}
+          </Button>
+        </Flex>
+      )}
+    </Card>
+  );
+}
+
+export function ProductsPage() {
+  const { t } = useTranslation('products');
+  return (
+    <div className="page">
+      <PageHeader title={t('title')} description={t('subtitle')} />
+      <Row gutter={[16, 16]}>
+        {PRODUCTS.map((code) => (
+          <Col key={code} xs={24} xl={12}>
+            <ProductCard code={code} />
+          </Col>
+        ))}
+      </Row>
+    </div>
+  );
+}

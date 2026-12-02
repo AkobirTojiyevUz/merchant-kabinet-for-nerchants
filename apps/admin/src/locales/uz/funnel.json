@@ -1,0 +1,54 @@
+{
+  "title": "Ulanish voronkasi",
+  "filters": {
+    "month": "Oy",
+    "allChannels": "Barcha kanallar",
+    "allRegions": "Barcha hududlar"
+  },
+  "stages": {
+    "title": "Bosqichlar",
+    "overall": "Birinchi sotuvgacha konversiya: {{value}}%",
+    "conversion": "oldingisidan",
+    "median": "mediana",
+    "note": "«Terminallar ishlayapti» bosqichi oferta imzolangan zahoti boshlanadi: terminallarni sozlashni kutish shart emas.",
+    "code": {
+      "started": "Qoralama yoki ro‘yxatdan o‘tish boshlandi",
+      "link_opened": "Havola ochildi / imzogacha yetdi",
+      "offer_signed": "Oferta imzolandi",
+      "terminals_live": "Terminallar ishlayapti",
+      "first_sale": "Birinchi sotuv"
+    }
+  },
+  "duration": {
+    "hours": "{{value}} soat",
+    "days": "{{value}} kun"
+  },
+  "sources": {
+    "title": "Agentlar va kanallar bo‘yicha",
+    "columns": {
+      "source": "Agent / kanal",
+      "drafts": "Qoralamalar",
+      "signed": "Imzolaganlar",
+      "firstSale": "Birinchi sotuv",
+      "stuck": "Tiqilib qolgan"
+    },
+    "aggregate": {
+      "agent": "Agentlar",
+      "bank": "Banklar",
+      "self": "Mustaqil",
+      "landing": "Lending"
+    }
+  },
+  "stuck": {
+    "title": "3 kundan ortiq tiqilib qolganlar",
+    "empty": "Tiqilib qolganlar yo‘q",
+    "days_one": "{{count}} kun",
+    "days_other": "{{count}} kun",
+    "reason": {
+      "key_not_found": "ERI kaliti topilmadi",
+      "certificate_expired": "sertifikat muddati o‘tgan",
+      "no_first_sale": "birinchi sotuv yo‘q"
+    }
+  },
+  "exported": "Voronka hisoboti tayyorlandi"
+}

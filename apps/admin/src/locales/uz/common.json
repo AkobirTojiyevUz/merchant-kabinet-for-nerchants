@@ -1,0 +1,95 @@
+{
+  "app": {
+    "name": "Uzcard admin paneli",
+    "product": "UZCARD Merchant"
+  },
+  "nav": {
+    "funnel": "Voronka",
+    "merchants": "Merchantlar",
+    "monitoring": "Xatolar va solishtirish",
+    "dictionaries": "Oferta, ma’lumotnomalar",
+    "partners": "Agentlar va banklar",
+    "staff": "Xodimlar va rollar",
+    "approvals": "Tasdiqlashlar",
+    "moderation": "Moderatsiya"
+  },
+  "header": {
+    "searchPlaceholder": "STIR, TID, MID yoki telefon bo‘yicha qidirish",
+    "searchNotFound": "«{{query}}» bo‘yicha hech narsa topilmadi",
+    "logout": "Chiqish",
+    "openMenu": "Menyuni ochish"
+  },
+  "status": {
+    "terminal": {
+      "active": "Faol",
+      "pending": "Kutilmoqda",
+      "error": "Xato",
+      "rejected": "Rad etilgan",
+      "suspended": "To‘xtatilgan",
+      "disabled": "O‘chirilgan"
+    },
+    "merchant": {
+      "active": "Faol",
+      "blocked": "Bloklangan"
+    },
+    "offer": {
+      "signing": "Imzolanmoqda",
+      "current": "Amalda",
+      "previous": "Oldingi"
+    },
+    "staff": {
+      "active": "Faol",
+      "session_closed": "Sessiya yopilgan",
+      "blocked": "Bloklangan"
+    },
+    "agent": {
+      "active": "Faol",
+      "blocked": "Bloklangan"
+    },
+    "bank": {
+      "active": "Ulangan",
+      "invited": "Taklif yuborilgan"
+    },
+    "product": {
+      "published": "E’lon qilingan",
+      "draft": "Qoralama"
+    }
+  },
+  "product": {
+    "uzcard": "UZCARD muddatli to‘lov",
+    "islamic": "Islomiy muddatli to‘lov"
+  },
+  "offerDocument": {
+    "platform": "Platforma ofertasi",
+    "uzcard": "«UZCARD muddatli to‘lov» ofertasi",
+    "islamic": "«Islomiy muddatli to‘lov» ofertasi"
+  },
+  "channel": {
+    "agent": "Agent",
+    "bank": "Bank",
+    "self": "Mustaqil",
+    "landing": "Lending"
+  },
+  "region": {
+    "tashkent": "Toshkent",
+    "samarkand": "Samarqand",
+    "bukhara": "Buxoro",
+    "fergana": "Farg‘ona",
+    "andijan": "Andijon",
+    "namangan": "Namangan"
+  },
+  "role": {
+    "admin": "Administrator",
+    "operations": "Operatsiyalar",
+    "moderator": "Moderator",
+    "support": "Qo‘llab-quvvatlash"
+  },
+  "terminalReason": {
+    "whitelist_timeout": "Whitelisting usuli 3 urinishdan keyin javob bermadi",
+    "mcc_stoplist": "MCC {{mcc}} stop-ro‘yxatda",
+    "merchant_blocked": "Merchant bloklangan",
+    "offer_expired": "Oferta muddatida imzolanmagan",
+    "mid_closed": "Protsessing rad etdi: MID bankda yopilgan",
+    "product_api_down": "Mahsulot jamoasi usuli ishlamayapti"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "Profilim va xavfsizlik",
+  "subtitle": "Hisobingiz sozlamalari. Ular siz a’zo bo‘lgan barcha yuridik shaxslarda amal qiladi.",
+  "profile": {
+    "title": "Hisob",
+    "fullName": "F. I. Sh.",
+    "role": "Rol",
+    "login": "Login",
+    "phone": "Telefon",
+    "email": "E-mail",
+    "lastLogin": "Oxirgi kirish",
+    "lastLoginValue": "{{date}} · {{city}}",
+    "note": "Kirish — telefon yoki login va parol orqali. Ikki bosqichli autentifikatsiya yoqilgan bo‘lsa, paroldan keyin SMS-kod so‘raymiz.",
+    "editEmail": "E-mailni o‘zgartirish",
+    "emailSaved": "E-mail saqlandi",
+    "emailPlaceholder": "name@company.uz"
+  },
+  "twoFactor": {
+    "title": "Ikki bosqichli autentifikatsiya",
+    "on": "Yoqilgan · SMS-kod",
+    "off": "O‘chirilgan · faqat parol bilan kirish",
+    "text": "Parolni kiritgandan keyin ikkinchi qadamni so‘raymiz. Usiz kabinetga kirib bo‘lmaydi, hatto parolni begonalar bilib olsa ham.",
+    "otpRow": "SMS-kod (OTP)",
+    "otpRowHint": "Har bir kirishda {{phone}} raqamiga olti xonali kod",
+    "enabledBadge": "Yoqilgan",
+    "enableTitle": "Ikki bosqichli autentifikatsiyani yoqish",
+    "enableHint": "Kod yetib kelishini tekshiramiz: hisob telefoniga SMS yuboramiz.",
+    "disableTitle": "Ikki bosqichli autentifikatsiyani o‘chirish",
+    "disableHint": "O‘chirishni SMS-kod bilan tasdiqlang.",
+    "send": "Kodni {{phone}} raqamiga yuborish",
+    "sent": "Kod yuborildi",
+    "enabled": "Tayyor: kirishda SMS-kod so‘raymiz",
+    "disabled": "Ikki bosqichli autentifikatsiya o‘chirildi"
+  },
+  "password": {
+    "title": "Parol",
+    "change": "Parolni o‘zgartirish",
+    "current": "Joriy parol",
+    "save": "Parolni saqlash",
+    "same": "Yangi parol joriy parol bilan bir xil",
+    "done": "Parol o‘zgartirildi. Boshqa seanslar yakunlandi",
+    "note": "Parol o‘zgargach, boshqa seanslar yakunlanadi. Joriy parolni unutgan bo‘lsangiz — kirish sahifasida SMS-kod orqali tiklang."
+  },
+  "sessions": {
+    "title": "Faol seanslar",
+    "current": "Shu seans",
+    "endOthers": "Boshqalarini yakunlash",
+    "endOthersConfirm": "Shu seansdan boshqa barcha seanslar yakunlansinmi?",
+    "ended": "Boshqa seanslar yakunlandi",
+    "onlyThis": "Boshqa faol seanslar yo‘q"
+  }
+}

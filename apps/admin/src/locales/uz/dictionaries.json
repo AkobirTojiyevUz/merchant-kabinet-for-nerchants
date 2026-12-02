@@ -1,0 +1,95 @@
+{
+  "title": "Oferta va ma’lumotnomalar",
+  "tabs": {
+    "offers": "Oferta versiyalari",
+    "products": "Mahsulotlar",
+    "mcc": "MCC stop-ro‘yxati",
+    "categories": "Merchant toifalari",
+    "templates": "Bildirishnoma shablonlari"
+  },
+  "offers": {
+    "columns": {
+      "version": "Versiya",
+      "effectiveFrom": "Kuchga kiradi",
+      "signDeadline": "Imzolash muddati",
+      "signed": "Imzolaganlar",
+      "status": "Holat",
+      "file": "Hujjat"
+    },
+    "signedWithPending": "{{signed}} / {{unsigned}} tasi imzolamagan",
+    "rule": "Mahsulot ofertasi muddatida imzolanmasa — shu mahsulot to‘xtatiladi; platforma ofertasi imzolanmasa — merchantning barcha mahsulotlari. Imzolangandan keyin hammasi avtomatik tiklanadi.",
+    "newTitle": "Yangi versiya · {{document}}",
+    "version": "Versiya raqami",
+    "versionInvalid": "Versiya formati: 1.2",
+    "versionExists": "Bunday versiya allaqachon bor",
+    "effectiveFrom": "Kuchga kirish sanasi",
+    "signDays": "Imzolash muddati, kun",
+    "file": "Oferta matni (PDF)",
+    "pickPdf": "PDF yuklash",
+    "fileTooLarge": "Fayl 10 MB dan katta",
+    "fileRequired": "Oferta matni bilan PDF yuklang",
+    "notice": "Merchantlar banner va SMS oladi, eslatmalar — 7, 3 va 1 kun oldin. E’lon qilishni ikkinchi xodim tasdiqlaydi.",
+    "readOnly": "Yangi versiyalarni faqat administrator e’lon qila oladi."
+  },
+  "products": {
+    "columns": {
+      "product": "Mahsulot",
+      "terms": "Standart shart",
+      "attachTo": "Ulanish obyekti",
+      "offer": "Oferta",
+      "status": "Holat"
+    },
+    "months": "{{months}} oy",
+    "extra": "+{{months}} oy tanlov bo‘yicha",
+    "rate": "{{rate}}%",
+    "noRate": "foiz stavkasisiz",
+    "attachTo": {
+      "terminal": "Terminal"
+    },
+    "note": "Yangi mahsulot ma’lumotnoma sozlamasi orqali qo‘shiladi va darhol merchant vitrinasida paydo bo‘ladi."
+  },
+  "mcc": {
+    "columns": {
+      "code": "MCC",
+      "description": "Tavsif",
+      "addedAt": "Qo‘shilgan"
+    },
+    "addTitle": "MCC qo‘shish",
+    "code": "MCC, 4 ta raqam",
+    "codeInvalid": "Aynan 4 ta raqam",
+    "duplicate": "MCC allaqachon stop-ro‘yxatda",
+    "description": "Tavsif",
+    "added": "MCC qo‘shildi. U bilan yangi ulanishlar «Rad etilgan» bo‘ladi",
+    "removeConfirm": "MCC {{code}} stop-ro‘yxatdan o‘chirilsinmi?",
+    "removeHint": "Bu MCC bilan yangi ulanishlar yana mumkin bo‘ladi.",
+    "removed": "MCC {{code}} stop-ro‘yxatdan o‘chirildi"
+  },
+  "categories": {
+    "columns": {
+      "ru": "Nomi (RU)",
+      "uz": "Nomi (O‘Z)",
+      "merchants": "Merchantlar"
+    },
+    "nameRu": "Ruscha nomi",
+    "nameUz": "O‘zbekcha nomi",
+    "added": "Toifa qo‘shildi",
+    "removeConfirm": "«{{name}}» toifasi o‘chirilsinmi?",
+    "inUse": "Toifada merchantlar bor — o‘chirib bo‘lmaydi",
+    "removed": "Toifa o‘chirildi"
+  },
+  "templates": {
+    "events": {
+      "terminal_connect_failed": "Terminal: ulanish xatosi",
+      "offer_new_version": "Ofertaning yangi versiyasi",
+      "terminal_live": "Terminal muddatli to‘lovni qabul qilmoqda",
+      "branch_unpublished": "Filial e’lon qilinmagan"
+    },
+    "updatedAt": "{{date}} da o‘zgartirilgan",
+    "textRu": "RU matni",
+    "textUz": "O‘Z matni",
+    "placeholders": "O‘rniga qo‘yiladiganlar — maydonga qo‘shish uchun bosing:",
+    "unknownPlaceholder": "Noma’lum o‘rinbosarlar: {{names}}",
+    "noRelease": "Matnni o‘zgartirish reliz talab qilmaydi.",
+    "saved": "Shablon saqlandi — darhol amal qiladi"
+  }
+}

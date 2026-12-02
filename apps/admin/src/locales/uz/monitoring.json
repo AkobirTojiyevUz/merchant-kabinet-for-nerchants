@@ -1,0 +1,59 @@
+{
+  "title": "Xatolar va solishtirish",
+  "description": "«Xato» holatidagi terminallar, protsessing bilan kunlik solishtirishdagi farqlar va tugallanmagan ro‘yxatdan o‘tishlar.",
+  "whitelist": {
+    "enabled": "Whitelistga ulanishlar: yoqilgan",
+    "paused": "Whitelistga ulanishlar: to‘xtatilgan",
+    "rate": "Protsessing limiti: daqiqasiga {{limit}} ta chaqiruv · hozir {{current}}",
+    "pause": "Barcha ulanishlarni to‘xtatish",
+    "resume": "Ulanishlarni qayta yoqish",
+    "pauseConfirm": "Barcha ulanishlar to‘xtatilsinmi?",
+    "pauseConfirmBody": "Ulanishlar qayta yoqilmaguncha barcha merchantlar uchun protsessingga buyruqlar yuborilmaydi.",
+    "resumeConfirm": "Whitelistga ulanishlar qayta yoqilsinmi?",
+    "pausedToast": "Barcha ulanishlar to‘xtatildi — protsessingga buyruqlar yuborilmaydi",
+    "resumedToast": "Ulanishlar qayta yoqildi"
+  },
+  "kpi": {
+    "errors": "«Xato» holatidagi terminallar",
+    "mismatches": "Solishtirishdagi farqlar",
+    "unfinished": "Tugallanmagan ro‘yxatdan o‘tishlar"
+  },
+  "errors": {
+    "title": "«Xato» holatidagi terminallar",
+    "columns": {
+      "terminal": "Terminal",
+      "merchant": "Merchant",
+      "product": "Mahsulot",
+      "reason": "Sabab",
+      "since": "Qachondan",
+      "actions": "Amallar"
+    },
+    "mid": "MID {{mid}}",
+    "comment": "Izoh",
+    "commentLabel": "Izoh: {{comment}}",
+    "commentTitle": "TID {{tid}} uchun izoh",
+    "commentPlaceholder": "Masalan: bank bilan bog‘landik, javob kutilmoqda",
+    "retrySent": "TID {{tid}}: qayta urinish yuborildi",
+    "pausedHint": "Ulanishlar to‘xtatilgan — qayta urinib bo‘lmaydi",
+    "empty": "Xatolar yo‘q"
+  },
+  "recon": {
+    "title": "Solishtirishdagi farqlar · {{count}}",
+    "ours": "Bizda",
+    "processing": "Protsessingda",
+    "oursState": {
+      "active": "Faol",
+      "disabled": "O‘chirilgan"
+    },
+    "processingState": {
+      "listed": "whitelistda bor",
+      "absent": "whitelistda yo‘q"
+    },
+    "retry": "Ulanishni qayta urinish",
+    "remove": "Bizda olib tashlash (ikkinchi xodim)",
+    "removeTitle": "TID {{tid}} ni whitelistdan olib tashlash",
+    "removeDescription": "{{merchant}} merchantida terminal muddatli to‘lovni qabul qilishni to‘xtatadi.",
+    "retrySent": "Qayta ulanish yuborildi",
+    "empty": "Farqlar yo‘q"
+  }
+}

@@ -1,0 +1,38 @@
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { InstallmentTerm, ProductCode } from '@/shared/types/domain';
+import type { TerminalProduct } from '@/shared/types/entities';
+import type { HistoryEntry } from './types';
+
+/** Human text for a product status reason (code + params from the server). */
+export function useReasonText() {
+  const { t } = useTranslation('terminals');
+  return useCallback(
+    (state: TerminalProduct | null) =>
+      state?.reason ? t(`reason.${state.reason}`, { mcc: '', ...state.reasonParams }) : null,
+    [t],
+  );
+}
+
+export function useTermLabel() {
+  const { t } = useTranslation('terminals');
+  return useCallback((term: InstallmentTerm) => t('conditions.term', { count: term }), [t]);
+}
+
+export function useProductName() {
+  const { t } = useTranslation('common');
+  return useCallback((product: ProductCode) => t(`product.${product}`), [t]);
+}
+
+export function useHistoryText() {
+  const { t } = useTranslation('terminals');
+  const productName = useProductName();
+  return useCallback(
+    ({ event, params }: HistoryEntry) =>
+      t(`history.${event}`, {
+        ...params,
+        product: params.product ? productName(params.product as ProductCode) : '',
+      }),
+    [t, productName],
+  );
+}

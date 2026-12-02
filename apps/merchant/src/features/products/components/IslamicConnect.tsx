@@ -1,0 +1,185 @@
+import { useQuery } from '@tanstack/react-query';
+import { Pill } from '@uzcard/ui';
+import { Alert, Button, Card, Checkbox, Descriptions, Flex, Skeleton, Table, Typography } from 'antd';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { terminalsApi } from '@/features/terminals/api';
+import { useProductChange, useTerminalRights } from '@/features/terminals/hooks';
+import { useTermLabel } from '@/features/terminals/labels';
+import { DEFAULT_TERM } from '@/features/terminals/status';
+import type { PreviewRow, TerminalRow } from '@/features/terminals/types';
+import { useMerchantId } from '@/shared/session/useSession';
+import type { InstallmentTerm } from '@/shared/types/domain';
+import type { ProductInfo } from '../types';
+import styles from '../products.module.css';
+
+interface Props {
+  info: ProductInfo;
+  terminals: TerminalRow[];
+  /** Already connected somewhere: «Подключить на других терминалах». */
+  more: boolean;
+  onDone: () => void;
+}
+
+/**
+ * Islamic installment on one screen: terms, eligible terminals (decided by the
+ * server's preview) and a single signature that also accepts the product offer
+ * on the first connection.
+ */
+export function IslamicConnect({ info, terminals, more, onDone }: Props) {
+  const { t } = useTranslation(['products', 'common', 'terminals']);
+  const merchantId = useMerchantId();
+  const termLabel = useTermLabel();
+  const rights = useTerminalRights();
+  const [terms, setTerms] = useState<InstallmentTerm[]>(info.terms.filter((x) => x <= 6));
+  const [picked, setPicked] = useState<string[] | null>(null);
+
+  const allTids = useMemo(() => terminals.map((x) => x.tid), [terminals]);
+  const request = { action: 'connect' as const, product: 'islamic' as const, tids: allTids };
+  const preview = useQuery({
+    queryKey: ['terminals', merchantId, 'preview', request],
+    queryFn: () => terminalsApi.preview(merchantId, request),
+  });
+
+  const offer = preview.data?.offerRequired;
+  const offerItem = offer ? `${t('common:offerDocument.islamic')} v${offer.version}` : undefined;
+  const change = useProductChange(offerItem);
+
+  const rows = preview.data?.rows ?? [];
+  const eligible = rows.filter((r) => !r.skip).map((r) => r.tid);
+  const selected = picked ?? eligible;
+  const termsText = [...terms].sort((a, b) => a - b).join(', ');
+
+  const submit = () =>
+    change.mutate(
+      {
+        action: 'connect',
+        product: 'islamic',
+        tids: selected,
+        terms: terms.filter((x) => x !== DEFAULT_TERM),
+      },
+      { onSuccess: onDone },
+    );
+
+  const limits = info.issuerLimits
+    .map((l) => t('wizard.issuerLimit', { bank: l.bank, term: l.maxTerm }))
+    .join(', ');
+
+  return (
+    <div className={styles.layout}>
+      <Card title={more ? t('wizard.titleMore') : t('wizard.titleFirst')}>
+        <Flex vertical gap={20}>
+          <Typography.Text type="secondary">{t('wizard.subtitle')}</Typography.Text>
+
+          <Flex vertical gap={8}>
+            <Typography.Text strong>{t('wizard.stepTerms')}</Typography.Text>
+            <Checkbox.Group<InstallmentTerm>
+              value={terms}
+              onChange={(next) => setTerms([...new Set([DEFAULT_TERM, ...next])])}
+              style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
+              options={info.terms.map((term) => ({
+                value: term,
+                disabled: term === DEFAULT_TERM,
+                label: (
+                  <span>
+                    {termLabel(term)}
+                    <span className="muted">
+                      {' · '}
+                      {term === DEFAULT_TERM ? t('wizard.default') : t('wizard.rate')}
+                    </span>
+                  </span>
+                ),
+              }))}
+            />
+            {limits && (
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {t('wizard.issuerLimits', { limits })}
+              </Typography.Text>
+            )}
+          </Flex>
+
+          <Flex vertical gap={8}>
+            <Typography.Text strong>{t('wizard.stepTerminals')}</Typography.Text>
+            {preview.isPending ? (
+              <Skeleton active />
+            ) : (
+              <Table<PreviewRow>
+                size="small"
+                rowKey="tid"
+                pagination={false}
+                dataSource={rows}
+                rowSelection={{
+                  selectedRowKeys: selected,
+                  onChange: (keys) => setPicked(keys as string[]),
+                  getCheckboxProps: (row) => ({ disabled: !!row.skip }),
+                }}
+                columns={[
+                  { key: 'tid', dataIndex: 'tid', render: (tid: string) => <b className="mono">{tid}</b> },
+                  {
+                    key: 'branch',
+                    dataIndex: 'branchName',
+                    render: (name: string | null) => name ?? t('terminals:noBranch'),
+                  },
+                  {
+                    key: 'skip',
+                    align: 'right',
+                    render: (_, row) =>
+                      row.skip &&
+                      row.skip !== 'not_connected' && (
+                        <Pill tone="neutral" plain>
+                          {t(`wizard.skip.${row.skip}`)}
+                        </Pill>
+                      ),
+                  },
+                ]}
+                showHeader={false}
+              />
+            )}
+          </Flex>
+        </Flex>
+      </Card>
+
+      <Card title={t('wizard.summary')} className={styles.sticky}>
+        <Flex vertical gap={12}>
+          <Descriptions
+            size="small"
+            column={1}
+            items={[
+              { key: 'tids', label: t('wizard.summaryTerminals'), children: selected.length },
+              {
+                key: 'terms',
+                label: t('wizard.summaryTerms'),
+                children: t('terminals:conditionsShort', { terms: termsText }),
+              },
+              ...(offerItem
+                ? [{ key: 'offer', label: offerItem, children: t('terminals:review.offerOnce') }]
+                : []),
+            ]}
+          />
+          {offerItem && <Typography.Text type="secondary">{t('wizard.offerAccept')}</Typography.Text>}
+          {rights.change ? (
+            <Button
+              type="primary"
+              block
+              disabled={!selected.length}
+              loading={change.isPending}
+              onClick={submit}
+            >
+              {t('wizard.submit')}
+            </Button>
+          ) : (
+            <Alert type="info" showIcon title={t('common:eds.onlyOwner')} />
+          )}
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {t('wizard.note')}
+          </Typography.Text>
+          {more && (
+            <Button type="link" onClick={onDone}>
+              {t('wizard.cancel')}
+            </Button>
+          )}
+        </Flex>
+      </Card>
+    </div>
+  );
+}

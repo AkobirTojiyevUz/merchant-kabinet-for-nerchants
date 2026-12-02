@@ -1,0 +1,75 @@
+{
+  "list": {
+    "title": "Мерчанты",
+    "search": "Название или ИНН",
+    "allStatuses": "Все статусы",
+    "allChannels": "Все каналы",
+    "columns": {
+      "merchant": "Мерчант",
+      "channel": "Канал",
+      "products": "Продукты",
+      "terminals": "Терминалы",
+      "offers": "Оферты",
+      "status": "Статус"
+    },
+    "inn": "ИНН {{inn}}",
+    "terminalsSummary": "{{active}} актив. · {{error}} ошибка · {{rejected}} отказ",
+    "terminalsAllActive": "{{active}} из {{total}} активны",
+    "offersUnsigned_one": "{{count}} не подписана",
+    "offersUnsigned_few": "{{count}} не подписаны",
+    "offersUnsigned_many": "{{count}} не подписаны",
+    "offersUnsigned_other": "{{count}} не подписаны",
+    "offersSigned": "Все подписаны"
+  },
+  "detail": {
+    "back": "Мерчанты",
+    "channelMeta": "Канал: {{channel}} · с {{date}}",
+    "changeChannel": "Сменить канал",
+    "block": "Заблокировать",
+    "unblock": "Разблокировать",
+    "blockTitle": "Блокировка мерчанта",
+    "unblockTitle": "Разблокировка мерчанта",
+    "blockConsequence": "Все продукты на всех терминалах перейдут в «Приостановлен», вход в кабинет у мерчанта останется.",
+    "unblockConsequence": "Приостановленные из-за блокировки терминалы снова начнут принимать рассрочку.",
+    "pendingTitle": "{{action}} — нужен второй сотрудник",
+    "pendingBody": "Причина: «{{reason}}». Создал: {{author}}, {{date}}.",
+    "profile": "Профиль",
+    "inn": "ИНН",
+    "director": "Руководитель",
+    "phone": "Телефон",
+    "region": "Регион",
+    "registered": "Зарегистрирован",
+    "offers": "Оферты",
+    "signed": "v{{version}} · {{date}} · ЭЦП",
+    "notSigned": "Не подписана · до {{date}}",
+    "products": "Продукты",
+    "notConnected": "не подключена",
+    "terminals": "Терминалы и применение",
+    "terminalColumns": {
+      "tid": "TID",
+      "product": "Продукт",
+      "status": "Статус и причина",
+      "action": "Действие"
+    },
+    "legend": "Активен — принимает рассрочку. Ошибка — метод whitelisting не ответил, можно повторить. Отказ — MCC в стоп-листе. Приостановлен — оферта не подписана в срок или блокировка.",
+    "retryDone": "Повтор выполнен · TID {{tid}} активен",
+    "history": "История закрепления"
+  },
+  "reassign": {
+    "title": "Сменить канал и закрепление",
+    "current": "Сейчас",
+    "channel": "Канал",
+    "owner": "Кому",
+    "ownerPlaceholder": "Выберите агента или банк",
+    "reason": "Причина",
+    "reasons": {
+      "agent_left": "Агент уволился",
+      "binding_mistake": "Ошибка закрепления",
+      "channel_dispute": "Спор между каналами"
+    },
+    "comment": "Комментарий",
+    "impact": "Влияет на вознаграждение банков и KPI агентов. Применится после подтверждения вторым сотрудником.",
+    "sameBinding": "Мерчант уже закреплён за этим каналом",
+    "historyEmpty": "Закрепление не менялось"
+  }
+}

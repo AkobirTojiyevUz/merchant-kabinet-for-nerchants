@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "UZCARD Merchant"
+  },
+  "inn": "STIR {{inn}}",
+  "currency": "so‘m",
+  "months_one": "{{count}} oy",
+  "months_other": "{{count}} oy",
+  "nav": {
+    "home": "Bosh sahifa",
+    "notifications": "Bildirishnomalar",
+    "operations": "Operatsiyalar",
+    "operationsScoped": "Filial operatsiyalari",
+    "terminals": "Terminallar",
+    "terminalsScoped": "Filial terminallari",
+    "products": "Mahsulotlar",
+    "branches": "Filiallar",
+    "staff": "Xodimlar",
+    "documents": "Hujjatlar",
+    "profile": "Profil va materiallar",
+    "account": "Profilim va xavfsizlik",
+    "guide": "Kassir uchun yo‘riqnoma"
+  },
+  "navGroup": {
+    "sales": "Savdo",
+    "connection": "Ulanish",
+    "company": "Kompaniya",
+    "documents": "Hujjatlar va profil",
+    "myBranch": "Mening filialim",
+    "account": "Hisob"
+  },
+  "role": {
+    "owner": "Egasi",
+    "manager": "Menejer",
+    "accountant": "Buxgalter",
+    "cashier": "Kassir"
+  },
+  "header": {
+    "switchEntity": "Yuridik shaxsni almashtirish",
+    "yourEntities": "Yuridik shaxslaringiz",
+    "addEntity": "+ Yuridik shaxs qo‘shish — boshqa yuridik shaxsning ERI kaliti bilan kirish",
+    "addEntityHint": "Boshqa yuridik shaxsning ERI kalitini ulang — u ro‘yxatda paydo bo‘ladi",
+    "entityScopeNote": "Imzo, xodimlar va barcha amallar faqat tanlangan yuridik shaxsda bajariladi.",
+    "offerDue": "Oferta {{date}} gacha",
+    "notifications": "Bildirishnomalar"
+  },
+  "support": {
+    "title": "Qo‘llab-quvvatlash {{hours}}",
+    "telegram": "Telegram · {{handle}}"
+  },
+  "banner": {
+    "deadlineTitle": "«{{document}}» ofertasining yangi {{version}} versiyasi — {{date}} gacha imzolang",
+    "deadlineBody": "{{days}} kun qoldi. Shu sanagacha imzolanmasa, muddatli to‘lov qabul qilish to‘xtatiladi, terminallar «To‘xtatilgan» holatiga o‘tadi.",
+    "ownerSigns": "Egasi imzolaydi.",
+    "deadlineCta": "Ko‘rish va imzolash",
+    "expiredTitle": "«{{document}}» to‘xtatildi — {{version}} ofertasini imzolash muddati {{date}} da tugadi",
+    "expiredBody": "Faqat shu mahsulot to‘xtatilgan. Imzolang — terminallar darhol «Faol» holatiga qaytadi.",
+    "expiredCta": "Ofertani imzolash",
+    "blockedTitle": "Muddatli to‘lov qabul qilish to‘xtatildi — merchant bloklangan",
+    "blockedBody": "Sabab: {{reason}}. Barcha terminallardagi barcha mahsulotlar to‘xtatilgan, filiallar ilovada yashirilgan. Kabinet va hujjatlar ochiq. Blokdan chiqarilgach hammasi avtomatik tiklanadi.",
+    "blockedCta": "Qo‘llab-quvvatlashga yozish"
+  },
+  "noAccess": {
+    "title": "Bu bo‘limga kirish huquqi yo‘q",
+    "scoped": "«{{role}}» rolingiz faqat «{{branch}}» filialini ko‘radi. Kirish kerak bo‘lsa, egasi yoki menejerdan rolni o‘zgartirishni so‘rang.",
+    "other": "Bo‘lim rolingiz uchun yopiq. Egasidan rolni o‘zgartirishni so‘rang.",
+    "toOperations": "Filialim operatsiyalariga",
+    "toHome": "Bosh sahifaga"
+  },
+  "product": {
+    "uzcard": "UZCARD muddatli to‘lov",
+    "islamic": "Islomiy muddatli to‘lov"
+  },
+  "offerDocument": {
+    "platform": "Platforma ofertasi",
+    "uzcard": "«UZCARD muddatli to‘lov» ofertasi",
+    "islamic": "«Islomiy muddatli to‘lov» ofertasi"
+  },
+  "status": {
+    "productStatus": {
+      "active": "Faol",
+      "pending": "Kutilmoqda",
+      "error": "Xato",
+      "rejected": "Rad: faoliyat turi",
+      "suspended": "To‘xtatilgan",
+      "none": "Ulanmagan",
+      "nofit": "Mos emas"
+    },
+    "productAggregate": {
+      "active": "Faol",
+      "pending": "Kutilmoqda",
+      "error": "Xato",
+      "suspended": "To‘xtatilgan",
+      "none": "Ulanmagan"
+    },
+    "operation": {
+      "ok": "Muvaffaqiyatli",
+      "refund": "Qaytarilgan",
+      "cancel": "Bekor qilingan"
+    },
+    "branch": {
+      "visible": "Xaridorlarga ko‘rinadi",
+      "unpublished": "E’lon qilinmagan",
+      "archived": "Arxiv"
+    },
+    "moderation": {
+      "none": "Yo‘q",
+      "review": "Tekshiruvda",
+      "ok": "Tasdiqlangan",
+      "rejected": "Rad etilgan"
+    },
+    "employee": {
+      "active": "Faol",
+      "invited": "Taklif qilingan",
+      "expired": "Taklif muddati tugagan",
+      "blocked": "Bloklangan"
+    },
+    "offer": {
+      "signed": "Imzolangan",
+      "awaiting": "Imzo kutilmoqda",
+      "overdue": "Muddati o‘tgan",
+      "archived": "Arxiv",
+      "notConnected": "Ulanmagan"
+    },
+    "condition": {
+      "pending": "Protsessing kutilmoqda",
+      "active": "Faol"
+    },
+    "certificate": {
+      "valid": "Amalda",
+      "expired": "Muddati tugagan"
+    }
+  },
+  "eds": {
+    "title": "ERI imzosi · E-IMZO",
+    "whatYouSign": "Nimani imzolaysiz",
+    "key": "ERI kaliti",
+    "kind": {
+      "director": "direktor",
+      "individual": "jismoniy shaxs"
+    },
+    "validTo": "{{date}} gacha",
+    "password": "ERI kaliti paroli",
+    "passwordRequired": "Kalit parolini kiriting",
+    "sign": "Imzolash",
+    "cancel": "Bekor qilish",
+    "verifying": "Imzo tekshirilmoqda…",
+    "verifyingHint": "Odatda 10 soniyagacha. Oynani yopmang.",
+    "wrongPassword": "ERI kaliti paroli noto‘g‘ri",
+    "failed": "Imzolab bo‘lmadi. Kalitni tekshirib, qaytadan urinib ko‘ring.",
+    "notInstalled": "E-IMZO topilmadi. E-IMZO’ni o‘rnating va sahifani yangilang.",
+    "noKey": "Tashkilot ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
+    "onlyOwner": "Faqat egasi o‘z ERI kaliti bilan imzolaydi."
+  }
+}

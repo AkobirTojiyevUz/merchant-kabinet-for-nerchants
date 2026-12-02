@@ -1,0 +1,77 @@
+{
+  "title": "Mahsulotlar",
+  "subtitle": "Platforma ofertasi imzolangan. Yangi mahsulot bitta ekranda ulanadi: shartlar va terminallar allaqachon tanlangan, faqat mahsulot ofertasini imzolash qoladi.",
+  "back": "Mahsulotlar",
+  "description": {
+    "uzcard": "Xaridor bo‘lib-bo‘lib to‘laydi, siz to‘liq summani ertasi kuni ekvayer-bankdan olasiz.",
+    "islamic": "Islomiy mahsulotlar kartalari bo‘yicha foizsiz muddatli to‘lov. Shartlarni kassir terminalda tanlaydi."
+  },
+  "fact": {
+    "terminals": "Terminallar",
+    "state": "Holat",
+    "more": "Yana",
+    "offer": "Mahsulot ofertasi",
+    "working": "{{total}} tadan {{active}} tasi ishlamoqda",
+    "connected": "{{count}} ta ulangan",
+    "suitable": "{{count}} ta mos",
+    "errors": "{{count}} ta xato · qayta urinish mumkin",
+    "noErrors": "Xatosiz",
+    "rejected": "{{count}} ta rad: faoliyat turi",
+    "offerSigned": "v{{version}} imzolangan",
+    "offerOnConnect": "Ulanishda"
+  },
+  "open": "Ochish",
+  "connect": "Ulash",
+  "headline": "{{total}} ta terminaldan {{active}} tasi muddatli to‘lovni qabul qiladi",
+  "addTerminals": "Terminallar qo‘shish",
+  "allConnected": "Barcha mos terminallar allaqachon ulangan",
+  "terms": {
+    "title": "Shartlar · barcha terminallar uchun amal qiladi",
+    "rate": "Merchant uchun stavka",
+    "rateValue": "Xariddan {{rate}}%",
+    "rateNone": "Foiz stavkasisiz",
+    "payout": "To‘lov",
+    "payoutValue": "Ekvayer-bank tomonidan ertasi kuni",
+    "buyerTerms": "Xaridor uchun muddatlar",
+    "buyerTermsValue": "{{terms}} oy",
+    "howPays": "Xaridor qanday to‘laydi",
+    "card": "Terminalda karta bilan",
+    "cardText": "Muddatli to‘lov kartasi bilan oddiy to‘lov — avtomatik ravishda {{terms}} oy, ortiqcha to‘lovsiz.",
+    "qr": "Ilovada QR orqali",
+    "qrText": "Xaridor QR’ni skanerlaydi va muddatni o‘zi tanlaydi: {{terms}} oy.",
+    "sameForMerchant": "Merchant uchun farqi yo‘q: pul ertasi kuni ekvayer-bankdan keladi."
+  },
+  "table": {
+    "title": "Mahsulot ulangan terminallar",
+    "summary": "{{total}} tadan: {{active}} faol · {{error}} xato · {{rejected}} rad",
+    "footer": "Ulash va o‘chirish egasining ERI imzosi bilan tasdiqlanadi, yangi shartnoma kerak emas.",
+    "conditionsCol": "Terminaldagi shartlar",
+    "conditionsOpen": "Shartlar",
+    "connectOthers": "Boshqa terminallarni ulash"
+  },
+  "wizard": {
+    "titleFirst": "Ulash",
+    "titleMore": "Boshqa terminallarda ulash",
+    "subtitle": "Standart shartlar va barcha mos terminallar allaqachon tanlangan. Tekshiring va imzolang.",
+    "stepTerms": "1. Terminaldagi shartlar",
+    "stepTerminals": "2. Terminallar · barcha moslari tanlangan",
+    "default": "standart",
+    "rate": "stavka ma’lumotnomadan",
+    "issuerLimits": "Emitent banklar bo‘yicha muddatlar: {{limits}}",
+    "issuerLimit": "{{bank}} {{term}} oy",
+    "skip": {
+      "already": "allaqachon ulangan",
+      "mcc": "faoliyat turiga mos emas",
+      "uzcard_error": "avval UZCARD’ni qayta ulang"
+    },
+    "summary": "Tasdiqlash",
+    "summaryTerminals": "Terminallar",
+    "summaryTerms": "Shartlar",
+    "offerAccept": "«Imzolash»ni bosib, mahsulot ofertasini qabul qilasiz.",
+    "submit": "ERI bilan imzolash va ulash",
+    "note": "Qayta ro‘yxatdan o‘tish shart emas. Protsessing javobidan so‘ng darhol amal qiladi.",
+    "cancel": "Bekor qilish",
+    "signApplication": "Ariza: {{count}} ta terminal · shartlar {{terms}} oy"
+  },
+  "notFound": "Bunday mahsulot yo‘q"
+}

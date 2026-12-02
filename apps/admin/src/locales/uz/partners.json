@@ -1,0 +1,56 @@
+{
+  "title": "Agentlar va banklar",
+  "tabs": {
+    "agents": "Agentlar",
+    "banks": "Banklar"
+  },
+  "agents": {
+    "hint": "Uzcard agentlari ilovaga telefon va SMS-kod orqali kiradi",
+    "columns": {
+      "agent": "Agent",
+      "region": "Hudud",
+      "lead": "Rahbar",
+      "merchants": "Merchantlar",
+      "status": "Holat"
+    },
+    "noLead": "Tayinlanmagan",
+    "transfer": "Lidlarni topshirish",
+    "transferConfirm": "{{name}} agentining lidlari rahbarga topshirilsinmi?",
+    "transferHint": "Rahbar ularni jamoa agentlari o‘rtasida taqsimlaydi.",
+    "transferred": "{{name}} agentining lidlari taqsimlash uchun rahbarga topshirildi",
+    "block": "Bloklash",
+    "unblock": "Blokdan chiqarish",
+    "blockConfirm": "{{name}} agenti bloklansinmi?",
+    "blockHint": "Agent ilovaga kira olmaydi. Uning merchantlari unga biriktirilganicha qoladi.",
+    "unblockConfirm": "{{name}} agenti blokdan chiqarilsinmi?",
+    "blocked": "{{name}} agenti bloklandi",
+    "unblocked": "{{name}} agenti blokdan chiqarildi",
+    "create": "Yangi agent",
+    "submit": "Yaratish va SMS yuborish",
+    "created": "Agent yaratildi, kirish uchun SMS yuborildi"
+  },
+  "banks": {
+    "columns": {
+      "bank": "Bank",
+      "branches": "Filiallar",
+      "admin": "Administrator",
+      "merchants": "Merchantlar",
+      "status": "Holat",
+      "requests": "Arizalar"
+    },
+    "adminInvited": "Taklif qilingan",
+    "requests_one": "{{count}} ta bloklash uchun",
+    "requests_other": "{{count}} ta bloklash uchun",
+    "create": "Yangi bank",
+    "name": "Bank",
+    "branchesFile": "Bank filiallari ro‘yxati",
+    "branchesHint": "XLSX yoki CSV: filial kodi, nomi, manzili",
+    "pickFile": "Ro‘yxatni yuklash",
+    "fileTooLarge": "Fayl 5 MB dan katta",
+    "fileRequired": "Filiallar ro‘yxatini yuklang",
+    "adminPhone": "Bank administratorining telefoni",
+    "submit": "Qo‘shish va taklif yuborish",
+    "created": "Bank qo‘shildi, administratorga taklif yuborildi",
+    "adminNote": "Bank administratori xodimlarni o‘zi qo‘shadi va ularni filiallarga biriktiradi."
+  }
+}

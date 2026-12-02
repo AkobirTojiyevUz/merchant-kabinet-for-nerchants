@@ -1,0 +1,94 @@
+import type { InstallmentTerm, ISODate, ProductCode } from '@/shared/types/domain';
+import type { Terminal } from '@/shared/types/entities';
+
+export interface BranchOption {
+  id: string;
+  name: string;
+  shortName: string;
+}
+
+export interface TerminalRow extends Terminal {
+  branch: BranchOption | null;
+}
+
+export interface TerminalList {
+  items: TerminalRow[];
+  /** Non-archived branches of the entity (filter and binding select). */
+  branches: BranchOption[];
+}
+
+export type HistoryEvent =
+  | 'synced'
+  | 'bound'
+  | 'moved'
+  | 'connect'
+  | 'disable'
+  | 'retry'
+  | 'applied'
+  | 'timeout'
+  | 'rejected'
+  | 'condition_add'
+  | 'condition_remove'
+  | 'condition_swap';
+
+export interface HistoryEntry {
+  at: ISODate;
+  event: HistoryEvent;
+  params: Record<string, string>;
+  actor: string | null;
+}
+
+export interface TerminalDetails {
+  terminal: TerminalRow;
+  history: HistoryEntry[];
+}
+
+export type ChangeAction = 'connect' | 'disable';
+
+export type SkipReason = 'mcc' | 'already' | 'uzcard_error' | 'not_connected';
+
+export interface PreviewRow {
+  tid: string;
+  branchName: string | null;
+  skip: SkipReason | null;
+}
+
+export interface ChangePreview {
+  rows: PreviewRow[];
+  /** First Islamic connection: the product offer is signed in the same package. */
+  offerRequired: { version: string } | null;
+  ratePercent: number | null;
+}
+
+export interface ChangeRequest {
+  action: ChangeAction;
+  product: ProductCode;
+  tids: string[];
+  /** Islamic connection: terms switched on besides the default 3 months. */
+  terms?: InstallmentTerm[];
+}
+
+export type ConditionOp =
+  | { op: 'add'; term: InstallmentTerm }
+  | { op: 'remove'; term: InstallmentTerm }
+  | { op: 'swap'; term: InstallmentTerm; newTerm: InstallmentTerm };
+
+export interface NewTerminal {
+  tid: string;
+  mid: string;
+  model: string;
+  acquirerBank: string;
+  address: string;
+}
+
+export interface NewTerminals {
+  items: NewTerminal[];
+  /** Products whose offer the entity has already signed — only these can be switched on here. */
+  products: ProductCode[];
+}
+
+export interface NewTerminalsConnect {
+  tids: string[];
+  products: ProductCode[];
+  branchId: string | null;
+}

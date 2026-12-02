@@ -1,0 +1,270 @@
+{
+  "header": {
+    "callMe": "Menga qo‘ng‘iroq qiling",
+    "haveCabinet": "Kabinetingiz bormi? Kirish"
+  },
+  "landing": {
+    "badge": "Do‘konlar va servislar uchun",
+    "title": "Xaridorlaringizga muddatli to‘lov — pul sizga ertaga",
+    "text": "Xaridor UZCARD kartasi bilan bo‘lib-bo‘lib to‘laydi, siz to‘liq summani ertasi kuni ekvayer bankdan olasiz. Onlayn ulanish 5 daqiqa, bankka bormasdan.",
+    "connect": "Onlayn ulanish",
+    "callback": "Menga qo‘ng‘iroq qiling",
+    "noVisit": "Faqat tashkilotning ERI kaliti kerak",
+    "benefits": {
+      "eds": { "title": "ERI orqali onlayn", "text": "Bitta imzo — qog‘ozsiz va tashriflarsiz" },
+      "terminals": { "title": "O‘z terminallaringiz", "text": "Hech narsani sozlash shart emas" },
+      "app": { "title": "Xaridorlar sizni topadi", "text": "Nuqtalaringiz UZCARD ilovasida" }
+    }
+  },
+  "calc": {
+    "title": "Kalkulyator",
+    "amount": "Xarid summasi, {{currency}}",
+    "rate": "Siz uchun stavka",
+    "payout": "Siz olasiz",
+    "when": "Qachon",
+    "whenValue": "Ertasi kuni, ekvayerdan",
+    "buyer": "Xaridor to‘laydi",
+    "buyerValue": "{{months}} oy ortiqcha to‘lovsiz"
+  },
+  "facts": {
+    "rate": "Siz uchun stavka",
+    "rateValue": "Xariddan {{rate}}%",
+    "terms": "Xaridor uchun muddatlar",
+    "termsValue": "Kassada {{pos}} oy · QR orqali {{qr}}",
+    "and": "va",
+    "payout": "To‘lov",
+    "payoutValue": "Ekvayer, ertasi kuni"
+  },
+  "steps": {
+    "sign": "ERI imzosi",
+    "data": "Ma’lumotlar",
+    "done": "Tayyor"
+  },
+  "key": {
+    "badge": "Onlayn ulanish · bankka bormasdan",
+    "title": "UZCARD muddatli to‘lovini 5 daqiqada ulang",
+    "eimzoReady": "E-IMZO o‘rnatilgan",
+    "ready": "Tayyor",
+    "choose": "Tashkilotning ERI kalitini tanlang",
+    "pinfl": "JShShIR {{pinfl}}",
+    "tag": {
+      "agent": "Menejer tayyorlagan",
+      "islamic": "Islomiy muddatli to‘lov mijozi"
+    },
+    "expiredWarning": "Kalitlardan birining sertifikati muddati tugagan. Uni ERI ro‘yxatga olish markazida uzaytiring — kiritilgan ma’lumotlar saqlanadi.",
+    "renew": "Qanday uzaytiriladi",
+    "renewHint": "Uzaytirish bo‘yicha yo‘riqnoma yangi oynada ochiladi",
+    "signAndContinue": "ERI bilan imzolash va davom etish",
+    "needOrganisation": "Ro‘yxatdan o‘tish uchun jismoniy shaxs emas, tashkilot kaliti kerak",
+    "notListedTitle": "Kalit ro‘yxatda yo‘qmi?",
+    "notListedText": "Ko‘pincha rahbar kaliti buxgalterda bo‘ladi. Unga havolani yuboring — u shu qadamdan davom ettiradi.",
+    "copyLink": "Havoladan nusxa olish",
+    "linkCopied": "Havola nusxalandi — uni buxgalterga yuboring",
+    "noEimzoTitle": "E-IMZO topilmadi",
+    "noEimzoText": "E-IMZO’ni o‘rnating va sahifani yangilang. ERI kaliti shu kompyuterga ulangan bo‘lishi kerak.",
+    "needsTitle": "Nima kerak bo‘ladi",
+    "needs": {
+      "key": "Shu kompyuterda tashkilotning ERI kaliti (E-IMZO)",
+      "contacts": "Direktor telefoni va e-mail, logotip — ixtiyoriy",
+      "requisites": "Rekvizitlarni ERI sertifikatidan, terminallarni STIR bo‘yicha protsessingdan olamiz"
+    },
+    "troubleTitle": "Nimadir chiqmadimi?",
+    "trouble": {
+      "noEimzo": { "title": "E-IMZO topilmadi", "text": "E-IMZO’ni o‘rnating va sahifani yangilang." },
+      "noKey": {
+        "title": "Kalit topilmadi",
+        "text": "USB-kalitni ulang yoki havolani buxgalter kompyuterida oching."
+      },
+      "expired": {
+        "title": "Sertifikat muddati tugagan",
+        "text": "Kalitni ERI ro‘yxatga olish markazida uzaytiring va qayting."
+      }
+    }
+  },
+  "signItems": {
+    "login": "UZCARD Merchant platformasiga kirish",
+    "consent": "STIR bo‘yicha rekvizitlar va terminallarni olishga rozilik"
+  },
+  "callback": {
+    "title": "Menga qo‘ng‘iroq qiling",
+    "text": "Menejer ish kuni davomida qo‘ng‘iroq qiladi",
+    "storeName": "Do‘kon nomi",
+    "submit": "Qo‘ng‘iroqni kutaman",
+    "sent": "Ariza qabul qilindi. Menejer ish kuni davomida qo‘ng‘iroq qiladi"
+  },
+  "progress": {
+    "done": "Tayyor",
+    "received": "Olindi",
+    "requesting": "So‘ralmoqda…",
+    "left": "Qoldi"
+  },
+  "wait": {
+    "title": "Tashkilot ma’lumotlarini olmoqdamiz",
+    "text": "Protsessing odatdagidan uzoqroq javob bersa, so‘rovni o‘zimiz takrorlaymiz — sahifani yopmasangiz ham bo‘ladi yoki SMS’dagi havola orqali qayting. Kiritilganlar saqlangan.",
+    "eds": "ERI orqali kirish",
+    "requisites": "ERI sertifikatidan rekvizitlar",
+    "terminals": "STIR {{inn}} bo‘yicha protsessingdan terminallar",
+    "later": "Chiqish, keyinroq davom etaman"
+  },
+  "resume": {
+    "caption": "Ma’lumotlarni olish bosqichida to‘xtagansiz",
+    "title": "Shu joydan davom etamiz",
+    "text": "{{org}} · STIR {{inn}}. Jarayon saqlangan — «Ro‘yxatdan o‘tishni davom ettirish» havolasi bilan SMS yuboramiz. Eslatmalar — 1, 3 va 7-kunlari.",
+    "eds": "ERI imzosi",
+    "requisites": "Tashkilot rekvizitlari",
+    "data": "Ma’lumotlar va ro‘yxatdan o‘tish"
+  },
+  "exists": {
+    "title": "{{org}} platformada allaqachon ishlamoqda",
+    "text": "Bitta STIR’ga ikkinchi kabinet ochilmaydi. Mavjudiga kiring — u yerda yangi mahsulotlar va terminallarni ulash mumkin.",
+    "innFromKey": "Kalitdagi STIR",
+    "login": "Kabinetga kirish",
+    "notMe": "Men ro‘yxatdan o‘tmaganman — qo‘ng‘iroq qiling"
+  },
+  "anotherKey": "Boshqa kalitni tanlash",
+  "data": {
+    "title": "Ma’lumotlarni to‘ldiring",
+    "text": "ERI imzosi tekshirildi. Rekvizitlar va terminallarni kalit va protsessingdan oldik — ma’lumotlarni to‘ldiring va «Ro‘yxatdan o‘tish» tugmasini bosing.",
+    "orgCaption": "Tashkilot · ERI sertifikatidan",
+    "verified": "Tekshirildi",
+    "formTitle": "Merchant va direktor ma’lumotlari",
+    "formSubtitle": "Nomni xaridorlar UZCARD ilovasida ko‘radi",
+    "formSubtitleAgent": "Menejer to‘ldirgan — tekshiring, kerak bo‘lsa tuzating",
+    "filled": "To‘ldirilgan",
+    "left": "Qoldi: {{list}}",
+    "checking": "Tekshirilmoqda…",
+    "name": {
+      "label": "Merchant nomi",
+      "empty": "Nomni kiriting",
+      "short": "Kamida 2 ta belgi",
+      "taken": "«{{name}}» nomi boshqa merchantda band — shahar yoki aniqlik qo‘shing",
+      "free": "Nom bo‘sh. Birinchi filial ham shunday nomlanadi"
+    },
+    "phone": "Merchant va direktor telefoni",
+    "getCode": "Kodni olish",
+    "codeSent": "Kod {{phone}} raqamiga yuborildi",
+    "codeResent": "Kod qayta yuborildi",
+    "resend": "Kod kelmadimi? Qayta yuborish",
+    "phoneVerified": "Telefon tasdiqlandi",
+    "email": "Merchant va direktor e-maili",
+    "emailHint": "Imzolangan ofertalar va parolni tiklash shu yerga keladi",
+    "credentialsIntro": "Direktorning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
+    "login": {
+      "label": "Login",
+      "rule": "Lotin harflari, raqamlar, nuqta yoki chiziqcha, 4–32 belgi",
+      "taken": "«{{login}}» logini band — boshqasini tanlang",
+      "free": "Login bo‘sh",
+      "check": "Login bo‘sh va to‘g‘ri to‘ldirilgan"
+    },
+    "password": "Parol",
+    "confirm": "Parolni tasdiqlash",
+    "confirmPlaceholder": "Parolni takrorlang",
+    "logo": {
+      "label": "Merchant logotipi",
+      "hint": "PNG, JPG yoki SVG, 2 MB gacha, kamida 256 px kvadrat. Keyinroq qo‘shish mumkin",
+      "uploaded": "{{file}} · moderator tekshiradi",
+      "prepared": "Menejer yuklagan · moderator tekshiradi",
+      "wrongType": "PNG, JPG yoki SVG kerak",
+      "tooBig": "Fayl 2 MB dan katta"
+    },
+    "afterRegistration": "Filiallar, terminallarni ulash va xodimlar — ro‘yxatdan o‘tgandan keyin, kabinetdagi chek-list bo‘yicha."
+  },
+  "missing": {
+    "name": "nom",
+    "phone": "telefon",
+    "email": "e-mail",
+    "credentials": "login va parol"
+  },
+  "products": {
+    "title": "Mahsulotlar · har bir tanlanganining ofertasini qabul qilasiz",
+    "main": "Asosiy",
+    "ownOffer": "+ alohida oferta",
+    "alreadyOn": "allaqachon ulangan",
+    "uzcardText": "Xariddan {{rate}}% · ekvayer ertasi kuni to‘laydi · kassada {{pos}} oy, QR orqali {{qr}}",
+    "islamicText": "Standart shartlar: 3 oy · qolganlarini kabinetda qo‘shish mumkin",
+    "terminalsFound_one": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
+    "terminalsFound_other": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
+    "terminalsLater": "Hozir ular ulanmaydi. Kabinetga kirgach filial qo‘shing, unga terminallarni biriktiring va mahsulotga ulang."
+  },
+  "offers": {
+    "conditions": "Shartlar",
+    "title": "Ofertalar",
+    "read": "O‘qish",
+    "hide": "Yashirish",
+    "textPlaceholder": "[OFERTA MATNI — yuristlardan]",
+    "summary": {
+      "platform": "Kabinet, ma’lumotlar, topshiriq · v1.0",
+      "uzcard": "Stavka, to‘lov, terminallar · v1.1",
+      "islamic": "Terminallardagi shartlar · v1.0"
+    },
+    "accept_one": "Ofertani o‘qib chiqdim va qabul qilaman",
+    "accept_other": "Paketdagi barcha ofertalarni o‘qib chiqdim va qabul qilaman"
+  },
+  "hint": {
+    "products": "Kamida bitta mahsulotni tanlang",
+    "missing": "To‘ldiring: {{list}}",
+    "phone": "Telefonni SMS-kod bilan tasdiqlang",
+    "offers": "Oferta shartlarini qabul qiling"
+  },
+  "submit": "Ro‘yxatdan o‘tish",
+  "submitBusy": "Ro‘yxatdan o‘tkazilmoqda…",
+  "signedBy": "Kalit bilan imzolangan: {{signer}}",
+  "agent": {
+    "title": "{{name}}, Uzcard menejeri, hammasini tayyorladi",
+    "text": "Ma’lumotlarni tekshiring, parol qo‘ying va «Ro‘yxatdan o‘tish» tugmasini bosing — 2 daqiqa vaqt oladi. Havola {{date}} gacha amal qiladi.",
+    "call": "Menejerga qo‘ng‘iroq qilish",
+    "branches_one": "Xaritada {{count}} ta filial",
+    "branches_other": "Xaritada {{count}} ta filial",
+    "branchesHint": "Ish vaqti va xaritadagi nuqtalarni menejer to‘ldirgan — ro‘yxatdan o‘tgach tuzatish mumkin",
+    "cashiers_one": "{{count}} ta xodim taklif oladi",
+    "cashiers_other": "{{count}} ta xodim taklif oladi",
+    "cashiersList": "Kassirlar: {{list}}",
+    "invite": "Taklif qilish",
+    "footer": "ERI bilan faqat merchantning o‘zi imzolaydi va parol qo‘yadi."
+  },
+  "islamic": {
+    "title": "Siz UZCARD bilan allaqachon ishlaysiz",
+    "text": "{{org}} islomiy muddatli to‘lovga allaqachon ulangan. Rekvizitlar va terminallar bizda bor — qayta ro‘yxatdan o‘tish shart emas, faqat imzo qoldi."
+  },
+  "noTerminals": {
+    "title": "STIR {{inn}} bo‘yicha terminallar topilmadi",
+    "text": "Terminallarni ekvayer bank beradi. Bank STIR’ingizga terminal ro‘yxatdan o‘tkazishi bilan u kabinetda paydo bo‘ladi — ro‘yxatdan o‘tishni hozir yakunlab, terminallarni keyin ulash mumkin.",
+    "acquirers": "Ekvayer banklar"
+  },
+  "decline": {
+    "open": "Ulanishni xohlamayman",
+    "title": "Nega ulanishni xohlamaysiz?",
+    "submit": "Menejerga yuborish",
+    "reasons": {
+      "rate": "Stavka to‘g‘ri kelmaydi",
+      "notNow": "Hozircha kerak emas",
+      "later": "Keyinroq o‘zim ulanaman"
+    },
+    "done": "Rahmat. Menejer rad etish sababini ko‘radi",
+    "doneTitle": "Ariza yopildi",
+    "toLanding": "Bosh sahifaga"
+  },
+  "success": {
+    "title": "Tayyor — kabinet ochildi",
+    "text": "Ro‘yxatdan o‘tish {{date}} da yakunlandi. Ofertalar qabul qilindi — nusxalari «Hujjatlar» bo‘limida.",
+    "cashiersInvited": "Kassirlar SMS orqali taklif olishdi.",
+    "textNoTerminals": "Ro‘yxatdan o‘tish yakunlandi, platforma ofertasi qabul qilindi. Bank STIR’ingizga terminallarni ro‘yxatdan o‘tkazishi bilan SMS yuboramiz — ularni bitta imzo bilan ulaysiz.",
+    "toCabinet": "Kabinetga o‘tish",
+    "checklistTitle": "Muddatli to‘lov bilan sotishni boshlash uchun",
+    "checklist": {
+      "branch": "Filial qo‘shing — manzil va xaritadagi nuqta",
+      "terminals": "Filialga terminallarni biriktiring",
+      "connect": "Terminallarni mahsulotga ulang — bitta ERI imzosi bilan",
+      "staff": "Kassirlarni taklif qiling va nuqta uchun stikerlarni yuklab oling"
+    },
+    "checklistHint": {
+      "branch": "2 daqiqa",
+      "terminals": "{{count}} ta terminal",
+      "connect": "1 daqiqa",
+      "staff": "PDF"
+    }
+  },
+  "errors": {
+    "sessionNotFound": "Ro‘yxatdan o‘tish topilmadi yoki havola eskirgan"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "title": "Xodimlar",
+  "subtitle": "Huquqlar o‘zgartirilgandan so‘ng darhol amal qiladi. ERI imzosi — faqat egasida.",
+  "invite": "Xodimni taklif qilish",
+  "tabs": {
+    "members": "Xodimlar",
+    "roles": "O‘z rollarim",
+    "owner": "Egasini almashtirish"
+  },
+  "columns": {
+    "member": "Xodim",
+    "role": "Rol",
+    "scope": "Kirish doirasi",
+    "status": "Holat",
+    "actions": "Amallar"
+  },
+  "scope": {
+    "all": "Barcha filiallar",
+    "selected": "Tanlangan filiallar"
+  },
+  "actions": {
+    "edit": "O‘zgartirish",
+    "block": "Bloklash",
+    "resend": "Qayta yuborish",
+    "unblock": "Blokdan chiqarish"
+  },
+  "confirmBlock": "{{name}} bloklansinmi? Uning barcha sessiyalari yakunlanadi.",
+  "toast": {
+    "updated": "Huquqlar yangilandi va darhol amal qiladi",
+    "invited": "Taklif SMS orqali yuborildi · 72 soat amal qiladi",
+    "blocked": "{{name}} bloklandi, sessiyalar yakunlandi",
+    "unblocked": "{{name}} blokdan chiqarildi",
+    "roleSaved": "Rol saqlandi. Huquqlar darhol amal qiladi",
+    "roleDeleted": "Rol o‘chirildi",
+    "ownerChanged": "Egasi almashtirildi. Ofertalar va terminallar o‘zgarmadi"
+  },
+  "drawer": {
+    "editTitle": "Xodimni o‘zgartirish",
+    "inviteTitle": "Xodimni taklif qilish",
+    "send": "Taklifni SMS orqali yuborish",
+    "phoneIncomplete": "Telefonni to‘liq kiriting: +998 va 9 ta raqam",
+    "name": "Ism",
+    "namePlaceholder": "Familiya I.",
+    "role": "Rol",
+    "cashierNote": "Kassir har doim bitta filialga biriktiriladi.",
+    "scope": "Kirish doirasi",
+    "pickBranch": "Kamida bitta filialni tanlang",
+    "linkNote": "Havola 72 soat amal qiladi. U orqali xodim kirish uchun login va parol o‘rnatadi."
+  },
+  "roles": {
+    "custom": "o‘ziniki",
+    "newTitle": "Yangi rol",
+    "systemNote": "Tizim roli tahrirlanmaydi. Uning asosida o‘zingiznikini yarating.",
+    "clone": "Asosida o‘zimnikini yaratish",
+    "name": "Rol nomi",
+    "nameRequired": "Rol nomini kiriting",
+    "can": "Nimalar qila oladi",
+    "ownerOnly": "ERI imzosi va xodimlarni boshqarish — faqat egasida, ular o‘z rollarga qo‘shilmaydi.",
+    "deleteConfirm": "Rol o‘chirilsinmi?",
+    "inUse": "Rol xodimlarga biriktirilgan",
+    "ownerCaption": "Barcha huquqlar · ERI imzosi · xodimlar",
+    "systemCaption": "Tizim roli · tahrirlanmaydi · xodimlar: {{count}}",
+    "customCaption": "O‘ziniki · amallar: {{actions}} · xodimlar: {{count}}",
+    "newDefault": "Yangi rol",
+    "new": "Yangi rol",
+    "cloneName": "{{name}} (o‘ziniki)"
+  },
+  "permission": {
+    "profile": "Profil: kontaktlar, savdo nomi, logotip",
+    "branches": "Filiallar va terminallarni biriktirish",
+    "termView": "Terminallar va holatlarni ko‘rish",
+    "termManage": "Terminallarni tanlash va ulanishni qayta urinish",
+    "ops": "Operatsiyalar",
+    "export": "Operatsiyalarni yuklab olish va hujjatlar"
+  },
+  "log": {
+    "title": "Xodimlar amallari jurnali",
+    "collapse": "Yig‘ish",
+    "all": "Butun jurnal",
+    "empty": "Hozircha yozuvlar yo‘q",
+    "invited": "{{actor}} {{name}}ni taklif qildi · {{role}}",
+    "reinvited": "{{actor}} {{name}}ni qayta taklif qildi",
+    "updated": "{{actor}} {{name}} rolini o‘zgartirdi → {{role}}",
+    "blocked": "{{actor}} {{name}} xodimini blokladi",
+    "unblocked": "{{actor}} {{name}} xodimini blokdan chiqardi",
+    "roleCreated": "{{actor}} «{{role}}» rolini yaratdi",
+    "roleUpdated": "{{actor}} «{{role}}» rolini o‘zgartirdi",
+    "roleDeleted": "{{actor}} «{{role}}» rolini o‘chirdi",
+    "ownerChanged": "Egasi almashtirildi: {{name}} · ikkalasiga SMS yuborildi"
+  },
+  "owner": {
+    "title": "Egasini almashtirish",
+    "subtitle": "Egasi — ofertalar kimning ERI imzosi bilan imzolangan bo‘lsa, o‘sha. Uni faqat shu STIRga ega yangi rahbar almashtira oladi.",
+    "current": "Hozirgi egasi:",
+    "keyTitle": "Yangi rahbar o‘z ERI kalitini ulaydi",
+    "keyHint": "Kalit {{inn}} STIRga berilgan bo‘lishi kerak. Boshqa STIRli kalit qabul qilinmaydi.",
+    "noEimzo": "E-IMZO topilmadi. E-IMZO’ni o‘rnating va sahifani yangilang.",
+    "innMatch": "STIR mos",
+    "innOther": "Boshqa STIR",
+    "innError": "Kalit boshqa STIRga berilgan — egani almashtirib bo‘lmaydi.",
+    "whatHappens": "Nima bo‘ladi",
+    "becomesOwner": "{{name}} egasi bo‘ladi va imzolay oladi",
+    "previous": "{{name}}:",
+    "fate": {
+      "manager": "menejer bo‘lib qoladi",
+      "disabled": "o‘chiriladi"
+    },
+    "unchanged": "Ofertalar va terminallar o‘zgarmaydi, qayta imzolash shart emas",
+    "sign": "Yangi rahbarning ERI bilan imzolash",
+    "signItem": "Egasini almashtirish: {{name}} (STIR {{inn}})",
+    "rulesTitle": "Qoidalar",
+    "rules": "Egasi har doim bitta. Oxirgi egani o‘chirib yoki pasaytirib bo‘lmaydi. Almashtirish jurnalga yoziladi va ikkalasiga SMS keladi."
+  }
+}

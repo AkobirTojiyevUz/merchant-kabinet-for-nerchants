@@ -1,0 +1,72 @@
+{
+  "actions": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "confirm": "Tasdiqlash",
+    "reject": "Rad etish",
+    "retry": "Qayta urinish",
+    "export": "Yuklab olish",
+    "back": "Orqaga",
+    "add": "Qo‘shish",
+    "delete": "O‘chirish",
+    "create": "Yaratish",
+    "upload": "Yuklash",
+    "replace": "Almashtirish",
+    "open": "Ochish",
+    "close": "Yopish",
+    "continue": "Davom etish",
+    "sendForApproval": "Tasdiqlashga yuborish",
+    "reload": "Yangilash",
+    "showPassword": "Parolni ko‘rsatish",
+    "hidePassword": "Parolni yashirish",
+    "copy": "Nusxa olish",
+    "openMenu": "Menyuni ochish",
+    "logout": "Chiqish"
+  },
+  "state": {
+    "loading": "Yuklanmoqda…",
+    "empty": "Ma’lumot yo‘q",
+    "loadFailed": "Ma’lumotlarni yuklab bo‘lmadi",
+    "networkError": "Server bilan aloqa yo‘q. Internetni tekshiring.",
+    "forbidden": "Bu amal uchun huquqingiz yetarli emas",
+    "unexpected": "Nimadir noto‘g‘ri ketdi. Qaytadan urinib ko‘ring.",
+    "saved": "Saqlandi",
+    "copied": "Nusxa olindi",
+    "sentForApproval": "Ikkinchi xodimga tasdiqlash uchun yuborildi"
+  },
+  "form": {
+    "required": "Majburiy maydon",
+    "reason": "Sabab",
+    "reasonRequired": "Sababni ko‘rsating",
+    "comment": "Izoh",
+    "phone": "Telefon",
+    "phoneInvalid": "Raqam +998 XX XXX XX XX formatida bo‘lsin",
+    "email": "E-mail",
+    "emailInvalid": "E-mail manzilini tekshiring",
+    "fullName": "F. I. Sh.",
+    "region": "Hudud",
+    "otp": "SMS-kod",
+    "otpInvalid": "Kod — 6 ta raqam"
+  },
+  "fourEyes": {
+    "hint": "Xavfli amal: boshqa xodim tasdiqlagandan keyin bajariladi.",
+    "ownAction": "Muallif o‘z amalini tasdiqlay olmaydi."
+  },
+  "language": {
+    "label": "Interfeys tili"
+  },
+  "pagination": {
+    "total": "Jami: {{count}}"
+  },
+  "errorPage": {
+    "notFound": "Sahifa topilmadi",
+    "forbidden": "Rolingizga bu bo‘limga kirish ruxsat etilmagan",
+    "home": "Bosh sahifaga"
+  },
+  "password": {
+    "minLength": "Kamida 10 ta belgi",
+    "lettersDigits": "Harflar va raqamlar bor",
+    "uppercase": "Bosh harf bor",
+    "match": "Parollar mos keladi"
+  }
+}

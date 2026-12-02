@@ -1,0 +1,49 @@
+{
+  "title": "Bildirishnomalar",
+  "subtitle": "Har bir hodisa — sababi va keyingi qadami bilan. Xuddi shu matnlar egasiga SMS orqali keladi.",
+  "markAll": "Hammasini o‘qildi deb belgilash",
+  "allRead": "Barcha bildirishnomalar o‘qildi",
+  "empty": "Bildirishnomalar yo‘q",
+  "filters": {
+    "all": "Hammasi",
+    "actionable": "Amal talab qiladi",
+    "unread": "O‘qilmagan"
+  },
+  "type": {
+    "terminal_error": {
+      "title": "{{tid}} terminali: muddatli to‘lovni ulab bo‘lmadi",
+      "body": "Protsessing javob bermadi. «Qayta urinish» ni bosing — odatda birinchi urinishda o‘tadi.",
+      "cta": "Qayta urinish"
+    },
+    "offer_new_version": {
+      "title": "«UZCARD muddatli to‘lov» ofertasining yangi {{version}} versiyasi",
+      "body": "{{date}} gacha imzolang, aks holda mahsulot to‘xtatiladi.",
+      "bodyExpired": "Imzolash muddati tugadi — mahsulot to‘xtatildi. Imzolang, terminallar «Faol» holatiga qaytadi.",
+      "cta": "Imzolash"
+    },
+    "new_terminals": {
+      "title_one": "Yangi terminal topildi",
+      "title_other": "Yangi terminallar topildi: {{count}}",
+      "body": "Bank ularni STIRingizga ro‘yxatdan o‘tkazdi. Bitta imzo bilan ulang.",
+      "cta": "Ulash"
+    },
+    "branch_unpublished": {
+      "title": "«{{branch}}» filiali e’lon qilinmagan",
+      "body": "Ish vaqti ko‘rsatilmagan — to‘ldiring, u ilovada paydo bo‘ladi.",
+      "cta": "To‘ldirish"
+    },
+    "terminal_active": {
+      "title": "{{tid}} terminali muddatli to‘lovni qabul qilmoqda",
+      "body": "Xaridorlar endi bo‘lib to‘lashi mumkin."
+    },
+    "photo_rejected": {
+      "title": "«{{branch}}» filiali fotosurati rad etildi",
+      "body": "Moderator fotosuratni o‘tkazmadi. Uni almashtiring — qolgan fotosuratlar xaridorlarga ko‘rinadi.",
+      "cta": "Almashtirish"
+    },
+    "logo_approved": {
+      "title": "Logotip tasdiqlandi",
+      "body": "Xaridorlar uni UZCARD ilovasida ko‘radi."
+    }
+  }
+}

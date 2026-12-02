@@ -1,0 +1,57 @@
+{
+  "title": "Hujjatlar",
+  "subtitle": "Imzolangan ofertalar va barcha ERI tasdiqlari. Shartnomaning butun muddati davomida saqlanadi.",
+  "tabs": {
+    "offers": "Ofertalar",
+    "log": "ERI tasdiqlari jurnali"
+  },
+  "columns": {
+    "document": "Hujjat",
+    "version": "Versiya",
+    "signed": "Imzolangan",
+    "number": "Hujjat raqami",
+    "download": "Yuklab olish"
+  },
+  "sub": {
+    "platform": "Yuridik shaxs uchun bir marta",
+    "product": "Mahsulot shartlari",
+    "awaiting": "Imzo kutilmoqda",
+    "overdue": "Muddat o‘tdi — mahsulot to‘xtatilgan",
+    "notConnected": "Mahsulot ulanganda imzolanadi"
+  },
+  "until": "{{date}} gacha",
+  "viewAndSign": "Ko‘rish va imzolash",
+  "log": {
+    "date": "Sana",
+    "what": "Nima tasdiqlandi",
+    "signer": "Imzolovchi",
+    "empty": "Hozircha tasdiqlar yo‘q"
+  },
+  "toast": {
+    "signed": "{{version}} ofertasi imzolandi"
+  },
+  "signItem": "{{document}} · {{version}} versiya",
+  "view": {
+    "title": "{{document}} · {{version}} versiya",
+    "signedOn": "{{date}} da imzolangan",
+    "overdue": "Imzolash muddati {{date}} da tugadi · mahsulot to‘xtatilgan · imzolangach darhol tiklanadi",
+    "deadline": "{{date}} gacha imzolang · qolgan kunlar: {{days}} · shu sanagacha savdo odatdagidek",
+    "awaiting": "Egasining imzosi kutilmoqda",
+    "changes": "Nima o‘zgardi",
+    "clause": "{{clause}}-band · {{title}}",
+    "noChanges": "Hujjatning birinchi tahriri",
+    "rate": "Siz uchun stavka:",
+    "rateUnchanged": "o‘zgarishsiz · 6%",
+    "text": "Oferta matni",
+    "pdf": "PDF",
+    "textHint": "Ofertaning to‘liq matni PDF formatida. O‘zgargan bandlar ajratib ko‘rsatilgan.",
+    "effective": "Kuchga kiradi",
+    "signUntil": "Imzolash muddati",
+    "payout": "To‘lov",
+    "payoutValue": "Ekvayer, keyingi kuni",
+    "acceptNote": "«Imzolash» tugmasini bosib, {{version}} ofertasini qabul qilasiz.",
+    "sign": "ERI bilan imzolash",
+    "signerNote": "Egasi {{entity}} kaliti bilan imzolaydi. Eslatmalar — 7, 3 va 1 kun oldin.",
+    "ownerOnly": "Faqat egasi imzolaydi. Biz unga SMS orqali eslatdik."
+  }
+}

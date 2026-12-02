@@ -1,0 +1,184 @@
+import { useMutation } from '@tanstack/react-query';
+import { ApiError, describeError, feedback } from '@uzcard/ui';
+import { Alert, Button, Flex, Form, Input, Typography } from 'antd';
+import dayjs from 'dayjs';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate } from 'react-router';
+import { useSession } from '@/shared/session/useSession';
+import { authApi } from './api';
+import { AuthCard } from './components/AuthCard';
+import { OtpField } from './components/OtpField';
+import { useCompleteSignIn } from './useCompleteSignIn';
+
+type Step = { kind: 'credentials' } | { kind: 'otp'; challengeId: string; maskedPhone: string };
+
+interface Credentials {
+  identifier: string;
+  password: string;
+}
+
+function CredentialsStep({
+  onOtp,
+  notice,
+}: {
+  onOtp: (step: Extract<Step, { kind: 'otp' }>) => void;
+  notice: string | null;
+}) {
+  const { t } = useTranslation('auth');
+  const completeSignIn = useCompleteSignIn();
+  const [form] = Form.useForm<Credentials>();
+  const identifier = Form.useWatch('identifier', form) ?? '';
+  const password = Form.useWatch('password', form) ?? '';
+  const [error, setError] = useState<string | null>(notice);
+  const [lockedUntil, setLockedUntil] = useState<string | null>(null);
+  const locked = !!lockedUntil && dayjs(lockedUntil).isAfter(dayjs());
+
+  const login = useMutation({
+    mutationFn: ({ identifier: id, password: pwd }: Credentials) => authApi.login(id.trim(), pwd),
+    meta: { silent: true },
+    onSuccess: (result) => {
+      if (result.next === 'done') completeSignIn(result.token);
+      else onOtp({ kind: 'otp', challengeId: result.challengeId, maskedPhone: result.maskedPhone });
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 423) {
+        const until = typeof e.details.lockedUntil === 'string' ? e.details.lockedUntil : '';
+        setLockedUntil(until);
+        setError(t('login.locked', { time: dayjs(until).format('HH:mm') }));
+      } else if (e instanceof ApiError && e.status === 401) {
+        setError(t('login.invalid', { count: Number(e.details.attemptsLeft ?? 0) }));
+      } else {
+        setError(describeError(e));
+      }
+    },
+  });
+
+  return (
+    <Form<Credentials>
+      form={form}
+      layout="vertical"
+      requiredMark={false}
+      onFinish={(values) => {
+        setError(null);
+        login.mutate(values);
+      }}
+    >
+      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+      <Form.Item name="identifier" label={t('login.identifier')}>
+        <Input placeholder={t('login.identifierPlaceholder')} autoComplete="username" autoFocus />
+      </Form.Item>
+      <Form.Item name="password" label={t('login.password')}>
+        <Input.Password placeholder="••••••••••" autoComplete="current-password" />
+      </Form.Item>
+      <Button
+        type="primary"
+        htmlType="submit"
+        block
+        loading={login.isPending}
+        disabled={identifier.trim().length < 4 || !password || locked}
+      >
+        {t('login.submit')}
+      </Button>
+      <Flex vertical gap={8} style={{ marginTop: 16 }}>
+        <Link to="/login/reset">{t('login.forgot')}</Link>
+        <Link to="/invite">{t('login.invite')}</Link>
+      </Flex>
+      <Typography.Paragraph type="secondary" style={{ margin: '16px 0 0', fontSize: 13 }}>
+        {t('login.hint')}
+      </Typography.Paragraph>
+    </Form>
+  );
+}
+
+function OtpStep({
+  step,
+  onBack,
+}: {
+  step: Extract<Step, { kind: 'otp' }>;
+  onBack: (notice?: string) => void;
+}) {
+  const { t } = useTranslation('auth');
+  const completeSignIn = useCompleteSignIn();
+  const [error, setError] = useState<string | null>(null);
+
+  const verify = useMutation({
+    mutationFn: (code: string) => authApi.verifyOtp(step.challengeId, code),
+    meta: { silent: true },
+    onSuccess: ({ token }) => completeSignIn(token),
+    onError: (e) => {
+      if (e instanceof ApiError && e.status === 410) onBack(t('otp.expired'));
+      else setError(e instanceof ApiError && e.status === 400 ? t('otp.invalid') : describeError(e));
+    },
+  });
+
+  return (
+    <Form<{ code: string }>
+      layout="vertical"
+      requiredMark={false}
+      onFinish={({ code }) => {
+        setError(null);
+        verify.mutate(code);
+      }}
+    >
+      <Alert
+        type="info"
+        showIcon
+        title={t('otp.title')}
+        description={t('otp.body', { phone: step.maskedPhone })}
+        style={{ marginBottom: 16 }}
+      />
+      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+      <OtpField
+        onResend={() => authApi.resendOtp(step.challengeId).then(() => feedback.success(t('otp.resent')))}
+      />
+      <Flex gap={8} style={{ marginTop: 16 }}>
+        <Button onClick={() => onBack()}>{t('otp.back')}</Button>
+        <Button type="primary" htmlType="submit" loading={verify.isPending} style={{ flex: 1 }}>
+          {t('otp.submit')}
+        </Button>
+      </Flex>
+    </Form>
+  );
+}
+
+export function LoginPage() {
+  const { t } = useTranslation('auth');
+  const { status } = useSession();
+  const [step, setStep] = useState<Step>({ kind: 'credentials' });
+  const [notice, setNotice] = useState<string | null>(null);
+
+  if (status === 'authenticated') return <Navigate to="/cabinet" replace />;
+
+  return (
+    <AuthCard
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
+      footer={
+        <>
+          {t('login.noCabinet')} <Link to="/register">{t('login.register')}</Link>
+        </>
+      }
+    >
+      {step.kind === 'credentials' ? (
+        <CredentialsStep
+          key={notice ?? 'initial'}
+          notice={notice}
+          onOtp={(next) => {
+            feedback.info(t('otp.sent', { phone: next.maskedPhone }));
+            setNotice(null);
+            setStep(next);
+          }}
+        />
+      ) : (
+        <OtpStep
+          step={step}
+          onBack={(message) => {
+            setNotice(message ?? null);
+            setStep({ kind: 'credentials' });
+          }}
+        />
+      )}
+    </AuthCard>
+  );
+}

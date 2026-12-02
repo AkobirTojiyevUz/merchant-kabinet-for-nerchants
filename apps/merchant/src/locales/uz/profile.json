@@ -1,0 +1,48 @@
+{
+  "title": "Profil va materiallar",
+  "subtitle": "Xaridorlar sizni UZCARD ilovasida va hamkor banklarda shunday ko‘radi",
+  "toast": {
+    "saved": "Saqlandi. Ilovada 15 daqiqa ichida yangilanadi"
+  },
+  "card": {
+    "title": "Ilova uchun kartochka",
+    "tradeName": "Savdo nomi",
+    "category": "Toifa",
+    "site": "Sayt · ixtiyoriy",
+    "siteInvalid": "Sayt manzilini tekshiring",
+    "email": "E-mail · ixtiyoriy"
+  },
+  "logo": {
+    "title": "Logotip",
+    "sent": "Logotip moderator tekshiruviga yuborildi",
+    "wrongType": "PNG yoki SVG kerak",
+    "tooLarge": "Fayl 1 MB dan katta",
+    "upload": "Yuklash",
+    "replace": "Almashtirish",
+    "formats": "PNG yoki SVG, 1 MB gacha",
+    "moderation": "Birinchi logotipni Uzcard moderatori tekshiradi. Tekshiruvgacha ilovada savdo nomi ko‘rsatiladi."
+  },
+  "security": {
+    "title": "Kontaktlar va kirish",
+    "twoFactor": "Ikki bosqichli autentifikatsiya",
+    "on": "yoqilgan",
+    "off": "o‘chirilgan",
+    "configure": "Sozlash"
+  },
+  "preview": {
+    "title": "Xaridor sizni qanday ko‘radi",
+    "badge": "Muddatli to‘lov",
+    "terms": "Kassada 3 oy ortiqcha to‘lovsiz · QR orqali 6 va 12 oy",
+    "noBranches": "E’lon qilingan filiallar yo‘q"
+  },
+  "materials": {
+    "title": "Savdo nuqtasi uchun materiallar · chop etish uchun PDF",
+    "items": {
+      "entranceSticker": "Kirish uchun «UZCARD muddatli to‘lov» stikeri",
+      "cashDeskSticker": "Kassa uchun stiker",
+      "termsPlate": "Muddatlar yozilgan lavha",
+      "leaflet": "Xaridorlar uchun varaqa",
+      "cashierGuide": "Kassir uchun yo‘riqnoma: to‘lov va qaytarish"
+    }
+  }
+}

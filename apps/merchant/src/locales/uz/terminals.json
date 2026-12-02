@@ -1,0 +1,154 @@
+{
+  "title": "Terminallar",
+  "titleScoped": "Filial terminallari",
+  "subtitle": "Tashkilotning protsessingdagi terminallari, STIR {{inn}} bo‘yicha. Holat har bir mahsulot uchun alohida",
+  "subtitleScoped": "{{branch}} · siz faqat o‘z filialingizni ko‘rasiz",
+  "sync": "Protsessingdan yangilash",
+  "syncFound": "Yangi terminallar topildi: {{count}}",
+  "syncNone": "Yangi terminallar yo‘q",
+  "bulkStart": "Mahsulotlarni o‘zgartirish",
+  "bulkDone": "Tayyor",
+  "search": "TID, MID yoki manzil",
+  "allBranches": "Barcha filiallar",
+  "noBranch": "Filialsiz",
+  "chip": {
+    "all": "Hammasi",
+    "active": "Faol",
+    "error": "Xato",
+    "rejected": "Rad",
+    "suspended": "To‘xtatilgan",
+    "pending": "Kutilmoqda",
+    "none": "Mahsulotsiz"
+  },
+  "columns": {
+    "terminal": "Terminal",
+    "branch": "Filial",
+    "status": "Holat",
+    "action": "Amal"
+  },
+  "openCard": "Terminal kartasini ochish",
+  "empty": "Bunday shartlarga mos terminal yo‘q",
+  "legend": {
+    "active": "muddatli to‘lovni qabul qiladi",
+    "error": "«Qayta urinish»ni bosing",
+    "rejected": "faoliyat turiga ruxsat yo‘q",
+    "suspended": "oferta imzolanmagan yoki bloklangan",
+    "pending": "protsessing javobi kutilmoqda"
+  },
+  "retry": "Qayta urinish",
+  "retrySent": "Qayta buyruq yuborildi",
+  "readOnlyNote": "Faqat egasi o‘z ERI kaliti bilan imzolaydi.",
+  "reason": {
+    "processing_timeout": "Protsessing 3 urinishdan keyin javob bermadi. Xaridorlar hozircha muddatli to‘lovsiz to‘lamoqda.",
+    "mcc_not_allowed": "Terminalning faoliyat turi (MCC {{mcc}}) muddatli to‘lov uchun ruxsat etilmagan. Faoliyat turini ekvayer-bank orqali o‘zgartiring.",
+    "merchant_blocked": "Merchant ekvayer-bank arizasiga ko‘ra bloklangan.",
+    "offer_expired": "Oferta muddatida imzolanmagan. Imzolang — mahsulot darhol tiklanadi."
+  },
+  "conditionsShort": "{{terms}} oy",
+  "bulk": {
+    "selected": "Belgilangan: {{count}}",
+    "hint": "Terminallarni belgilang va amalni tanlang — mahsulotni barcha belgilanganlarda birdaniga ulash yoki o‘chirish",
+    "connect": "«{{product}}»ni ulash",
+    "disable": "«{{product}}»ni o‘chirish",
+    "clear": "Belgilarni olib tashlash"
+  },
+  "fresh": {
+    "title": "Yangi terminallar topildi: {{count}}",
+    "body": "Bank ularni STIRingizga ro‘yxatdan o‘tkazdi. Mahsulot va filialni belgilang — ERI bilan tasdiqlang, yangi oferta kerak emas.",
+    "open": "Ulash",
+    "modalTitle": "Yangi terminallar",
+    "products": "Mahsulotlar",
+    "branch": "Filial",
+    "branchNone": "Filialsiz — keyinroq biriktirish",
+    "submit": "ERI bilan imzolash va ulash",
+    "signItem": "Yangi terminallarni ulash: {{tids}} · {{products}}",
+    "done": "Protsessingga yuborildi: {{count}} ta terminal"
+  },
+  "review": {
+    "title": "O‘zgarishlarni tasdiqlang",
+    "subtitle": "{{product}} · {{action}}",
+    "action": {
+      "connect": "ulash",
+      "disable": "o‘chirish"
+    },
+    "skip": {
+      "mcc": "faoliyat turiga mos emas",
+      "already": "allaqachon ulangan",
+      "uzcard_error": "o‘tkazib yuborildi: avval qayta ulang",
+      "not_connected": "mahsulot ulanmagan"
+    },
+    "conditions": "Shartlar",
+    "conditionsUzcard": "Kassada 3 oy · QR orqali 6 va 12 · {{rate}}%",
+    "conditionsIslamic": "{{terms}} oy · 3 oy standart",
+    "offerRow": "{{document}} v{{version}}",
+    "offerOnce": "Birinchi ulanishda bir marta imzolanadi",
+    "noteConnect": "Protsessing javobidan so‘ng darhol amal qiladi. Egasi imzolaydi.",
+    "noteDisable": "Mahsulot serviceId’lari terminallardan uziladi, shartnoma amalda qoladi.",
+    "sign": "ERI bilan imzolash",
+    "nothing": "O‘zgarishni qo‘llash mumkin bo‘lgan terminal yo‘q",
+    "signItem": "{{action}} «{{product}}»: {{tids}}",
+    "signAction": {
+      "connect": "Ulash",
+      "disable": "O‘chirish"
+    },
+    "connected": "Protsessingga yuborildi: {{count}} ta terminal",
+    "disabled": "«{{product}}» {{count}} ta terminalda o‘chirildi. Shartnoma amalda"
+  },
+  "drawer": {
+    "title": "Terminal {{tid}}",
+    "meta": "{{branch}} · {{bank}} · MID {{mid}} · {{model}}",
+    "connect": "Ulash",
+    "disable": "Mahsulotni o‘chirish",
+    "operations": "Terminal operatsiyalari",
+    "branchTitle": "Terminal filiali",
+    "branchPlaceholder": "Filialni tanlang",
+    "move": "Ko‘chirish",
+    "bind": "Biriktirish",
+    "branchNote": "Terminal faqat bitta filialga biriktiriladi; ko‘chirish tarixda saqlanadi.",
+    "branchDone": "{{tid}} terminali → «{{branch}}»",
+    "history": "Tarix",
+    "historyEmpty": "Hozircha voqealar yo‘q"
+  },
+  "conditions": {
+    "title": "Terminaldagi shartlar",
+    "term_one": "{{count}} oy",
+    "term_other": "{{count}} oy",
+    "rate": "stavka ma’lumotnomadan",
+    "columns": {
+      "term": "Shart",
+      "rate": "Stavka",
+      "source": "Manba",
+      "status": "Holat",
+      "actions": "Amallar"
+    },
+    "source": {
+      "default": "Standart · sukut bo‘yicha",
+      "merchant": "Merchant tanlovi"
+    },
+    "locked": "O‘chirib bo‘lmaydi",
+    "swap": "{{term}}ga almashtirish",
+    "remove": "O‘chirish",
+    "addPlaceholder": "Shart qo‘shish",
+    "add": "Shart qo‘shish · ERI",
+    "note": "Takroriy shart qo‘shilmaydi. Faoliyat turingiz uchun mavjud bo‘lmagan shartlar ko‘rsatilmaydi.",
+    "signAdd": "«{{term}}» shartini qo‘shish · {{tid}} terminali",
+    "signRemove": "«{{term}}» shartini o‘chirish · {{tid}} terminali",
+    "signSwap": "«{{term}}»ni «{{newTerm}}»ga almashtirish · {{tid}} terminali",
+    "applied": "Shart protsessingga yuborildi · {{tid}}",
+    "removed": "Shart o‘chirildi · {{tid}}"
+  },
+  "history": {
+    "synced": "STIR bo‘yicha protsessingdan olindi",
+    "bound": "«{{branch}}» filialiga biriktirildi",
+    "moved": "«{{from}}»dan «{{branch}}»ga ko‘chirildi",
+    "connect": "«{{product}}»ni ulash (ERI)",
+    "disable": "«{{product}}»ni o‘chirish (ERI)",
+    "retry": "«{{product}}»ni qayta ulash",
+    "applied": "Protsessing «{{product}}» qo‘llanganini tasdiqladi",
+    "timeout": "Protsessing javob bermadi (3-urinish) · «{{product}}»",
+    "rejected": "Protsessing rad etdi: faoliyat turiga ruxsat yo‘q",
+    "condition_add": "{{term}} oylik shart qo‘shildi (ERI)",
+    "condition_remove": "{{term}} oylik shart o‘chirildi (ERI)",
+    "condition_swap": "{{term}} oylik shart {{newTerm}} oyga almashtirildi (ERI)"
+  }
+}

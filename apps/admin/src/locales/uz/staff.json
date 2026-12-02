@@ -1,0 +1,72 @@
+{
+  "title": "Admin panel foydalanuvchilari va rollari",
+  "tabs": {
+    "users": "Foydalanuvchilar",
+    "roles": "Rollar",
+    "audit": "Amallar jurnali"
+  },
+  "users": {
+    "columns": {
+      "employee": "Xodim",
+      "role": "Rol",
+      "lastLogin": "Oxirgi kirish",
+      "status": "Holat"
+    },
+    "sessionHint": "Sessiya 24 soatdan keyin avtomatik yopiladi"
+  },
+  "roles": {
+    "permission": "Huquq",
+    "members_one": "{{count}} xodim",
+    "members_other": "{{count}} xodim",
+    "description": {
+      "admin": "Hammasi, jumladan admin panel foydalanuvchilari va ofertalarni e’lon qilish",
+      "operations": "Merchantlar, xatolar va solishtirish, bloklash, kanalni o‘zgartirish, tasdiqlashlar",
+      "moderator": "Kartochka va logotiplarni moderatsiya qilish",
+      "support": "Merchantlarni ko‘rish, qo‘llab-quvvatlash chati, ulanishni qayta urinish"
+    }
+  },
+  "permission": {
+    "funnel": { "view": "Ulanish voronkasi" },
+    "merchants": { "view": "Merchantlarni ko‘rish", "manage": "Bloklash va kanalni o‘zgartirish" },
+    "terminals": { "retry": "Terminal ulanishini qayta urinish" },
+    "monitoring": { "view": "Xatolar va solishtirish" },
+    "whitelist": { "manage": "Whitelist ulanishlarini to‘xtatish" },
+    "dictionaries": { "view": "Ma’lumotnomalarni ko‘rish", "manage": "Ma’lumotnomalarni o‘zgartirish" },
+    "offers": { "publish": "Ofertalarni e’lon qilish" },
+    "partners": { "manage": "Agentlar va banklar" },
+    "approvals": { "decide": "Xavfli amallarni tasdiqlash" },
+    "staff": { "manage": "Admin panel foydalanuvchilari" },
+    "audit": { "view": "Amallar jurnali" },
+    "moderation": { "manage": "Kartochkalar moderatsiyasi" }
+  },
+  "audit": {
+    "immutable": "Yozuvlarni o‘zgartirib yoki o‘chirib bo‘lmaydi",
+    "allActors": "Barcha xodimlar",
+    "allActions": "Barcha amallar",
+    "columns": {
+      "at": "Vaqt",
+      "actor": "Xodim",
+      "action": "Amal",
+      "target": "Obyekt"
+    },
+    "action": {
+      "approval_requested": "Tasdiqlashga yubordi",
+      "approval_confirmed": "Amalni tasdiqladi",
+      "approval_rejected": "Amalni rad etdi",
+      "whitelist_paused": "Whitelist ulanishlarini to‘xtatdi",
+      "whitelist_resumed": "Whitelist ulanishlarini tikladi",
+      "terminal_retry": "Ulanishni qayta urindi",
+      "offer_uploaded": "Oferta versiyasini yukladi",
+      "card_approved": "Kartochkani ma’qulladi",
+      "card_rejected": "Kartochkani rad etdi",
+      "mcc_added": "MCC’ni stop-ro‘yxatga qo‘shdi",
+      "mcc_removed": "MCC’ni stop-ro‘yxatdan o‘chirdi",
+      "template_updated": "Bildirishnoma shablonini o‘zgartirdi",
+      "agent_created": "Agent yaratdi",
+      "agent_blocked": "Agentni blokladi",
+      "agent_unblocked": "Agentni blokdan chiqardi",
+      "leads_transferred": "Lidlarni topshirdi",
+      "bank_created": "Bank qo‘shdi"
+    }
+  }
+}

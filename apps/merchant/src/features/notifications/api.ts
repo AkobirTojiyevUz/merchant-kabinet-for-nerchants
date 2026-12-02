@@ -1,0 +1,33 @@
+import { queryOptions } from '@tanstack/react-query';
+import { unwrap } from '@uzcard/ui';
+import { http, merchantPath } from '@/shared/api';
+import type { MerchantNotification } from '@/shared/types/entities';
+
+export type NotificationFilter = 'all' | 'actionable' | 'unread';
+export const NOTIFICATION_FILTERS: readonly NotificationFilter[] = ['all', 'actionable', 'unread'];
+
+export interface NotificationList {
+  items: MerchantNotification[];
+  counts: Record<NotificationFilter, number>;
+}
+
+export const notificationsApi = {
+  list: (merchantId: string, filter: NotificationFilter) =>
+    unwrap(http.get<NotificationList>(merchantPath(merchantId, '/notifications'), { params: { filter } })),
+  markRead: (merchantId: string, id: string) =>
+    unwrap(http.post<void>(merchantPath(merchantId, `/notifications/${id}/read`))),
+  markAllRead: (merchantId: string) =>
+    unwrap(http.post<void>(merchantPath(merchantId, '/notifications/read-all'))),
+};
+
+export const notificationKeys = {
+  all: (merchantId: string) => ['notifications', merchantId] as const,
+};
+
+export const notificationQueries = {
+  list: (merchantId: string, filter: NotificationFilter) =>
+    queryOptions({
+      queryKey: [...notificationKeys.all(merchantId), filter],
+      queryFn: () => notificationsApi.list(merchantId, filter),
+    }),
+};

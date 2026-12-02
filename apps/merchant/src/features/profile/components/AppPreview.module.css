@@ -1,0 +1,22 @@
+.phone {
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-alt);
+}
+
+.logo {
+  background: var(--brand-chrome);
+  font-weight: 700;
+}
+
+.branches {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}

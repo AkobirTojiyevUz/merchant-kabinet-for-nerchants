@@ -1,0 +1,73 @@
+{
+  "list": {
+    "title": "Merchantlar",
+    "search": "Nomi yoki STIR",
+    "allStatuses": "Barcha holatlar",
+    "allChannels": "Barcha kanallar",
+    "columns": {
+      "merchant": "Merchant",
+      "channel": "Kanal",
+      "products": "Mahsulotlar",
+      "terminals": "Terminallar",
+      "offers": "Ofertalar",
+      "status": "Holat"
+    },
+    "inn": "STIR {{inn}}",
+    "terminalsSummary": "{{active}} faol · {{error}} xato · {{rejected}} rad",
+    "terminalsAllActive": "{{total}} tadan {{active}} tasi faol",
+    "offersUnsigned_one": "{{count}} ta imzolanmagan",
+    "offersUnsigned_other": "{{count}} ta imzolanmagan",
+    "offersSigned": "Hammasi imzolangan"
+  },
+  "detail": {
+    "back": "Merchantlar",
+    "channelMeta": "Kanal: {{channel}} · {{date}} dan",
+    "changeChannel": "Kanalni o‘zgartirish",
+    "block": "Bloklash",
+    "unblock": "Blokdan chiqarish",
+    "blockTitle": "Merchantni bloklash",
+    "unblockTitle": "Merchantni blokdan chiqarish",
+    "blockConsequence": "Barcha terminallardagi barcha mahsulotlar «To‘xtatilgan» holatiga o‘tadi, merchant kabinetga kira oladi.",
+    "unblockConsequence": "Bloklash sababli to‘xtatilgan terminallar yana muddatli to‘lovni qabul qiladi.",
+    "pendingTitle": "{{action}} — ikkinchi xodim kerak",
+    "pendingBody": "Sabab: «{{reason}}». Yaratdi: {{author}}, {{date}}.",
+    "profile": "Profil",
+    "inn": "STIR",
+    "director": "Rahbar",
+    "phone": "Telefon",
+    "region": "Hudud",
+    "registered": "Ro‘yxatdan o‘tgan",
+    "offers": "Ofertalar",
+    "signed": "v{{version}} · {{date}} · ERI",
+    "notSigned": "Imzolanmagan · {{date}} gacha",
+    "products": "Mahsulotlar",
+    "notConnected": "ulanmagan",
+    "terminals": "Terminallar va qo‘llanilishi",
+    "terminalColumns": {
+      "tid": "TID",
+      "product": "Mahsulot",
+      "status": "Holat va sabab",
+      "action": "Amal"
+    },
+    "legend": "Faol — muddatli to‘lovni qabul qiladi. Xato — whitelisting usuli javob bermadi, qayta urinish mumkin. Rad etilgan — MCC stop-ro‘yxatda. To‘xtatilgan — oferta muddatida imzolanmagan yoki bloklangan.",
+    "retryDone": "Qayta urinish bajarildi · TID {{tid}} faol",
+    "history": "Biriktirish tarixi"
+  },
+  "reassign": {
+    "title": "Kanal va biriktirishni o‘zgartirish",
+    "current": "Hozir",
+    "channel": "Kanal",
+    "owner": "Kimga",
+    "ownerPlaceholder": "Agent yoki bankni tanlang",
+    "reason": "Sabab",
+    "reasons": {
+      "agent_left": "Agent ishdan ketdi",
+      "binding_mistake": "Biriktirishdagi xato",
+      "channel_dispute": "Kanallar o‘rtasidagi nizo"
+    },
+    "comment": "Izoh",
+    "impact": "Banklar mukofoti va agentlar KPI’siga ta’sir qiladi. Ikkinchi xodim tasdiqlagandan keyin qo‘llaniladi.",
+    "sameBinding": "Merchant allaqachon shu kanalga biriktirilgan",
+    "historyEmpty": "Biriktirish o‘zgarmagan"
+  }
+}

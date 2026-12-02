@@ -1,0 +1,146 @@
+{
+  "greeting": {
+    "morning": "Xayrli tong, {{name}}",
+    "day": "Xayrli kun, {{name}}",
+    "evening": "Xayrli kech, {{name}}"
+  },
+  "summary": {
+    "terminals_one": "{{count}} ta terminal",
+    "terminals_other": "{{count}} ta terminal",
+    "branches_one": "{{count}} ta filial",
+    "branches_other": "{{count}} ta filial"
+  },
+  "newTerminals": {
+    "title": "Yangi terminallar topildi: {{count}}",
+    "body": "Bank ularni STIRingizga ro‘yxatdan o‘tkazdi — mahsulotlarni bitta imzo bilan ulang.",
+    "cta": "Ko‘rish"
+  },
+  "kpi": {
+    "terminals": "Terminallar",
+    "terminalsValue": "{{total}} tadan {{active}} tasi faol",
+    "hint": {
+      "error_one": "{{count}} ta xato · qayta urinish mumkin",
+      "error_other": "{{count}} ta xato · qayta urinish mumkin",
+      "rejected_one": "{{count}} ta rad: faoliyat turi",
+      "rejected_other": "{{count}} ta rad: faoliyat turi",
+      "suspended_one": "{{count}} tasi to‘xtatilgan",
+      "suspended_other": "{{count}} tasi to‘xtatilgan"
+    },
+    "attention": "Amal talab qiladi",
+    "attentionHint": "Terminal xatolari, oferta, filiallar — bildirishnomalarni oching",
+    "allGood": "Hammasi joyida",
+    "products": "Mahsulotlar"
+  },
+  "sales": {
+    "title": "Muddatli to‘lov savdolari",
+    "period_one": "{{count}} kun",
+    "period_other": "{{count}} kun",
+    "allProducts": "Barcha mahsulotlar",
+    "empty": "Bu davrda savdo yo‘q",
+    "footer": "Ma’lumotlar {{date}} holatiga, sutkada bir marta yangilanadi. To‘lovlar va ushlanmalar — ekvayer bankda."
+  },
+  "kpis": {
+    "turnover": "Muddatli to‘lov aylanmasi",
+    "count": "Savdolar",
+    "average": "O‘rtacha chek",
+    "qrShare": "QR orqali to‘lovlar",
+    "qrNote": "qolgani — kassada karta bilan"
+  },
+  "delta": {
+    "percent": "o‘tgan davrga nisbatan {{value}}%",
+    "points": "{{value}} f. p.",
+    "none": "o‘tgan davr bo‘yicha ma’lumot yo‘q"
+  },
+  "mln": "{{value}} mln",
+  "chart": {
+    "titleDay": "Kunlar bo‘yicha aylanma, mln so‘m",
+    "titleWeek": "Haftalar bo‘yicha aylanma, mln so‘m",
+    "asTable": "Jadval",
+    "asChart": "Grafik",
+    "date": "Sana",
+    "week": "Hafta",
+    "total": "Jami, mln so‘m",
+    "series": {
+      "uzcard": "UZCARD",
+      "islamic": "Islomiy"
+    },
+    "tipTotal": "Jami: {{value}} mln so‘m",
+    "tipSplit": "UZCARD: {{uzcard}} · Islomiy: {{islamic}}",
+    "tipCount": "Savdolar: {{count}}",
+    "ariaDay": "{{count}} kunlik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m",
+    "ariaWeek": "{{count}} haftalik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m"
+  },
+  "branches": {
+    "title": "Filiallar bo‘yicha aylanma"
+  },
+  "terms": {
+    "title": "Muddatlar · savdo ulushi",
+    "term_one": "{{count}} oy",
+    "term_other": "{{count}} oy",
+    "islamicNote": "Islomiy muddatli to‘lov: muddatni kassir terminal menyusida tanlaydi.",
+    "cardNote": "Kassada karta bilan — har doim 3 oy; 6 va 12 oyni xaridor QR orqali tanlaydi."
+  },
+  "recent": {
+    "title": "So‘nggi savdolar",
+    "all": "Barcha operatsiyalar",
+    "time": "Vaqt",
+    "place": "Nuqta",
+    "amount": "Summa",
+    "term": "Muddat",
+    "status": "Holat"
+  },
+  "checklist": {
+    "title": "Ishga tushirish",
+    "progress": "{{total}} tadan {{done}}",
+    "open": "Ochish",
+    "check": "Tekshirish",
+    "add": "Qo‘shish",
+    "invite": "Taklif qilish",
+    "download": "Yuklab olish",
+    "offers": {
+      "title": "Platforma va «UZCARD muddatli to‘lov» ofertalari imzolangan",
+      "pending": "Imzo kutilmoqda"
+    },
+    "terminals": {
+      "title": "Terminallar ulangan",
+      "sub": "{{total}} tadan {{active}}",
+      "error_one": "{{count}} ta xato",
+      "error_other": "{{count}} ta xato"
+    },
+    "branches": {
+      "title": "Filiallar tekshirilgan va e’lon qilingan",
+      "sub": "Xaridorlarga ko‘rinadi: {{total}} tadan {{visible}}"
+    },
+    "firstSale": {
+      "title": "Birinchi savdo",
+      "pending": "Hali bo‘lmagan"
+    },
+    "logo": {
+      "title": "Logotip va savdo nomi",
+      "review": "Moderator tekshiruvida",
+      "sub": "1 daqiqa"
+    },
+    "cashiers": {
+      "title": "Kassirlarni taklif qilish",
+      "sub": "SMS’dagi havola — xodim login va parolni o‘zi o‘rnatadi"
+    },
+    "materials": {
+      "title": "Stikerlar va kassir yo‘riqnomasini yuklab olish"
+    }
+  },
+  "setup": {
+    "title": "Davom etish uchun filial qo‘shing",
+    "body": "Kamida bitta filial qo‘shing va unga terminal biriktiring. Busiz terminallarni muddatli to‘lovga ulab bo‘lmaydi, xaridorlar esa sizni UZCARD ilovasida topa olmaydi.",
+    "steps": {
+      "branch": "Filial qo‘shish",
+      "terminal": "Terminal biriktirish"
+    },
+    "branchSub": "manzil, xaritadagi nuqta, ish vaqti",
+    "terminalSub_one": "{{count}} tasi filialsiz",
+    "terminalSub_other": "{{count}} tasi filialsiz",
+    "done": "tayyor",
+    "later": "Keyinroq",
+    "go": "O‘tish",
+    "laterToast": "Keyingi kirishda eslatamiz. Filial bo‘lmaguncha xaridorlar sizni topa olmaydi"
+  }
+}

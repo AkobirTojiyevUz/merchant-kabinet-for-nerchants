@@ -1,0 +1,20 @@
+{
+  "title": "Kartochkalar moderatsiyasi",
+  "description": "Merchantning birinchi logotipi va kartochkasi UZCARD ilovasida ko‘rsatilishidan oldin tekshiriladi.",
+  "logo": "Logotip",
+  "logoMeta": "{{format}} · {{size}} KB",
+  "website": "Sayt",
+  "submitted": "Yuborilgan",
+  "rejectReason": "Rad etish sababi (agar rad etsangiz)",
+  "reasons": {
+    "low_quality": "Sifati past",
+    "foreign_brand": "Boshqa brend",
+    "category_mismatch": "Kategoriyaga mos emas"
+  },
+  "approve": "Ma’qullash",
+  "reject": "Rad etish",
+  "approved": "Kartochka ma’qullandi — UZCARD ilovasida paydo bo‘ladi",
+  "rejected": "Rad etildi. Merchant sababni ko‘radi",
+  "queue": "Navbat · {{count}}",
+  "empty": "Navbat bo‘sh"
+}

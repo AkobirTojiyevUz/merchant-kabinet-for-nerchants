@@ -1,0 +1,25 @@
+{
+  "title": "Kassir uchun yo‘riqnoma",
+  "subtitle": "«{{branch}}» filiali",
+  "download": "PDF · {{lang}}",
+  "steps": {
+    "card": {
+      "title": "Muddatli to‘lov kartasi bilan to‘lov",
+      "text": "To‘lovni odatdagidek o‘tkazing. 3 oyga ortiqcha to‘lovsiz UZCARD muddatli to‘lovi avtomatik qo‘llanadi."
+    },
+    "islamic": {
+      "title": "Islomiy muddatli to‘lov",
+      "text": "Terminal menyusida shartni tanlang (3, 6 yoki 12 oy), so‘ng to‘lovni o‘tkazing."
+    },
+    "qr": {
+      "title": "QR orqali to‘lov",
+      "text": "Xaridorga QR kodni ko‘rsating — u UZCARD ilovasida muddatni o‘zi tanlaydi."
+    },
+    "refund": {
+      "title": "Qaytarish",
+      "text": "Terminalda, oddiy karta kabi o‘tkaziladi."
+    }
+  },
+  "refundNote": "Kabinetdan qaytarish rasmiylashtirilmaydi — faqat terminalda.",
+  "help": "Biror narsa chiqmasa — qo‘llab-quvvatlash {{hours}}: {{phone}}, Telegram {{telegram}}"
+}

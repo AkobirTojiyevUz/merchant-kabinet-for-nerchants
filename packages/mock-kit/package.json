@@ -1,0 +1,13 @@
+{
+  "name": "@uzcard/mock-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MSW helpers shared by the apps' mock backends (dev only)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "msw": "3.0.8"
+  }
+}

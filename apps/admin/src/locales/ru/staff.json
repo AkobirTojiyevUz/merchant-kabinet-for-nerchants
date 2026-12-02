@@ -1,0 +1,74 @@
+{
+  "title": "Пользователи и роли админки",
+  "tabs": {
+    "users": "Пользователи",
+    "roles": "Роли",
+    "audit": "Журнал действий"
+  },
+  "users": {
+    "columns": {
+      "employee": "Сотрудник",
+      "role": "Роль",
+      "lastLogin": "Последний вход",
+      "status": "Статус"
+    },
+    "sessionHint": "Сессия закрывается автоматически через 24 часа"
+  },
+  "roles": {
+    "permission": "Право",
+    "members_one": "{{count}} сотрудник",
+    "members_few": "{{count}} сотрудника",
+    "members_many": "{{count}} сотрудников",
+    "members_other": "{{count}} сотрудника",
+    "description": {
+      "admin": "Всё, включая пользователей админки и публикацию оферт",
+      "operations": "Мерчанты, ошибки и сверка, блокировки, смена канала, подтверждения",
+      "moderator": "Модерация карточек и логотипов",
+      "support": "Просмотр мерчантов, чат поддержки, повтор подключения"
+    }
+  },
+  "permission": {
+    "funnel": { "view": "Воронка подключения" },
+    "merchants": { "view": "Просмотр мерчантов", "manage": "Блокировка и смена канала" },
+    "terminals": { "retry": "Повтор подключения терминала" },
+    "monitoring": { "view": "Ошибки и сверка" },
+    "whitelist": { "manage": "Остановка подключений к whitelist" },
+    "dictionaries": { "view": "Просмотр справочников", "manage": "Изменение справочников" },
+    "offers": { "publish": "Публикация оферт" },
+    "partners": { "manage": "Агенты и банки" },
+    "approvals": { "decide": "Подтверждение опасных действий" },
+    "staff": { "manage": "Пользователи админки" },
+    "audit": { "view": "Журнал действий" },
+    "moderation": { "manage": "Модерация карточек" }
+  },
+  "audit": {
+    "immutable": "Записи нельзя изменить или удалить",
+    "allActors": "Все сотрудники",
+    "allActions": "Все действия",
+    "columns": {
+      "at": "Время",
+      "actor": "Сотрудник",
+      "action": "Действие",
+      "target": "Объект"
+    },
+    "action": {
+      "approval_requested": "Отправил на подтверждение",
+      "approval_confirmed": "Подтвердил действие",
+      "approval_rejected": "Отклонил действие",
+      "whitelist_paused": "Остановил подключения к whitelist",
+      "whitelist_resumed": "Возобновил подключения к whitelist",
+      "terminal_retry": "Повторил подключение",
+      "offer_uploaded": "Загрузил версию оферты",
+      "card_approved": "Одобрил карточку",
+      "card_rejected": "Отклонил карточку",
+      "mcc_added": "Добавил MCC в стоп-лист",
+      "mcc_removed": "Удалил MCC из стоп-листа",
+      "template_updated": "Изменил шаблон уведомления",
+      "agent_created": "Создал агента",
+      "agent_blocked": "Заблокировал агента",
+      "agent_unblocked": "Разблокировал агента",
+      "leads_transferred": "Передал лидов",
+      "bank_created": "Завёл банк"
+    }
+  }
+}

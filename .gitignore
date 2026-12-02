@@ -1,0 +1,20 @@
+# dependencies & build output
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# environment
+.env
+.env.*
+!.env.example
+!.env.development
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

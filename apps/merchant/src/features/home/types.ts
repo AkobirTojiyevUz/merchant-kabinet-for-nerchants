@@ -1,0 +1,50 @@
+import type { Operation } from '@/features/operations/types';
+import type { InstallmentTerm, ISODate, ProductCode } from '@/shared/types/domain';
+
+export type ProductAggregate = 'active' | 'pending' | 'error' | 'suspended' | 'none';
+
+export type ChecklistStep =
+  'offers' | 'terminals' | 'branches' | 'firstSale' | 'logo' | 'cashiers' | 'materials';
+
+export interface ChecklistItem {
+  step: ChecklistStep;
+  done: boolean;
+  /** Values for the localised sub-line, e.g. `{ active: '4', total: '6' }`. */
+  params: Record<string, string>;
+}
+
+/** Cabinet state that does not depend on the operations service. */
+export interface Overview {
+  terminals: { total: number; active: number; error: number; rejected: number; suspended: number };
+  branches: number;
+  newTerminals: number;
+  products: Record<ProductCode, ProductAggregate>;
+  checklist: ChecklistItem[];
+}
+
+export type DashboardPeriod = 7 | 30 | 90;
+export const DASHBOARD_PERIODS: readonly DashboardPeriod[] = [7, 30, 90];
+
+export interface Metric {
+  value: number;
+  /** Change vs the previous period: percent, or percentage points for shares. */
+  delta: number | null;
+}
+
+export interface SeriesPoint {
+  from: ISODate;
+  to: ISODate;
+  uzcard: number;
+  islamic: number;
+  count: number;
+}
+
+export interface Dashboard {
+  dataAsOf: ISODate;
+  granularity: 'day' | 'week';
+  kpis: { turnover: Metric; count: Metric; average: Metric; qrShare: Metric };
+  series: SeriesPoint[];
+  branches: { branchId: string | null; label: string; amount: number; share: number }[];
+  terms: { term: InstallmentTerm; share: number }[];
+  recent: Operation[];
+}

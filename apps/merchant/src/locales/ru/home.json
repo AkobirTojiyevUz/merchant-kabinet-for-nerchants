@@ -1,0 +1,164 @@
+{
+  "greeting": {
+    "morning": "Доброе утро, {{name}}",
+    "day": "Добрый день, {{name}}",
+    "evening": "Добрый вечер, {{name}}"
+  },
+  "summary": {
+    "terminals_one": "{{count}} терминал",
+    "terminals_few": "{{count}} терминала",
+    "terminals_many": "{{count}} терминалов",
+    "terminals_other": "{{count}} терминалов",
+    "branches_one": "{{count}} филиал",
+    "branches_few": "{{count}} филиала",
+    "branches_many": "{{count}} филиалов",
+    "branches_other": "{{count}} филиалов"
+  },
+  "newTerminals": {
+    "title": "Найдено новых терминалов: {{count}}",
+    "body": "Банк зарегистрировал их на ваш ИНН — подключите продукты одной подписью.",
+    "cta": "Посмотреть"
+  },
+  "kpi": {
+    "terminals": "Терминалы",
+    "terminalsValue": "{{active}} из {{total}} активны",
+    "hint": {
+      "error_one": "{{count}} ошибка · можно повторить",
+      "error_few": "{{count}} ошибки · можно повторить",
+      "error_many": "{{count}} ошибок · можно повторить",
+      "error_other": "{{count}} ошибок · можно повторить",
+      "rejected_one": "{{count}} отказ: вид деятельности",
+      "rejected_few": "{{count}} отказа: вид деятельности",
+      "rejected_many": "{{count}} отказов: вид деятельности",
+      "rejected_other": "{{count}} отказов: вид деятельности",
+      "suspended_one": "{{count}} приостановлен",
+      "suspended_few": "{{count}} приостановлены",
+      "suspended_many": "{{count}} приостановлены",
+      "suspended_other": "{{count}} приостановлены"
+    },
+    "attention": "Требуют действия",
+    "attentionHint": "Ошибки терминалов, оферта, филиалы — откройте уведомления",
+    "allGood": "Всё в порядке",
+    "products": "Продукты"
+  },
+  "sales": {
+    "title": "Продажи в рассрочку",
+    "period_one": "{{count}} день",
+    "period_few": "{{count}} дня",
+    "period_many": "{{count}} дней",
+    "period_other": "{{count}} дней",
+    "allProducts": "Все продукты",
+    "empty": "Продаж за период нет",
+    "footer": "Данные на {{date}}, обновляются раз в сутки. Выплаты и удержания — у банка-эквайера."
+  },
+  "kpis": {
+    "turnover": "Оборот в рассрочку",
+    "count": "Продаж",
+    "average": "Средний чек",
+    "qrShare": "Оплаты по QR",
+    "qrNote": "остальное — картой на кассе"
+  },
+  "delta": {
+    "percent": "{{value}}% к прошлому периоду",
+    "points": "{{value}} п. п.",
+    "none": "нет данных за прошлый период"
+  },
+  "mln": "{{value}} млн",
+  "chart": {
+    "titleDay": "Оборот по дням, млн сум",
+    "titleWeek": "Оборот по неделям, млн сум",
+    "asTable": "Таблицей",
+    "asChart": "График",
+    "date": "Дата",
+    "week": "Неделя",
+    "total": "Всего, млн сум",
+    "series": {
+      "uzcard": "UZCARD",
+      "islamic": "Исламская"
+    },
+    "tipTotal": "Всего: {{value}} млн сум",
+    "tipSplit": "UZCARD: {{uzcard}} · Исламская: {{islamic}}",
+    "tipCount": "Продаж: {{count}}",
+    "ariaDay": "Оборот в рассрочку по дням за {{count}} дн.: всего {{total}} млн сум",
+    "ariaWeek": "Оборот в рассрочку по неделям, {{count}} нед.: всего {{total}} млн сум"
+  },
+  "branches": {
+    "title": "Оборот по филиалам"
+  },
+  "terms": {
+    "title": "Сроки рассрочки · доля продаж",
+    "term_one": "{{count}} месяц",
+    "term_few": "{{count}} месяца",
+    "term_many": "{{count}} месяцев",
+    "term_other": "{{count}} месяцев",
+    "islamicNote": "Исламская рассрочка: срок выбирает кассир в меню терминала.",
+    "cardNote": "Картой на кассе — всегда 3 мес.; 6 и 12 мес. покупатель выбирает по QR."
+  },
+  "recent": {
+    "title": "Последние продажи",
+    "all": "Все операции",
+    "time": "Время",
+    "place": "Точка",
+    "amount": "Сумма",
+    "term": "Срок",
+    "status": "Статус"
+  },
+  "checklist": {
+    "title": "Запуск",
+    "progress": "{{done}} из {{total}}",
+    "open": "Открыть",
+    "check": "Проверить",
+    "add": "Добавить",
+    "invite": "Пригласить",
+    "download": "Скачать",
+    "offers": {
+      "title": "Оферта платформы и «Рассрочка UZCARD» подписаны",
+      "pending": "Ждёт подписи"
+    },
+    "terminals": {
+      "title": "Терминалы подключены",
+      "sub": "{{active}} из {{total}}",
+      "error_one": "{{count}} ошибка",
+      "error_few": "{{count}} ошибки",
+      "error_many": "{{count}} ошибок",
+      "error_other": "{{count}} ошибок"
+    },
+    "branches": {
+      "title": "Филиалы проверены и опубликованы",
+      "sub": "Видны покупателям: {{visible}} из {{total}}"
+    },
+    "firstSale": {
+      "title": "Первая продажа",
+      "pending": "Пока не было"
+    },
+    "logo": {
+      "title": "Логотип и торговое название",
+      "review": "На проверке у модератора",
+      "sub": "1 мин"
+    },
+    "cashiers": {
+      "title": "Пригласить кассиров",
+      "sub": "Ссылка в SMS — сотрудник задаст логин и пароль"
+    },
+    "materials": {
+      "title": "Скачать наклейки и инструкцию кассиру"
+    }
+  },
+  "setup": {
+    "title": "Чтобы продолжить, добавьте филиал",
+    "body": "Добавьте хотя бы один филиал и прикрепите к нему терминал. Без этого терминалы нельзя подключить к рассрочке, а покупатели не найдут вас в приложении UZCARD.",
+    "steps": {
+      "branch": "Добавить филиал",
+      "terminal": "Прикрепить терминал"
+    },
+    "branchSub": "адрес, точка на карте, часы",
+    "terminalSub_one": "{{count}} без филиала",
+    "terminalSub_few": "{{count}} без филиала",
+    "terminalSub_many": "{{count}} без филиала",
+    "terminalSub_other": "{{count}} без филиала",
+    "done": "готово",
+    "later": "Позже",
+    "go": "Перейти",
+    "laterToast": "Напомним при следующем входе. Пока нет филиала, покупатели вас не найдут"
+  }
+}

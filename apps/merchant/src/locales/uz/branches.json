@@ -1,0 +1,152 @@
+{
+  "title": "Filiallar",
+  "subtitle": "Filial to‘ldirilgan va kamida bitta terminali muddatli to‘lovni qabul qilsa, UZCARD ilovasida xaridorlarga ko‘rinadi",
+  "create": "Yangi filial",
+  "open": "Ochish",
+  "restore": "Tiklash",
+  "search": "Nomi yoki manzil",
+  "empty": "Filiallar topilmadi",
+  "photosCount": "{{count}} ta",
+  "filter": {
+    "all": "Hammasi",
+    "visible": "Ko‘rinadi",
+    "unpublished": "E’lon qilinmagan",
+    "archived": "Arxiv"
+  },
+  "columns": {
+    "branch": "Filial",
+    "city": "Shahar",
+    "hours": "Ish vaqti",
+    "terminals": "Terminallar",
+    "photos": "Rasmlar",
+    "status": "Holat",
+    "actions": "Amallar"
+  },
+  "days": {
+    "weekdays": "Du–Ju",
+    "saturday": "Sh",
+    "sunday": "Ya",
+    "off": "dam olish"
+  },
+  "reason": {
+    "merchant_blocked": "merchant bloklangan",
+    "no_hours": "ish vaqti ko‘rsatilmagan",
+    "no_location": "xaritada nuqta belgilanmagan",
+    "no_active_terminal": "muddatli to‘lovni qabul qiladigan terminal yo‘q"
+  },
+  "city": {
+    "tashkent": "Toshkent",
+    "samarkand": "Samarqand",
+    "bukhara": "Buxoro",
+    "namangan": "Namangan"
+  },
+  "toast": {
+    "restored": "Filial tiklandi",
+    "saved": "Filial saqlandi. Xaridorlar o‘zgarishlarni 15 daqiqa ichida ko‘radi",
+    "created": "«{{name}}» filiali yaratildi",
+    "createdFirstRun": "Filial yaratildi. Terminalni oching va «Ulash» tugmasini bosing — ERI bilan tasdiqlang",
+    "archived": "Filial arxivga o‘tkazildi. Operatsiyalar tarixi saqlanadi"
+  },
+  "suggestions": {
+    "title": "Savdo nuqtalaringizni topdik — tekshiring",
+    "subtitle": "2GIS takliflari filialsiz terminallar manzillari bilan solishtirildi. Faqat siz tasdiqlaganini saqlaymiz.",
+    "bound": "«{{name}}» filialiga biriktirildi",
+    "saved": "«{{name}}» filiali saqlandi",
+    "bind": "Biriktirish",
+    "save": "Filialni saqlash",
+    "edit": "O‘zgartirish",
+    "dismiss": "Meniki emas",
+    "match": {
+      "existing": "Manzil filial bilan mos",
+      "directory": "Yuqori moslik"
+    },
+    "source": "2GIS’dan",
+    "terminals": "Terminallar: {{tids}}"
+  },
+  "import": {
+    "open": "Fayl orqali yuklash",
+    "title": "Filiallarni fayl orqali yuklash",
+    "hint": "CSV yoki XLSX, 10 000 qatorgacha: filiallar va terminallarni biriktirish. Qayta yuklash dublikat yaratmaydi.",
+    "template": "Shablonni yuklab olish",
+    "choose": "Fayl tanlash",
+    "another": "Boshqa fayl yuklash",
+    "checking": "Fayl tekshirilmoqda…",
+    "tooLarge": "Fayl 10 MB dan katta",
+    "fileMeta": "{{rows}} qator · {{date}} da yuklangan",
+    "created": "Yaratildi",
+    "updated": "Yangilandi",
+    "errors": "Xato bilan",
+    "row": "Qator",
+    "branch": "Filial",
+    "error": "Xato",
+    "apply": "Qo‘llash: {{count}} qator",
+    "applied": "Qo‘llandi: {{count}} qator · xato tufayli o‘tkazib yuborildi: {{skipped}}"
+  },
+  "form": {
+    "newTitle": "Yangi filial",
+    "main": "Asosiy",
+    "name": "Nomi",
+    "category": "Toifa",
+    "categoryFromCard": "{{category}} (kartochkadan)",
+    "city": "Shahar",
+    "address": "Manzil",
+    "phone": "Telefon · ixtiyoriy",
+    "description": "Tavsif · ixtiyoriy",
+    "hours": "Ish vaqti · e’lon qilish uchun majburiy",
+    "location": "Xaritadagi nuqta",
+    "terminals": "Filial terminallari",
+    "terminalsNote": "Terminal faqat bitta filialga biriktiriladi; ko‘chirish tarixda saqlanadi. O‘zgarishlar xaridorlarga 15 daqiqa ichida ko‘rinadi.",
+    "dayOff": "dam olish",
+    "hoursFormat": "Format SS:DD–SS:DD",
+    "addressFirst": "Avval manzilni kiriting",
+    "geocoded": "Manzil bo‘yicha nuqta topildi — xaritada tekshiring",
+    "findByAddress": "Manzil bo‘yicha topish",
+    "removePin": "Nuqtani olib tashlash",
+    "mapHint": "Nuqta qo‘yish uchun xaritani bosing",
+    "mapPinned": "Nuqta qo‘yildi. Ko‘chirish uchun xaritaning boshqa joyini bosing.",
+    "mapEmpty": "Filial nuqtasini qo‘yish uchun xaritani bosing.",
+    "mapPurpose": "Shu nuqta orqali xaridorlar UZCARD ilovasida filialni topadi va yo‘nalish quradi.",
+    "lat": "Kenglik",
+    "lng": "Uzunlik",
+    "noTerminals": "STIRingizda hozircha terminallar yo‘q",
+    "movesFrom": "«{{branch}}» filialidan ko‘chiriladi",
+    "inThisBranch": "shu filialda",
+    "currentlyIn": "hozir: «{{branch}}»",
+    "noBranch": "filialsiz",
+    "pinRequired": "Xaritada filial nuqtasini qo‘ying"
+  },
+  "photos": {
+    "title": "Filial rasmlari",
+    "afterSave": "Rasmlarni filial saqlangandan keyin qo‘shish mumkin.",
+    "cover": "Muqova",
+    "review": "Tekshiruvda",
+    "rejected": "Rad etilgan",
+    "makeCover": "Muqova qilish",
+    "delete": "O‘chirish",
+    "tooMany": "Bir filialga 10 tadan ortiq rasm yuklab bo‘lmaydi",
+    "wrongType": "«{{name}}» fayli JPG ham, PNG ham emas",
+    "tooLarge": "«{{name}}» fayli 5 MB dan katta",
+    "counter": "{{max}} tadan {{count}} ta",
+    "coverHint": "Birinchi rasm — ilovadagi muqova",
+    "add": "Rasm qo‘shish",
+    "formats": "JPG yoki PNG, 5 MB gacha",
+    "note": "Rasmlarni xaridorlar UZCARD ilovasidagi filial kartochkasida ko‘radi. Yangi rasmlarni Uzcard moderatori tekshiradi — tekshiruvgacha ular ko‘rsatilmaydi. Xaridorlar yuzi va hujjatlar tushgan rasmlarni yuklamang."
+  },
+  "checklist": {
+    "title": "E’lon qilish",
+    "notBlocked": "Merchant bloklanmagan",
+    "hours": "Ish kunlaridagi ish vaqti ko‘rsatilgan",
+    "location": "Xaritada nuqta qo‘yilgan",
+    "terminal": "Muddatli to‘lovni qabul qiladigan terminal bor",
+    "propagation": "O‘zgarishlar UZCARD ilovasida 15 daqiqa ichida paydo bo‘ladi."
+  },
+  "archive": {
+    "title": "Arxiv",
+    "confirm": "«{{name}}» arxivga o‘tkazilsinmi?",
+    "moveAndArchive": "Ko‘chirish va arxivga o‘tkazish",
+    "action": "Arxivga",
+    "whereTitle": "Arxivlashdan oldin terminallar qayerga ko‘chirilsin?",
+    "pick": "Filialni tanlang",
+    "noOther": "Boshqa faol filiallar yo‘q"
+  }
+}
