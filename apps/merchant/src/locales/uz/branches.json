@@ -142,6 +142,8 @@
   },
   "archive": {
     "title": "Arxiv",
+    "dangerZone": "Xavfli amallar",
+    "hint": "Filial UZCARD ilovasidan yo‘qoladi. Operatsiyalar tarixi saqlanadi, filialni tiklash mumkin.",
     "confirm": "«{{name}}» arxivga o‘tkazilsinmi?",
     "moveAndArchive": "Ko‘chirish va arxivga o‘tkazish",
     "action": "Arxivga",

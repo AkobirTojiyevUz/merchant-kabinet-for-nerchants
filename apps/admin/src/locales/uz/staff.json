@@ -26,18 +26,44 @@
     }
   },
   "permission": {
-    "funnel": { "view": "Ulanish voronkasi" },
-    "merchants": { "view": "Merchantlarni ko‘rish", "manage": "Bloklash va kanalni o‘zgartirish" },
-    "terminals": { "retry": "Terminal ulanishini qayta urinish" },
-    "monitoring": { "view": "Xatolar va solishtirish" },
-    "whitelist": { "manage": "Whitelist ulanishlarini to‘xtatish" },
-    "dictionaries": { "view": "Ma’lumotnomalarni ko‘rish", "manage": "Ma’lumotnomalarni o‘zgartirish" },
-    "offers": { "publish": "Ofertalarni e’lon qilish" },
-    "partners": { "manage": "Agentlar va banklar" },
-    "approvals": { "decide": "Xavfli amallarni tasdiqlash" },
-    "staff": { "manage": "Admin panel foydalanuvchilari" },
-    "audit": { "view": "Amallar jurnali" },
-    "moderation": { "manage": "Kartochkalar moderatsiyasi" }
+    "funnel": {
+      "view": "Ulanish voronkasi"
+    },
+    "merchants": {
+      "view": "Merchantlarni ko‘rish",
+      "manage": "Bloklash va kanalni o‘zgartirish"
+    },
+    "terminals": {
+      "retry": "Terminal ulanishini qayta urinish"
+    },
+    "monitoring": {
+      "view": "Xatolar va solishtirish"
+    },
+    "whitelist": {
+      "manage": "Whitelist ulanishlarini to‘xtatish"
+    },
+    "dictionaries": {
+      "view": "Ma’lumotnomalarni ko‘rish",
+      "manage": "Ma’lumotnomalarni o‘zgartirish"
+    },
+    "offers": {
+      "publish": "Ofertalarni e’lon qilish"
+    },
+    "partners": {
+      "manage": "Agentlar va banklar"
+    },
+    "approvals": {
+      "decide": "Xavfli amallarni tasdiqlash"
+    },
+    "staff": {
+      "manage": "Admin panel foydalanuvchilari"
+    },
+    "audit": {
+      "view": "Amallar jurnali"
+    },
+    "moderation": {
+      "manage": "Kartochkalar moderatsiyasi"
+    }
   },
   "audit": {
     "immutable": "Yozuvlarni o‘zgartirib yoki o‘chirib bo‘lmaydi",
@@ -68,5 +94,6 @@
       "leads_transferred": "Lidlarni topshirdi",
       "bank_created": "Bank qo‘shdi"
     }
-  }
+  },
+  "description": "Admin panelga kirish huquqi bor Uzcard xodimlari, ularning rollari va o‘zgarmas amallar jurnali."
 }

@@ -52,5 +52,6 @@
     "submit": "Qo‘shish va taklif yuborish",
     "created": "Bank qo‘shildi, administratorga taklif yuborildi",
     "adminNote": "Bank administratori xodimlarni o‘zi qo‘shadi va ularni filiallarga biriktiradi."
-  }
+  },
+  "description": "Merchantlarni ulash kanallari: Uzcard agentlari va ekvayer banklar."
 }

@@ -16,12 +16,13 @@ body {
   gap: 16px;
   width: 100%;
   max-width: 1400px;
-  padding: 24px;
+  /* bottom space keeps the floating help button off the last row */
+  padding: 24px 24px 96px;
 }
 
 @media (max-width: 768px) {
   .page {
-    padding: 16px;
+    padding: 16px 16px 88px;
   }
 }
 

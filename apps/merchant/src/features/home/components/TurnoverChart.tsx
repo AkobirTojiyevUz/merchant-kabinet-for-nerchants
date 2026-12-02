@@ -8,7 +8,7 @@ import styles from '../Home.module.css';
 
 const SERIES = ['uzcard', 'islamic'] as const;
 const SERIES_COLOR = { uzcard: 'var(--brand-primary)', islamic: 'var(--tone-warning-fg)' } as const;
-const NICE_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+const NICE_FACTORS = [1, 2, 2.5, 5, 10];
 const BAR = 10;
 const GAP = 4;
 const HEIGHT = 100;
@@ -16,8 +16,13 @@ const HEIGHT = 100;
 const millions = (value: number) => value / 1_000_000;
 const total = (p: SeriesPoint) => p.uzcard + p.islamic;
 
-/** Smallest "round" value ≥ max so the top grid line reads well (5, 10, 20, 50…). */
-const niceTop = (max: number) => (NICE_STEPS.find((s) => s * 2 >= max) ?? Math.ceil(max / 2)) * 2;
+/** Top of the axis: twice the smallest round step (1, 2, 2.5, 5 × 10ⁿ) covering half the max. */
+function niceTop(max: number) {
+  if (max <= 0) return 10;
+  const half = max / 2;
+  const magnitude = 10 ** Math.floor(Math.log10(half));
+  return NICE_FACTORS.map((f) => f * magnitude).find((step) => step >= half)! * 2;
+}
 
 interface Props {
   data: Dashboard;
@@ -69,7 +74,7 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
   const ticks = [series[0], series[Math.floor(series.length / 2)], series[series.length - 1]].filter(Boolean);
 
   return (
-    <Flex vertical gap={8}>
+    <Flex vertical gap={8} style={{ flex: 1 }}>
       <div className={styles.chart}>
         <div className={styles.axis} aria-hidden>
           {[top, top / 2, 0].map((v) => (
@@ -116,6 +121,16 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
               >
                 <g className={styles.bar}>
                   <rect x={i * (BAR + GAP)} y={0} width={BAR + GAP} height={HEIGHT} fill="transparent" />
+                  {total(p) === 0 && (
+                    <rect
+                      className={styles.empty}
+                      x={i * (BAR + GAP)}
+                      y={HEIGHT - 1.5}
+                      width={BAR}
+                      height={1.5}
+                      rx={0.5}
+                    />
+                  )}
                   <rect
                     fill={SERIES_COLOR.uzcard}
                     x={i * (BAR + GAP)}

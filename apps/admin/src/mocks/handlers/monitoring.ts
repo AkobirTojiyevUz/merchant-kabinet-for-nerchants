@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
 import { db, openApproval, writeAudit } from '../db';
 import { fail, secured } from '../http';
@@ -11,11 +12,15 @@ export const monitoringHandlers = [
     HttpResponse.json({
       errors: db.terminalErrors.length,
       mismatches: db.reconciliation.length,
-      unfinishedRegistrations: db.unfinishedRegistrations,
+      unfinishedRegistrations: db.pipeline.filter(
+        (p) => !p.merchantId && dayjs(p.startedAt).isAfter(dayjs().subtract(60, 'day')),
+      ).length,
     }),
   ),
 
-  secured.get('/terminal-errors', 'monitoring.view', () => HttpResponse.json(db.terminalErrors)),
+  secured.get('/terminal-errors', 'monitoring.view', () =>
+    HttpResponse.json([...db.terminalErrors].sort((a, b) => b.since.localeCompare(a.since))),
+  ),
 
   secured.put<{ tid: string }>(
     '/terminal-errors/:tid/comment',

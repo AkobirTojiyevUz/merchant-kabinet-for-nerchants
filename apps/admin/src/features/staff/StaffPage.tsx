@@ -26,7 +26,7 @@ export function StaffPage() {
 
   return (
     <div className="page">
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} description={t('description')} />
       <Tabs activeKey={tab} onChange={(key) => setFilters({ tab: key })} items={tabs} destroyOnHidden />
     </div>
   );

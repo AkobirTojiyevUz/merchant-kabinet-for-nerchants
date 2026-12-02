@@ -51,7 +51,12 @@ export interface MerchantCategory {
 }
 
 export type NotificationEvent =
-  'terminal_connect_failed' | 'offer_new_version' | 'terminal_live' | 'branch_unpublished';
+  | 'terminal_connect_failed'
+  | 'offer_new_version'
+  | 'offer_reminder'
+  | 'terminal_live'
+  | 'branch_unpublished'
+  | 'merchant_blocked';
 
 export interface NotificationTemplate {
   event: NotificationEvent;

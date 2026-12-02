@@ -37,17 +37,25 @@ function withCounters(merchant: MerchantDetails): MerchantDetails {
   };
 }
 
+const EXACT_FILTERS: [param: string, read: (m: MerchantDetails) => string][] = [
+  ['status', (m) => m.status],
+  ['channel', (m) => m.binding.channel],
+  ['region', (m) => m.region],
+];
+
 export const merchantHandlers = [
   secured.get('/merchants', 'merchants.view', ({ request }) => {
     const url = new URL(request.url);
     const search = url.searchParams.get('search') ?? '';
-    const status = url.searchParams.get('status');
-    const channel = url.searchParams.get('channel');
+    const exact = EXACT_FILTERS.flatMap(([param, read]) => {
+      const value = url.searchParams.get(param);
+      return value ? [(m: MerchantDetails) => read(m) === value] : [];
+    });
 
     const rows = db.merchants
       .filter((m) => !search || includesText(m.name, search) || includesText(m.inn, search))
-      .filter((m) => !status || m.status === status)
-      .filter((m) => !channel || m.binding.channel === channel)
+      .filter((m) => exact.every((matches) => matches(m)))
+      .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt))
       .map((m) => toListItem(withCounters(m)));
 
     return HttpResponse.json(paginate(rows, url));

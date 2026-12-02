@@ -47,6 +47,7 @@
     "footer": "Ulash va o‘chirish egasining ERI imzosi bilan tasdiqlanadi, yangi shartnoma kerak emas.",
     "conditionsCol": "Terminaldagi shartlar",
     "conditionsOpen": "Shartlar",
+    "actions": "Amallar",
     "connectOthers": "Boshqa terminallarni ulash"
   },
   "wizard": {
@@ -67,6 +68,7 @@
     "summary": "Tasdiqlash",
     "summaryTerminals": "Terminallar",
     "summaryTerms": "Shartlar",
+    "summaryOffer": "Mahsulot ofertasi",
     "offerAccept": "«Imzolash»ni bosib, mahsulot ofertasini qabul qilasiz.",
     "submit": "ERI bilan imzolash va ulash",
     "note": "Qayta ro‘yxatdan o‘tish shart emas. Protsessing javobidan so‘ng darhol amal qiladi.",

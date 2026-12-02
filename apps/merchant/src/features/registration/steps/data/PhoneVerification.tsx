@@ -61,15 +61,15 @@ export function PhoneVerification({ sessionId, verified, onVerified }: Props) {
             </Button>
           }
         >
-          <Input
+          <Input.OTP
+            length={6}
             value={code}
-            onChange={(e) => onCode(e.target.value)}
+            onChange={onCode}
+            formatter={(v) => v.replace(/\D/g, '')}
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
             autoFocus
             disabled={verify.isPending}
-            style={{ maxWidth: 200 }}
           />
         </Form.Item>
       )}

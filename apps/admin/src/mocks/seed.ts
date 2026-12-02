@@ -7,21 +7,31 @@ import type {
   OfferVersion,
   Product,
 } from '@/features/dictionaries/types';
-import type { StuckMerchant } from '@/features/funnel/types';
-import type { MerchantDetails, ReassignPayload, Terminal, TerminalStatus } from '@/features/merchants/types';
+import type { FunnelStageCode, StuckReason } from '@/features/funnel/types';
+import type {
+  ChannelBinding,
+  MerchantDetails,
+  MerchantOffer,
+  ReassignPayload,
+  Terminal,
+  TerminalReason,
+  TerminalStatus,
+} from '@/features/merchants/types';
 import type { ModerationCard } from '@/features/moderation/types';
 import type { ReconMismatch, TerminalError, WhitelistState } from '@/features/monitoring/types';
 import type { Agent, Bank } from '@/features/partners/types';
-import type { AuditEntry, StaffMember } from '@/features/staff/types';
+import type { AuditAction, AuditEntry, StaffMember } from '@/features/staff/types';
 import {
   REGIONS,
   type Channel,
   type OfferDocument,
   type ProductCode,
   type Region,
+  type StaffRef,
 } from '@/shared/types/domain';
 
-/** Deterministic PRNG so the demo looks the same on every reload. */
+/* ───────────── deterministic randomness ───────────── */
+
 function prng(seed: number) {
   let s = seed;
   return () => {
@@ -32,7 +42,21 @@ function prng(seed: number) {
 const rand = prng(20261201);
 const pick = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
 const int = (min: number, max: number) => min + Math.floor(rand() * (max - min + 1));
+const chance = (p: number) => rand() < p;
+const pad = (n: number, width: number) => String(n).padStart(width, '0');
 const ago = (amount: number, unit: dayjs.ManipulateType) => dayjs().subtract(amount, unit).toISOString();
+const later = (amount: number, unit: dayjs.ManipulateType) => dayjs().add(amount, unit).toISOString();
+
+function shuffled<T>(list: readonly T[]) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/* ───────────── records ───────────── */
 
 export type StaffRecord = StaffMember & { password: string };
 
@@ -44,396 +68,422 @@ export type ApprovalRecord = Approval & {
     | { kind: 'offer_publish'; document: OfferDocument; version: OfferVersion };
 };
 
+/** One onboarding attempt; registrations that reach a signed offer become merchants. */
+export interface PipelineEntry {
+  id: string;
+  merchantId: string | null;
+  name: string;
+  channel: Channel;
+  ownerId: string | null;
+  region: Region;
+  startedAt: string;
+  reached: FunnelStageCode;
+  /** Hours spent reaching each stage from the previous one (index aligned with stages). */
+  stageHours: (number | null)[];
+  stuck: StuckReason | null;
+}
+
+export const FUNNEL_STAGES: FunnelStageCode[] = [
+  'started',
+  'link_opened',
+  'offer_signed',
+  'terminals_live',
+  'first_sale',
+];
+
 export const DEMO_PASSWORD = 'Uzcard-2026';
 
-const staff: StaffRecord[] = [
-  {
-    id: 's1',
-    name: 'Юлдашев Р.',
-    login: 'r.yuldashev',
-    role: 'admin',
-    lastLoginAt: ago(3, 'hour'),
-    status: 'active',
-    password: DEMO_PASSWORD,
-  },
-  {
-    id: 's2',
-    name: 'Саидова Н.',
-    login: 'n.saidova',
-    role: 'operations',
-    lastLoginAt: ago(2, 'hour'),
-    status: 'active',
-    password: DEMO_PASSWORD,
-  },
-  {
-    id: 's3',
-    name: 'Мирзаев Д.',
-    login: 'd.mirzaev',
-    role: 'moderator',
-    lastLoginAt: ago(1, 'day'),
-    status: 'active',
-    password: DEMO_PASSWORD,
-  },
-  {
-    id: 's4',
-    name: 'Ким О.',
-    login: 'o.kim',
-    role: 'support',
-    lastLoginAt: ago(4, 'day'),
-    status: 'session_closed',
-    password: DEMO_PASSWORD,
-  },
-  {
-    id: 's5',
-    name: 'Расулов Т.',
-    login: 't.rasulov',
-    role: 'operations',
-    lastLoginAt: ago(26, 'minute'),
-    status: 'active',
-    password: DEMO_PASSWORD,
-  },
+/* ───────────── people & partners ───────────── */
+
+const staff: StaffRecord[] = (
+  [
+    ['s1', 'Юлдашев Р.', 'r.yuldashev', 'admin', 3, 'hour', 'active'],
+    ['s2', 'Саидова Н.', 'n.saidova', 'operations', 2, 'hour', 'active'],
+    ['s3', 'Мирзаев Д.', 'd.mirzaev', 'moderator', 1, 'day', 'active'],
+    ['s4', 'Ким О.', 'o.kim', 'support', 4, 'day', 'session_closed'],
+    ['s5', 'Расулов Т.', 't.rasulov', 'operations', 26, 'minute', 'active'],
+    ['s6', 'Абдурахманова Ф.', 'f.abdurakhmanova', 'operations', 5, 'hour', 'active'],
+    ['s7', 'Сафаров И.', 'i.safarov', 'support', 40, 'minute', 'active'],
+  ] as const
+).map(([id, name, login, role, amount, unit, status]) => ({
+  id,
+  name,
+  login,
+  role,
+  lastLoginAt: ago(amount, unit),
+  status,
+  password: DEMO_PASSWORD,
+}));
+
+const ref = (id: string): StaffRef => {
+  const member = staff.find((s) => s.id === id)!;
+  return { id: member.id, name: member.name };
+};
+
+const agents: Agent[] = (
+  [
+    ['ag1', 'Тошматов Азиз', '998905554433', 'tashkent', 'Юлдашев Р.', 'active'],
+    ['ag2', 'Абдуллаева Нилуфар', '998913002010', 'samarkand', 'Юлдашев Р.', 'active'],
+    ['ag3', 'Каримова Лола', '998935117788', 'tashkent', 'Юлдашев Р.', 'active'],
+    ['ag4', 'Хасанов Бобур', '998977401122', 'fergana', 'Расулов Т.', 'active'],
+    ['ag5', 'Эргашев Санжар', '998946120033', 'bukhara', 'Расулов Т.', 'active'],
+    ['ag6', 'Мамадалиева Шахноза', '998991237744', 'andijan', 'Расулов Т.', 'active'],
+    ['ag7', 'Пулатов Жахонгир', '998937771290', 'namangan', null, 'blocked'],
+  ] as const
+).map(([id, name, phone, region, lead, status]) => ({ id, name, phone, region, lead, merchants: 0, status }));
+
+const banks: Bank[] = (
+  [
+    ['bk1', 'Ипотека банк', 12, 'Исмоилова Е.', '998712003040', 'active'],
+    ['bk2', 'Капиталбанк', 8, 'Назаров Ш.', '998712005060', 'active'],
+    ['bk3', 'Асака банк', 10, 'Тураев Б.', '998712009090', 'active'],
+    ['bk4', 'Агробанк', 14, 'Холматова Д.', '998712301122', 'active'],
+    ['bk5', 'Хамкорбанк', 9, null, '998732441010', 'invited'],
+  ] as const
+).map(([id, name, branches, adminName, phone, status]) => ({
+  id,
+  name,
+  branches,
+  admin: { name: adminName, phone },
+  merchants: 0,
+  status,
+  openRequests: 0,
+}));
+
+const activeAgents = agents.filter((a) => a.status === 'active');
+const activeBanks = banks.filter((b) => b.status === 'active');
+
+/* ───────────── catalogue ───────────── */
+
+const CATEGORY_NAMES: [id: string, ru: string, uz: string, suffixes: string[]][] = [
+  ['c1', 'Электроника и техника', 'Elektronika va texnika', ['Electronics', 'Phone', 'Digital']],
+  ['c2', 'Одежда и обувь', 'Kiyim va poyabzal', ['Textile', 'Shoes', 'Style']],
+  ['c3', 'Мебель', 'Mebel', ['Mebel', 'Home']],
+  ['c4', 'Продукты', 'Oziq-ovqat', ['Market', 'Food']],
+  ['c5', 'Красота и здоровье', 'Go‘zallik va salomatlik', ['Beauty']],
+  ['c6', 'Оптика', 'Optika', ['Optika']],
+  ['c7', 'Автотовары', 'Avtotovarlar', ['Avto']],
+  ['c8', 'Аптеки', 'Dorixonalar', ['Farm']],
+  ['c9', 'Спорт и отдых', 'Sport va dam olish', ['Sport']],
+  ['c10', 'Строительство и ремонт', 'Qurilish va ta’mir', ['Stroy']],
+  ['c11', 'Детские товары', 'Bolalar tovarlari', ['Kids']],
 ];
 
-const agents: Agent[] = [
-  {
-    id: 'ag1',
-    name: 'Тошматов Азиз',
-    phone: '998905554433',
-    region: 'tashkent',
-    lead: 'Юлдашев Р.',
-    merchants: 18,
-    status: 'active',
-  },
-  {
-    id: 'ag2',
-    name: 'Абдуллаева Нилуфар',
-    phone: '998913002010',
-    region: 'samarkand',
-    lead: 'Юлдашев Р.',
-    merchants: 9,
-    status: 'active',
-  },
-  {
-    id: 'ag3',
-    name: 'Каримова Лола',
-    phone: '998935117788',
-    region: 'tashkent',
-    lead: 'Юлдашев Р.',
-    merchants: 12,
-    status: 'active',
-  },
-  {
-    id: 'ag4',
-    name: 'Хасанов Бобур',
-    phone: '998977401122',
-    region: 'fergana',
-    lead: null,
-    merchants: 3,
-    status: 'blocked',
-  },
-];
+const categoryOf = (tradeName: string) =>
+  CATEGORY_NAMES.find(([, , , suffixes]) => suffixes.some((s) => tradeName.endsWith(s)))?.[0] ?? 'c1';
 
-const banks: Bank[] = [
-  {
-    id: 'bk1',
-    name: 'Ипотека банк',
-    branches: 12,
-    admin: { name: 'Исмоилова Е.', phone: '998712003040' },
-    merchants: 24,
-    status: 'active',
-    openRequests: 1,
-  },
-  {
-    id: 'bk2',
-    name: 'Капиталбанк',
-    branches: 8,
-    admin: { name: 'Назаров Ш.', phone: '998712005060' },
-    merchants: 11,
-    status: 'active',
-    openRequests: 0,
-  },
-  {
-    id: 'bk3',
-    name: 'Хамкорбанк',
-    branches: 9,
-    admin: { name: null, phone: '998732441010' },
-    merchants: 0,
-    status: 'invited',
-    openRequests: 0,
-  },
+const PREFIXES = [
+  'Baraka', 'Nur', 'Oltin', 'Yulduz', 'Zamon', 'Imkon', 'Sharq', 'Ipak', 'Grand', 'Smart', 'Mega',
+  'Orient', 'Navro‘z', 'Bahor', 'Shodlik', 'Saodat',
 ];
+const SUFFIXES = CATEGORY_NAMES.flatMap(([, , , suffixes]) => suffixes);
 
 const TRADE_NAMES = [
   'Пример Савдо',
-  'Tech Mall',
-  'Oila Mebel',
-  'Zamon Electronics',
-  'Baraka Market',
-  'Gold Phone',
-  'Nur Optika',
-  'Asia Textile',
-  'Smart Uy',
-  'Mebel Lux',
-  'Dilshod Avto',
-  'Grand Shoes',
-  'Sog‘lom Hayot',
-  'Bolajon',
-  'Orient Home',
-  'Ipak Yo‘li',
-  'Najot Farm',
-  'Yangi Savdo',
-  'Halol Savdo',
-  'Comfort Plus',
-  'Daryo Sport',
-  'Megastroy',
-  'Lazzat Food',
-  'Kitob Olami',
-  'Ziyo Optics',
-  'Elegant Style',
-  'Mobi Center',
-  'Yashil Bog‘',
+  ...shuffled(PREFIXES.flatMap((p) => SUFFIXES.map((s) => `${p} ${s}`))).slice(0, 159),
 ];
-const LEGAL_FORMS = ['ООО', 'ЧП', 'ООО', 'ИП'] as const;
+
+const LEGAL_FORMS = ['ООО', 'ООО', 'ЧП', 'ИП', 'СП'] as const;
 const DIRECTORS = [
-  'Каримов А. Б.',
-  'Юсупов Ш. Р.',
-  'Рахимова Н. А.',
-  'Турсунов Б. К.',
-  'Алиева М. С.',
-  'Хайдаров Ж. Т.',
+  'Каримов А. Б.', 'Юсупов Ш. Р.', 'Рахимова Н. А.', 'Турсунов Б. К.', 'Алиева М. С.', 'Хайдаров Ж. Т.',
+  'Норматов У. Ф.', 'Исмаилова Г. Р.', 'Абдуллаев С. М.', 'Ташпулатова Д. И.', 'Зиядуллаев Ф. Х.',
+  'Мухамедова Л. Ш.', 'Ахмедов Р. О.', 'Сайфуллаева Н. Б.', 'Рустамов Э. А.', 'Кодиров Б. Ж.',
 ];
+const OPERATORS = ['90', '91', '93', '94', '97', '99', '88', '33'];
+
 /** Tashkent is weighted ×3 — most merchants are there. */
 const WEIGHTED_REGIONS: Region[] = ['tashkent', 'tashkent', ...REGIONS];
 
-function bindingFor(index: number): MerchantDetails['binding'] {
-  const channel: Channel =
-    index === 3 ? 'self' : (['agent', 'agent', 'bank', 'self', 'landing'] as const)[index % 5];
-  const since = ago(int(5, 120), 'day');
-  if (channel === 'agent') {
-    const agent = index === 0 ? agents[0] : pick(agents.slice(0, 3));
-    return { channel, owner: { id: agent.id, name: agent.name }, since };
-  }
-  if (channel === 'bank') {
-    const bank = pick(banks.slice(0, 2));
-    return { channel, owner: { id: bank.id, name: bank.name }, since };
-  }
-  return { channel, since };
+/* ───────────── onboarding pipeline → merchants ───────────── */
+
+const CONVERSION: Record<FunnelStageCode, number> = {
+  started: 1,
+  link_opened: 0.84,
+  offer_signed: 0.72,
+  terminals_live: 0.97,
+  first_sale: 0.74,
+};
+const STAGE_HOURS: Record<FunnelStageCode, [number, number] | null> = {
+  started: null,
+  link_opened: [1, 20],
+  offer_signed: [4, 60],
+  terminals_live: [0, 1],
+  first_sale: [10, 140],
+};
+
+function channelFor(index: number): { channel: Channel; ownerId: string | null } {
+  if (index === 0) return { channel: 'agent', ownerId: 'ag1' };
+  const roll = rand();
+  if (roll < 0.42) return { channel: 'agent', ownerId: pick(activeAgents).id };
+  if (roll < 0.68) return { channel: 'bank', ownerId: pick(activeBanks).id };
+  if (roll < 0.9) return { channel: 'self', ownerId: null };
+  return { channel: 'landing', ownerId: null };
 }
 
-function terminalsFor(index: number, products: ProductCode[]): Terminal[] {
-  if (index === 0) {
-    const s = (tid: string, status: TerminalStatus, extra: Partial<Terminal> = {}): Terminal => ({
-      tid,
-      mid: '900012345',
-      product: 'uzcard',
-      status,
-      ...extra,
-    });
-    return [
-      s('10000101', 'active'),
-      s('10000102', 'active'),
-      s('10000201', 'active'),
-      s('10000202', 'error', { reason: 'whitelist_timeout' }),
-      s('10000301', 'active'),
-      s('10000302', 'rejected', { reason: 'mcc_stoplist', reasonParams: { mcc: '7995' } }),
-    ];
-  }
-  const count = int(1, 5);
-  const mid = String(900_000_000 + index * 1_117);
-  return Array.from({ length: count }, (_, i) => ({
-    tid: String(20_000_000 + index * 100 + i + 1),
+function buildPipeline(): PipelineEntry[] {
+  return TRADE_NAMES.map((name, index) => {
+    const { channel, ownerId } = channelFor(index);
+    const agentRegion = agents.find((a) => a.id === ownerId)?.region;
+    // newer cohorts are bigger: the platform is ramping up
+    const daysAgo = index === 0 ? 120 : Math.floor(Math.pow(rand(), 1.6) * 175) + 1;
+    let reached: FunnelStageCode = 'started';
+    const stageHours: (number | null)[] = [null];
+    for (const stage of FUNNEL_STAGES.slice(1)) {
+      const window = STAGE_HOURS[stage]!;
+      const elapsed = stageHours.reduce<number>((sum, h) => sum + (h ?? 0), 0);
+      const fits = elapsed + window[0] <= daysAgo * 24;
+      if (!fits || (index !== 0 && !chance(CONVERSION[stage]))) break;
+      stageHours.push(int(window[0], window[1]));
+      reached = stage;
+    }
+    const stuckDays = daysAgo;
+    const stuck: StuckReason | null =
+      reached === 'first_sale' || stuckDays < 3 || stuckDays > 45
+        ? null
+        : reached === 'terminals_live'
+          ? 'no_first_sale'
+          : reached === 'link_opened'
+            ? pick(['key_not_found', 'certificate_expired'] as const)
+            : null;
+
+    return {
+      id: `p${index + 1}`,
+      merchantId: null,
+      name,
+      channel,
+      ownerId,
+      region: index === 0 ? 'tashkent' : (agentRegion ?? pick(WEIGHTED_REGIONS)),
+      startedAt: ago(daysAgo, 'day'),
+      reached,
+      stageHours,
+      stuck,
+    };
+  });
+}
+
+const pipeline = buildPipeline();
+const reachedIndex = (entry: PipelineEntry) => FUNNEL_STAGES.indexOf(entry.reached);
+
+const UZCARD_V11_FROM = dayjs().subtract(21, 'day');
+const UZCARD_V11_DEADLINE = later(9, 'day');
+
+function bindingFor(entry: PipelineEntry, since: string): ChannelBinding {
+  const owner = [...agents, ...banks].find((o) => o.id === entry.ownerId);
+  return { channel: entry.channel, owner: owner && { id: owner.id, name: owner.name }, since };
+}
+
+const FIXED_TERMINALS: Terminal[] = [
+  ['10000101', 'active'],
+  ['10000102', 'active'],
+  ['10000201', 'active'],
+  ['10000202', 'active'],
+  ['10000301', 'active'],
+  ['10000302', 'active'],
+].map(([tid, status]) => ({ tid, mid: '900012345', product: 'uzcard', status: status as TerminalStatus }));
+
+function terminalsFor(index: number, products: ProductCode[], live: boolean): Terminal[] {
+  if (index === 0) return FIXED_TERMINALS.map((t) => ({ ...t }));
+  const mid = String(900_100_000 + index * 137);
+  return Array.from({ length: int(1, 7) }, (_, i) => ({
+    tid: `2${pad(index, 3)}${pad(i + 1, 4)}`,
     mid,
-    product: products[i % products.length],
-    status: rand() > 0.9 ? 'pending' : 'active',
+    product: products.includes('islamic') && i % 3 === 2 ? 'islamic' : 'uzcard',
+    status: !live || chance(0.05) ? 'pending' : 'active',
   }));
 }
 
-function buildMerchant(trade: string, index: number): MerchantDetails {
-  const products: ProductCode[] = index % 4 === 1 ? ['uzcard', 'islamic'] : ['uzcard'];
-  const terminalList = terminalsFor(index, products);
-  const count = (status: TerminalStatus) => terminalList.filter((t) => t.status === status).length;
-  const registeredAt = ago(int(10, 200), 'day');
-  const binding = bindingFor(index);
-  const offers: MerchantDetails['offers'] = [
-    { document: 'platform', version: '1.0', signedAt: registeredAt, signDeadline: null },
-    { document: 'uzcard', version: '1.0', signedAt: registeredAt, signDeadline: null },
-  ];
-  if (index % 3 === 0) {
+function offersFor(registeredAt: string, islamic: boolean): MerchantOffer[] {
+  const offers: MerchantOffer[] = [{ document: 'platform', version: '1.0', signedAt: registeredAt, signDeadline: null }];
+  if (dayjs(registeredAt).isBefore(UZCARD_V11_FROM)) {
+    offers.push({ document: 'uzcard', version: '1.0', signedAt: registeredAt, signDeadline: null });
+    const signedNew = chance(0.72);
     offers.push({
       document: 'uzcard',
       version: '1.1',
-      signedAt: null,
-      signDeadline: dayjs().add(9, 'day').toISOString(),
+      signedAt: signedNew ? dayjs(UZCARD_V11_FROM).add(int(1, 18), 'day').toISOString() : null,
+      signDeadline: signedNew ? null : UZCARD_V11_DEADLINE,
     });
+  } else {
+    offers.push({ document: 'uzcard', version: '1.1', signedAt: registeredAt, signDeadline: null });
   }
-  if (products.includes('islamic'))
-    offers.push({ document: 'islamic', version: '1.0', signedAt: registeredAt, signDeadline: null });
+  if (islamic) offers.push({ document: 'islamic', version: '1.0', signedAt: registeredAt, signDeadline: null });
+  return offers;
+}
+
+function buildMerchant(entry: PipelineEntry, index: number): MerchantDetails {
+  const hoursToSign = entry.stageHours.slice(0, 3).reduce<number>((sum, h) => sum + (h ?? 0), 0);
+  const registeredAt = dayjs(entry.startedAt).add(hoursToSign, 'hour').toISOString();
+  const islamic = index !== 0 && chance(0.2);
+  const products: ProductCode[] = islamic ? ['uzcard', 'islamic'] : ['uzcard'];
+  const terminalList = terminalsFor(index, products, reachedIndex(entry) >= 3);
+  const binding = bindingFor(entry, registeredAt);
+  const offers = offersFor(registeredAt, islamic);
+  const operator = pick(OPERATORS);
+  const legalForm = index === 0 ? 'ООО' : pick(LEGAL_FORMS);
 
   return {
     id: `m${index + 1}`,
-    name: `${['ООО', 'ООО', 'ЧП'][index] ?? pick(LEGAL_FORMS)} «${trade}»`,
-    inn: String(301_234_567 + index * 1_904_311).slice(0, 9),
-    region: index === 0 ? 'tashkent' : pick(WEIGHTED_REGIONS),
-    status: index === 3 ? 'blocked' : 'active',
+    name: `${legalForm} «${entry.name}»`,
+    inn: String(index === 0 ? 301_234_567 : 302_000_000 + index * 104_729 + int(0, 99)),
+    region: entry.region,
+    status: 'active',
     binding,
     products,
-    terminals: {
-      total: terminalList.length,
-      active: count('active'),
-      error: count('error'),
-      rejected: count('rejected'),
-    },
+    terminals: { total: 0, active: 0, error: 0, rejected: 0 },
     unsignedOffers: offers.filter((o) => !o.signedAt).length,
     director: index === 0 ? 'Каримов А. Б.' : pick(DIRECTORS),
-    phone: `99890${String(1_234_567 + index * 7_919).slice(0, 7)}`,
+    phone: index === 0 ? '998901234567' : `998${operator}${pad(int(1_000_000, 9_999_999), 7)}`,
     registeredAt,
     offers,
     terminalList,
-    channelHistory: [{ at: binding.since, binding, by: binding.owner ? binding.owner.name : 'system' }],
+    channelHistory: [{ at: registeredAt, binding, by: binding.owner?.name ?? 'system' }],
     pendingApproval: null,
   };
 }
 
-const merchants = TRADE_NAMES.map(buildMerchant);
+const merchants: MerchantDetails[] = [];
+for (const entry of pipeline.filter((e) => reachedIndex(e) >= FUNNEL_STAGES.indexOf('offer_signed'))) {
+  const merchant = buildMerchant(entry, merchants.length);
+  entry.merchantId = merchant.id;
+  merchants.push(merchant);
+}
 const byId = (id: string) => merchants.find((m) => m.id === id)!;
+const merchantsWhere = (predicate: (m: MerchantDetails) => boolean) => merchants.filter(predicate);
 
-/** Breaks one terminal of a merchant so the monitoring list and the merchant card agree. */
-function breakTerminal(
-  merchantId: string,
-  product: ProductCode,
-  reason: TerminalError['reason'],
-  since: string,
-): TerminalError {
-  const merchant = byId(merchantId);
-  const terminal =
-    merchant.terminalList.find((t) => t.reason === reason) ??
-    merchant.terminalList.find((t) => t.product === product && t.status === 'active') ??
-    merchant.terminalList[0];
-  terminal.status = 'error';
-  terminal.reason = reason;
-  terminal.product = product;
+/* ───────────── terminal incidents ───────────── */
+
+function setTerminal(merchant: MerchantDetails, index: number, patch: Partial<Terminal>) {
+  const terminal = merchant.terminalList[Math.min(index, merchant.terminalList.length - 1)];
+  Object.assign(terminal, patch);
+  return terminal;
+}
+
+/** The fixed demo merchant mirrors the merchant-cabinet fixture: one timeout, one MCC refusal. */
+setTerminal(byId('m1'), 5, { status: 'rejected', reason: 'mcc_stoplist', reasonParams: { mcc: '7995' } });
+
+const ERROR_REASONS: TerminalReason[] = ['whitelist_timeout', 'mid_closed', 'whitelist_timeout', 'product_api_down'];
+
+const terminalErrors: TerminalError[] = [
+  byId('m1'),
+  ...shuffled(merchantsWhere((m) => m.id !== 'm1' && m.terminalList.length > 1)).slice(0, 7),
+].map((merchant, i) => {
+  const islamicTerminal = merchant.terminalList.findIndex((t) => t.product === 'islamic');
+  const reason = islamicTerminal >= 0 && i % 3 === 2 ? 'product_api_down' : ERROR_REASONS[i % ERROR_REASONS.length];
+  const terminal = setTerminal(merchant, merchant.id === 'm1' ? 3 : reason === 'product_api_down' ? islamicTerminal : 0, {
+    status: 'error',
+    reason,
+  });
   return {
     tid: terminal.tid,
     mid: terminal.mid,
-    merchantId,
+    merchantId: merchant.id,
     merchantName: merchant.name,
-    product,
+    product: terminal.product,
     reason,
-    since,
-    comment: null,
+    since: ago(int(2, 140), 'hour'),
+    comment: i === 2 ? 'Связались с банком-эквайером, ждём ответ' : null,
+  };
+});
+
+for (const [merchant, mcc] of shuffled(merchantsWhere((m) => m.terminalList.length > 2 && m.id !== 'm1'))
+  .slice(0, 3)
+  .map((m, i) => [m, ['7995', '5993', '6051'][i]] as const)) {
+  setTerminal(merchant, merchant.terminalList.length - 1, {
+    status: 'rejected',
+    reason: 'mcc_stoplist',
+    reasonParams: { mcc },
+  });
+}
+
+/* blocked merchants: their non-rejected terminals are suspended */
+const blocked = shuffled(merchantsWhere((m) => m.id !== 'm1' && !terminalErrors.some((e) => e.merchantId === m.id))).slice(0, 3);
+for (const merchant of blocked) {
+  merchant.status = 'blocked';
+  merchant.terminalList = merchant.terminalList.map((t) =>
+    t.status === 'rejected' ? t : { ...t, status: 'suspended', reason: 'merchant_blocked' },
+  );
+}
+
+for (const merchant of merchants) {
+  const count = (status: TerminalStatus) => merchant.terminalList.filter((t) => t.status === status).length;
+  merchant.terminals = {
+    total: merchant.terminalList.length,
+    active: count('active'),
+    error: count('error'),
+    rejected: count('rejected'),
   };
 }
 
-const terminalErrors: TerminalError[] = [
-  breakTerminal('m1', 'uzcard', 'whitelist_timeout', ago(5, 'day')),
-  breakTerminal('m3', 'uzcard', 'mid_closed', ago(2, 'day')),
-  breakTerminal('m2', 'islamic', 'product_api_down', ago(7, 'hour')),
-];
+const reconciliation: ReconMismatch[] = shuffled(
+  merchantsWhere((m) => m.status === 'active' && m.terminalList.some((t) => t.status === 'active')),
+)
+  .slice(0, 5)
+  .map((merchant, i) => {
+    const terminal =
+      merchant.id === 'm1' ? merchant.terminalList[4] : merchant.terminalList.find((t) => t.status === 'active')!;
+    const oursActive = i % 2 === 0;
+    return {
+      id: `r${i + 1}`,
+      tid: terminal.tid,
+      merchantId: merchant.id,
+      merchantName: merchant.name,
+      ours: oursActive ? 'active' : 'disabled',
+      processing: oursActive ? 'absent' : 'listed',
+    };
+  });
 
-const reconciliation: ReconMismatch[] = [
-  {
-    id: 'r1',
-    tid: '10000301',
-    merchantId: 'm1',
-    merchantName: byId('m1').name,
-    ours: 'active',
-    processing: 'absent',
-  },
-  {
-    id: 'r2',
-    tid: '20000202',
-    merchantId: 'm2',
-    merchantName: byId('m2').name,
-    ours: 'disabled',
-    processing: 'listed',
-  },
-];
+const whitelist: WhitelistState = { enabled: true, rateLimitPerMinute: 120, currentRate: 14 };
 
-const whitelist: WhitelistState = { enabled: true, rateLimitPerMinute: 120, currentRate: 12 };
+/* ───────────── offers & dictionaries ───────────── */
 
-const offerVersions: OfferVersion[] = [
-  {
-    id: 'ov1',
-    document: 'uzcard',
-    version: '1.1',
-    effectiveFrom: ago(21, 'day'),
-    signDeadline: dayjs().add(9, 'day').toISOString(),
-    signed: 1240,
-    unsigned: 312,
-    status: 'signing',
-    fileName: 'offer_uzcard_v1.1.pdf',
-  },
-  {
-    id: 'ov2',
-    document: 'uzcard',
-    version: '1.0',
-    effectiveFrom: ago(61, 'day'),
-    signDeadline: null,
-    signed: 1552,
-    unsigned: null,
-    status: 'previous',
-    fileName: 'offer_uzcard_v1.0.pdf',
-  },
-  {
-    id: 'ov3',
-    document: 'platform',
-    version: '1.0',
-    effectiveFrom: ago(61, 'day'),
-    signDeadline: null,
-    signed: 1552,
-    unsigned: null,
-    status: 'current',
-    fileName: 'offer_platform_v1.0.pdf',
-  },
-  {
-    id: 'ov4',
-    document: 'islamic',
-    version: '1.0',
-    effectiveFrom: ago(61, 'day'),
-    signDeadline: null,
-    signed: 318,
-    unsigned: null,
-    status: 'current',
-    fileName: 'offer_islamic_v1.0.pdf',
-  },
-];
+const signedCount = (document: OfferDocument, version: string) =>
+  merchants.filter((m) => m.offers.some((o) => o.document === document && o.version === version && o.signedAt)).length;
+const unsignedCount = (document: OfferDocument, version: string) =>
+  merchants.filter((m) => m.offers.some((o) => o.document === document && o.version === version && !o.signedAt)).length;
+
+const offerVersions: OfferVersion[] = (
+  [
+    ['ov1', 'uzcard', '1.1', 21, UZCARD_V11_DEADLINE, 'signing'],
+    ['ov2', 'uzcard', '1.0', 190, null, 'previous'],
+    ['ov3', 'uzcard', '0.9', 260, null, 'previous'],
+    ['ov4', 'platform', '1.0', 190, null, 'current'],
+    ['ov5', 'platform', '0.9', 260, null, 'previous'],
+    ['ov6', 'islamic', '1.0', 150, null, 'current'],
+  ] as const
+).map(([id, document, version, days, deadline, status]) => ({
+  id,
+  document,
+  version,
+  effectiveFrom: ago(days, 'day'),
+  signDeadline: deadline,
+  signed: status === 'previous' ? int(40, 120) : signedCount(document, version),
+  unsigned: status === 'signing' ? unsignedCount(document, version) : null,
+  status,
+  fileName: `offer_${document}_v${version}.pdf`,
+}));
 
 const products: Product[] = [
-  {
-    code: 'uzcard',
-    baseMonths: [3],
-    extraMonths: [6, 12],
-    ratePercent: 6,
-    attachTo: 'terminal',
-    offerVersion: '1.1',
-    status: 'published',
-  },
-  {
-    code: 'islamic',
-    baseMonths: [3],
-    extraMonths: [6, 12],
-    ratePercent: null,
-    attachTo: 'terminal',
-    offerVersion: '1.0',
-    status: 'published',
-  },
+  { code: 'uzcard', baseMonths: [3], extraMonths: [6, 12], ratePercent: 6, attachTo: 'terminal', offerVersion: '1.1', status: 'published' },
+  { code: 'islamic', baseMonths: [3], extraMonths: [6, 12], ratePercent: null, attachTo: 'terminal', offerVersion: '1.0', status: 'published' },
 ];
 
-const mcc: MccEntry[] = [
-  { code: '7995', description: 'Азартные игры', addedAt: ago(61, 'day') },
-  { code: '5993', description: 'Табачные изделия', addedAt: ago(61, 'day') },
-  { code: '6051', description: 'Криптовалюта, квази-кэш', addedAt: ago(61, 'day') },
-];
+const mcc: MccEntry[] = (
+  [
+    ['7995', 'Азартные игры, ставки', 260],
+    ['5993', 'Табачные изделия', 260],
+    ['6051', 'Криптовалюта, квази-кэш', 260],
+    ['4829', 'Денежные переводы', 190],
+    ['6211', 'Брокерские услуги, ценные бумаги', 120],
+    ['5921', 'Алкогольные напитки', 120],
+    ['7273', 'Службы знакомств', 45],
+  ] as const
+).map(([code, description, days]) => ({ code, description, addedAt: ago(days, 'day') }));
 
-const categories: MerchantCategory[] = [
-  ['Электроника и техника', 'Elektronika va texnika'],
-  ['Одежда и обувь', 'Kiyim va poyabzal'],
-  ['Мебель', 'Mebel'],
-  ['Продукты', 'Oziq-ovqat'],
-  ['Красота и здоровье', 'Go‘zallik va salomatlik'],
-  ['Оптика', 'Optika'],
-  ['Автотовары', 'Avtotovarlar'],
-].map(([ru, uz], i) => ({ id: `c${i + 1}`, name: { ru, uz }, merchants: int(4, 380) }));
+const categories: MerchantCategory[] = CATEGORY_NAMES.map(([id, ru, uz]) => ({
+  id,
+  name: { ru, uz },
+  merchants: merchants.filter((m) => categoryOf(m.name.replace(/^.*«|»$/g, '')) === id).length,
+}));
 
 const templates: NotificationTemplate[] = [
   {
@@ -455,10 +505,19 @@ const templates: NotificationTemplate[] = [
     updatedAt: ago(21, 'day'),
   },
   {
+    event: 'offer_reminder',
+    text: {
+      ru: 'Осталось {days} дн., чтобы подписать оферту {document} v{version}. Иначе рассрочка будет приостановлена.',
+      uz: '{document} v{version} ofertasini imzolash uchun {days} kun qoldi. Aks holda muddatli to‘lov to‘xtatiladi.',
+    },
+    placeholders: ['days', 'document', 'version'],
+    updatedAt: ago(21, 'day'),
+  },
+  {
     event: 'terminal_live',
     text: {
       ru: 'Терминал {tid} принимает рассрочку. Покупатели уже могут ей пользоваться.',
-      uz: '{tid} terminali muddatli to‘lovni qabul qilmoqda.',
+      uz: '{tid} terminali muddatli to‘lovni qabul qilmoqda. Xaridorlar undan foydalanishi mumkin.',
     },
     placeholders: ['tid'],
     updatedAt: ago(45, 'day'),
@@ -472,113 +531,166 @@ const templates: NotificationTemplate[] = [
     placeholders: ['branch', 'reason'],
     updatedAt: ago(45, 'day'),
   },
+  {
+    event: 'merchant_blocked',
+    text: {
+      ru: 'Приём рассрочки приостановлен по заявке банка-эквайера. Кабинет и документы доступны.',
+      uz: 'Ekvayer bank arizasiga ko‘ra muddatli to‘lov qabul qilish to‘xtatildi. Kabinet va hujjatlar ochiq.',
+    },
+    placeholders: [],
+    updatedAt: ago(60, 'day'),
+  },
 ];
 
-const moderation: ModerationCard[] = [
-  ['m1', 'Пример Савдо', 'c1', 'primer-savdo.uz', 30],
-  ['m6', 'Gold Phone', 'c1', 'goldphone.uz', 2 * 60],
-  ['m7', 'Nur Optika', 'c6', null, 5 * 60],
-  ['m2', 'Tech Mall', 'c1', 'techmall.uz', 24 * 60],
-].map(([merchantId, tradeName, categoryId, website, minutes], i) => ({
-  id: `mod${i + 1}`,
-  merchantId: merchantId as string,
-  tradeName: tradeName as string,
-  legalName: byId(merchantId as string).name,
-  categoryId: categoryId as string,
-  website: website as string | null,
-  logo: { url: null, format: 'PNG', sizeKb: int(80, 900) },
-  submittedAt: ago(minutes as number, 'minute'),
-}));
+/* ───────────── moderation ───────────── */
+
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const tradeOf = (merchant: MerchantDetails) => merchant.name.replace(/^.*«|»$/g, '');
+
+const moderation: ModerationCard[] = [byId('m1'), ...shuffled(merchants.filter((m) => m.id !== 'm1')).slice(0, 6)].map(
+  (merchant, i) => {
+    const trade = tradeOf(merchant);
+    return {
+      id: `mod${i + 1}`,
+      merchantId: merchant.id,
+      tradeName: trade,
+      legalName: merchant.name,
+      categoryId: categoryOf(trade),
+      website: merchant.id === 'm1' ? 'primer-savdo.uz' : chance(0.6) ? `${slug(trade)}.uz` : null,
+      logo: { url: null, format: pick(['PNG', 'PNG', 'SVG']), sizeKb: int(60, 900) },
+      submittedAt: ago(30 + i * int(40, 300), 'minute'),
+    };
+  },
+);
+
+/* ───────────── approvals (four-eyes) ───────────── */
+
+const bankName = (merchant: MerchantDetails) =>
+  merchant.binding.channel === 'bank' ? (merchant.binding.owner?.name ?? 'Ипотека банк') : pick(activeBanks).name;
+
+let approvalSeq = 0;
+function approval(
+  creator: string,
+  hoursAgo: number,
+  draft: Omit<ApprovalRecord, 'id' | 'createdBy' | 'createdAt'>,
+): ApprovalRecord {
+  return { ...draft, id: `a${++approvalSeq}`, createdBy: ref(creator), createdAt: ago(hoursAgo, 'hour') };
+}
+
+const blockTargets = [byId('m1'), ...shuffled(merchantsWhere((m) => m.status === 'active' && m.id !== 'm1')).slice(0, 2)];
+const reassignTargets = shuffled(merchantsWhere((m) => m.status === 'active' && !blockTargets.includes(m))).slice(0, 2);
 
 const approvals: ApprovalRecord[] = [
-  {
-    id: 'a1',
-    kind: 'merchant_block',
-    target: byId('m1').name,
-    merchantId: 'm1',
-    reason: 'Заявка банка-эквайера Ипотека банк',
-    createdBy: { id: 's2', name: 'Саидова Н.' },
-    createdAt: ago(4, 'day'),
-    payload: { kind: 'merchant_block', merchantId: 'm1' },
-  },
-  {
-    id: 'a2',
-    kind: 'offer_publish',
-    target: 'Оферта платформы v1.1',
-    reason: 'Новая редакция от юристов',
-    createdBy: { id: 's1', name: 'Юлдашев Р.' },
-    createdAt: ago(1, 'day'),
-    payload: {
-      kind: 'offer_publish',
-      document: 'platform',
-      version: {
-        id: 'ov5',
-        document: 'platform',
-        version: '1.1',
-        effectiveFrom: dayjs().add(14, 'day').toISOString(),
-        signDeadline: dayjs().add(44, 'day').toISOString(),
-        signed: 0,
-        unsigned: null,
-        status: 'signing',
-        fileName: 'offer_platform_v1.1.pdf',
+  ...blockTargets.map((merchant, i) =>
+    approval(['s2', 's6', 's5'][i], [96, 30, 5][i], {
+      kind: 'merchant_block',
+      target: merchant.name,
+      merchantId: merchant.id,
+      reason: `Заявка банка-эквайера ${bankName(merchant)}`,
+      payload: { kind: 'merchant_block', merchantId: merchant.id },
+    }),
+  ),
+  approval('s5', 18, {
+    kind: 'merchant_unblock',
+    target: blocked[0].name,
+    merchantId: blocked[0].id,
+    reason: 'Банк-эквайер отозвал заявку на блокировку',
+    payload: { kind: 'merchant_unblock', merchantId: blocked[0].id },
+  }),
+  ...reassignTargets.map((merchant, i) => {
+    const agent = activeAgents.find((a) => a.id !== merchant.binding.owner?.id)!;
+    return approval(['s6', 's2'][i], [50, 9][i], {
+      kind: 'channel_reassign',
+      target: `${merchant.name} → ${agent.name}`,
+      merchantId: merchant.id,
+      reason: ['Агент уволился', 'Ошибка закрепления · мерчант пришёл по ссылке агента'][i],
+      payload: {
+        kind: 'channel_reassign',
+        merchantId: merchant.id,
+        change: { channel: 'agent', ownerId: agent.id, reason: i ? 'binding_mistake' : 'agent_left' },
       },
-    },
-  },
-  {
-    id: 'a3',
-    kind: 'whitelist_remove',
-    target: 'TID 10000301',
-    reason: 'Расхождение сверки',
-    createdBy: { id: 's2', name: 'Саидова Н.' },
-    createdAt: ago(3, 'hour'),
-    payload: { kind: 'whitelist_remove', mismatchId: 'r1' },
-  },
+    });
+  }),
+  ...reconciliation.slice(0, 2).map((mismatch, i) =>
+    approval(['s2', 's6'][i], [3, 26][i], {
+      kind: 'whitelist_remove',
+      target: `TID ${mismatch.tid}`,
+      reason: 'Расхождение сверки',
+      payload: { kind: 'whitelist_remove', mismatchId: mismatch.id },
+    }),
+  ),
+  ...(
+    [
+      ['platform', '1.1', 's1', 22, 'Новая редакция от юристов'],
+      ['islamic', '1.1', 's1', 70, 'Уточнены условия для сроков 6 и 12 месяцев'],
+    ] as const
+  ).map(([document, version, creator, hours, reason], i) =>
+    approval(creator, hours, {
+      kind: 'offer_publish',
+      target: `${{ platform: 'Оферта платформы', uzcard: 'Оферта «Рассрочка UZCARD»', islamic: 'Оферта «Исламская рассрочка»' }[document]} v${version}`,
+      reason,
+      payload: {
+        kind: 'offer_publish',
+        document,
+        version: {
+          id: `ov-pending-${i + 1}`,
+          document,
+          version,
+          effectiveFrom: later(14, 'day'),
+          signDeadline: later(44, 'day'),
+          signed: 0,
+          unsigned: null,
+          status: 'signing',
+          fileName: `offer_${document}_v${version}.pdf`,
+        },
+      },
+    }),
+  ),
 ];
-byId('m1').pendingApproval = approvals[0];
+
+/** The payload is server-internal; clients only see the public approval shape. */
+export const strip = ({ payload: _payload, ...rest }: ApprovalRecord): Approval => rest;
+for (const record of approvals) {
+  if (record.merchantId) byId(record.merchantId).pendingApproval = strip(record);
+}
+
+/* partner counters derived from the data above */
+for (const agent of agents) agent.merchants = merchants.filter((m) => m.binding.owner?.id === agent.id).length;
+for (const bank of banks) {
+  bank.merchants = merchants.filter((m) => m.binding.owner?.id === bank.id).length;
+  bank.openRequests = approvals.filter((a) => a.kind === 'merchant_block' && a.reason.endsWith(bank.name)).length;
+}
+
+/* ───────────── audit log ───────────── */
+
+const AUDIT_PLAN: [AuditAction, string[], () => string][] = [
+  ['terminal_retry', ['s2', 's5', 's6', 's7', 's4'], () => `TID ${pick(merchants).terminalList[0].tid}`],
+  ['card_approved', ['s3'], () => tradeOf(pick(merchants))],
+  ['card_rejected', ['s3'], () => `${tradeOf(pick(merchants))} · ${pick(['Низкое качество', 'Чужой бренд'])}`],
+  ['approval_confirmed', ['s1', 's2', 's5', 's6'], () => `Блокировка · ${pick(merchants).name}`],
+  ['approval_rejected', ['s1', 's5'], () => `Смена канала · ${pick(merchants).name}`],
+  ['leads_transferred', ['s1', 's5'], () => pick(agents).name],
+  ['mcc_added', ['s1'], () => `MCC ${pick(mcc).code}`],
+  ['template_updated', ['s1'], () => pick(['Терминал: ошибка подключения', 'Новая версия оферты', 'Напоминание о подписи'])],
+  ['agent_created', ['s1', 's5'], () => pick(agents).name],
+  ['bank_created', ['s1'], () => 'Хамкорбанк'],
+];
 
 const audit: AuditEntry[] = [
-  {
-    id: 'l1',
-    at: ago(3, 'hour'),
-    actor: { id: 's2', name: 'Саидова Н.' },
-    action: 'approval_requested',
-    target: 'Снятие из whitelist · TID 10000301',
-  },
-  {
-    id: 'l2',
-    at: ago(1, 'day'),
-    actor: { id: 's1', name: 'Юлдашев Р.' },
-    action: 'offer_uploaded',
-    target: 'Оферта платформы v1.1',
-  },
-  {
-    id: 'l3',
-    at: ago(4, 'day'),
-    actor: { id: 's2', name: 'Саидова Н.' },
-    action: 'approval_requested',
-    target: `Блокировка · ${byId('m1').name}`,
-  },
-  {
-    id: 'l4',
-    at: ago(5, 'day'),
-    actor: { id: 's5', name: 'Расулов Т.' },
-    action: 'terminal_retry',
-    target: 'TID 20000117',
-  },
-  {
-    id: 'l5',
-    at: ago(6, 'day'),
-    actor: { id: 's3', name: 'Мирзаев Д.' },
-    action: 'card_approved',
-    target: 'Mebel Lux',
-  },
-];
-
-const stuck: StuckMerchant[] = [
-  { merchantId: 'm5', merchantName: 'Baraka Market', reason: 'key_not_found', days: 4 },
-  { merchantId: 'm2', merchantName: 'Tech Mall', reason: 'certificate_expired', days: 2 },
-  { merchantId: 'm4', merchantName: 'Zamon Electronics', reason: 'no_first_sale', days: 6 },
-];
+  ...approvals.map((a) => ({
+    id: `l-${a.id}`,
+    at: a.createdAt,
+    actor: a.createdBy,
+    action: 'approval_requested' as const,
+    target: a.target,
+  })),
+  ...Array.from({ length: 26 }, (_, i) => {
+    const [action, actors, target] = AUDIT_PLAN[i % AUDIT_PLAN.length];
+    return { id: `l${i + 1}`, at: ago(int(1, 20 * 24), 'hour'), actor: ref(pick(actors)), action, target: target() };
+  }),
+  { id: 'l-wl', at: ago(9, 'day'), actor: ref('s2'), action: 'whitelist_paused' as const, target: 'Плановые работы процессинга' },
+  { id: 'l-wl2', at: ago(9, 'day'), actor: ref('s2'), action: 'whitelist_resumed' as const, target: 'Плановые работы процессинга' },
+].sort((a, b) => b.at.localeCompare(a.at));
 
 export function createSeed() {
   return {
@@ -586,6 +698,7 @@ export function createSeed() {
     agents,
     banks,
     merchants,
+    pipeline,
     terminalErrors,
     reconciliation,
     whitelist,
@@ -597,8 +710,6 @@ export function createSeed() {
     moderation,
     approvals,
     audit,
-    stuck,
-    unfinishedRegistrations: 31,
   };
 }
 

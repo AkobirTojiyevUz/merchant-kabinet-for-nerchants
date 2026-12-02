@@ -11,6 +11,8 @@ import styles from '../Home.module.css';
 
 type T = TFunction<'home'>;
 
+const LOGO_STATES = ['none', 'review', 'ok', 'rejected'] as const;
+
 interface StepConfig {
   cta?: { section: SectionKey; label: (t: T) => string };
   sub: (t: T, item: ChecklistItem) => string;
@@ -37,8 +39,7 @@ const STEPS: Record<ChecklistStep, StepConfig> = {
   },
   logo: {
     cta: { section: 'profile', label: (t) => t('checklist.add') },
-    sub: (t, { params }) =>
-      params.status === 'review' ? t('checklist.logo.review') : t('checklist.logo.sub'),
+    sub: (t, { params }) => t(`checklist.logo.${LOGO_STATES.find((s) => s === params.status) ?? 'none'}`),
   },
   cashiers: {
     cta: { section: 'staff', label: (t) => t('checklist.invite') },

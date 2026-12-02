@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, QueryState, useAction } from '@uzcard/ui';
-import { Alert, Button, Card, Drawer, Flex, Grid, Select, Timeline, Typography } from 'antd';
+import { EventTimeline, formatDate, QueryState, useAction } from '@uzcard/ui';
+import { Alert, Button, Card, Drawer, Flex, Grid, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -93,11 +93,11 @@ function History({ details }: { details: TerminalDetails }) {
     <Flex vertical gap={8}>
       <Typography.Text strong>{t('drawer.history')}</Typography.Text>
       {details.history.length ? (
-        <Timeline
-          items={details.history.map((entry, i) => ({
+        <EventTimeline
+          events={details.history.map((entry, i) => ({
             key: `${entry.at}-${i}`,
-            title: formatDate(entry.at, 'dateTime'),
-            content: [historyText(entry), entry.actor].filter(Boolean).join(' · '),
+            at: entry.at,
+            text: [historyText(entry), entry.actor].filter(Boolean).join(' · '),
           }))}
         />
       ) : (

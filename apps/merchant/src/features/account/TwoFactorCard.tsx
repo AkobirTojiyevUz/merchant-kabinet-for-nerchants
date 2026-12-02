@@ -53,7 +53,7 @@ function ConfirmModal({ enable, phone, onClose }: { enable: boolean; phone: stri
           requiredMark={false}
           onFinish={({ code: value }) => confirm.mutate(value)}
         >
-          <OtpField onResend={() => send.mutateAsync()} />
+          <OtpField autoSubmit onResend={() => send.mutateAsync()} />
         </Form>
       ) : (
         <Button type="primary" block loading={send.isPending} onClick={() => send.mutate()}>

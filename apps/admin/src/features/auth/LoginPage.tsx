@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '@/shared/auth/useAuth';
 import type { LoginPayload } from './api';
 import styles from './LoginPage.module.css';
-import { ApiError, BrandMark, LanguageSwitch } from '@uzcard/ui';
+import { ApiError, LanguageSwitch } from '@uzcard/ui';
 
 export function LoginPage() {
   const { t } = useTranslation(['auth', 'common', 'ui']);
@@ -35,20 +35,25 @@ export function LoginPage() {
   };
 
   return (
-    <Flex className={styles.screen} vertical align="center" justify="center">
-      <div className={styles.brand}>
-        <BrandMark title={t('common:app.name')} subtitle={t('common:app.product')} />
-      </div>
-      <Card className={styles.card}>
-        <Flex justify="space-between" align="start" gap={12}>
-          <div>
-            <Typography.Title level={3} style={{ margin: 0 }}>
-              {t('title')}
-            </Typography.Title>
-            <Typography.Text type="secondary">{t('subtitle')}</Typography.Text>
-          </div>
-          <LanguageSwitch />
+    <div className={styles.screen}>
+      <header className={styles.header}>
+        <span className={styles.logo} aria-hidden>
+          U
+        </span>
+        <Flex vertical>
+          <span className={styles.brandName}>{t('common:app.name')}</span>
+          <span className={styles.brandSub}>{t('common:app.product')}</span>
         </Flex>
+        <span className={styles.spacer} />
+        <LanguageSwitch />
+      </header>
+
+      <main className={styles.main}>
+      <Card className={styles.card}>
+        <Typography.Title level={3} style={{ margin: 0 }}>
+          {t('title')}
+        </Typography.Title>
+        <Typography.Text type="secondary">{t('subtitle')}</Typography.Text>
 
         {error && <Alert type="error" showIcon title={error} style={{ marginTop: 20 }} />}
 
@@ -81,6 +86,7 @@ export function LoginPage() {
           {t('sessionHint')}
         </Typography.Paragraph>
       </Card>
-    </Flex>
+      </main>
+    </div>
   );
 }

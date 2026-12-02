@@ -16,5 +16,13 @@
   "approved": "Kartochka ma’qullandi — UZCARD ilovasida paydo bo‘ladi",
   "rejected": "Rad etildi. Merchant sababni ko‘radi",
   "queue": "Navbat · {{count}}",
-  "empty": "Navbat bo‘sh"
+  "empty": "Navbat bo‘sh",
+  "waiting": {
+    "minutes_one": "{{count}} daq",
+    "minutes_other": "{{count}} daq",
+    "hours_one": "{{count}} soat",
+    "hours_other": "{{count}} soat",
+    "days_one": "{{count}} kun",
+    "days_other": "{{count}} kun"
+  }
 }

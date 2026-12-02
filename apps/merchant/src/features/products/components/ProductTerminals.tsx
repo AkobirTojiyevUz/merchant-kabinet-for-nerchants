@@ -1,11 +1,13 @@
-import { Button, Card, Flex, Table, Typography, type TableProps } from 'antd';
+import { MoreOutlined } from '@ant-design/icons';
+import { Button, Card, Dropdown, Table, Typography, type TableProps } from 'antd';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerminalColumns } from '@/features/terminals/components/columns';
 import { ProductActions } from '@/features/terminals/components/ProductActions';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { TerminalDrawer } from '@/features/terminals/components/TerminalDrawer';
-import type { ProductTotals } from '@/features/terminals/status';
+import { useTerminalRights } from '@/features/terminals/hooks';
+import { isMccRejected, productOf, type ProductTotals } from '@/features/terminals/status';
 import type { BranchOption, ChangeRequest, TerminalRow } from '@/features/terminals/types';
 import type { ProductCode } from '@/shared/types/domain';
 
@@ -19,7 +21,8 @@ interface Props {
 
 /** «Терминалы с продуктом»: per-terminal status and the connect / disable / retry action. */
 export function ProductTerminals({ product, terminals, branches, totals, extra }: Props) {
-  const { t } = useTranslation('products');
+  const { t } = useTranslation(['products', 'terminals']);
+  const rights = useTerminalRights();
   const [tid, setTid] = useState<string | null>(null);
   const [review, setReview] = useState<ChangeRequest | null>(null);
   const open = useCallback((id: string) => setTid(id), []);
@@ -32,16 +35,34 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
     {
       key: 'action',
       align: 'right',
-      render: (_, row) => (
-        <Flex gap={6} justify="flex-end" wrap>
-          {product === 'islamic' && row.products.islamic && (
-            <Button size="small" onClick={() => open(row.tid)}>
-              {t('table.conditionsOpen')}
-            </Button>
-          )}
-          <ProductActions terminal={row} product={product} onReview={setReview} />
-        </Flex>
-      ),
+      width: 150,
+      render: (_, row) => {
+        const state = productOf(row, product);
+        if (!state || state.status === 'error') {
+          return <ProductActions terminal={row} product={product} onReview={setReview} />;
+        }
+        const items = [
+          ...(product === 'islamic' ? [{ key: 'conditions', label: t('table.conditionsOpen') }] : []),
+          ...(rights.change && !isMccRejected(row)
+            ? [{ key: 'disable', label: t('terminals:drawer.disable'), danger: true }]
+            : []),
+        ];
+        if (!items.length) return null;
+        return (
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items,
+              onClick: ({ key }) =>
+                key === 'conditions'
+                  ? open(row.tid)
+                  : setReview({ action: 'disable', product, tids: [row.tid] }),
+            }}
+          >
+            <Button type="text" icon={<MoreOutlined />} aria-label={t('table.actions')} />
+          </Dropdown>
+        );
+      },
     },
   ];
 

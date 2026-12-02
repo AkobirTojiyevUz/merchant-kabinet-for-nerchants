@@ -23,8 +23,9 @@ import { funnelApi, funnelQueries } from './api';
 import type { FunnelFilters, FunnelReport, FunnelSourceRow, FunnelStage } from './types';
 
 const CHANNELS: Channel[] = ['agent', 'bank', 'self', 'landing'];
+const LAST_30_DAYS = 'last30';
 const MONTHS = Array.from({ length: 6 }, (_, i) => dayjs().subtract(i, 'month').format('YYYY-MM'));
-const DEFAULT_FILTERS = { month: MONTHS[0], channel: '', region: '' };
+const DEFAULT_FILTERS = { month: LAST_30_DAYS, channel: '', region: '' };
 
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
@@ -124,7 +125,11 @@ function StuckList({ items }: { items: FunnelReport['stuck'] }) {
   const { t } = useTranslation(['funnel', 'ui']);
 
   return (
-    <Card title={t('stuck.title')}>
+    <Card
+      title={t('stuck.title')}
+      extra={<Typography.Text type="secondary">{formatNumber(items.length)}</Typography.Text>}
+      styles={{ body: { maxHeight: 440, overflowY: 'auto', paddingBlock: 4 } }}
+    >
       <List
         dataSource={items}
         locale={{ emptyText: t('stuck.empty') }}
@@ -137,9 +142,13 @@ function StuckList({ items }: { items: FunnelReport['stuck'] }) {
             }
           >
             <Flex vertical>
-              <Link to={`/merchants/${item.merchantId}`} style={{ fontWeight: 600 }}>
-                {item.merchantName}
-              </Link>
+              {item.merchantId ? (
+                <Link to={`/merchants/${item.merchantId}`} style={{ fontWeight: 600 }}>
+                  {item.merchantName}
+                </Link>
+              ) : (
+                <Typography.Text strong>{item.merchantName}</Typography.Text>
+              )}
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 {t(`stuck.reason.${item.reason}`)}
               </Typography.Text>
@@ -174,14 +183,18 @@ export function FunnelPage() {
     <div className="page">
       <PageHeader
         title={t('title')}
+        description={t('description')}
         extra={
           <>
             <Select
               aria-label={t('filters.month')}
               value={raw.month}
               onChange={(month) => setFilters({ month })}
-              options={MONTHS.map((m) => ({ value: m, label: monthLabel(m) }))}
-              style={{ width: 170 }}
+              options={[
+                { value: LAST_30_DAYS, label: t('filters.last30') },
+                ...MONTHS.map((m) => ({ value: m, label: monthLabel(m) })),
+              ]}
+              style={{ width: 190 }}
             />
             <Select
               value={raw.channel}

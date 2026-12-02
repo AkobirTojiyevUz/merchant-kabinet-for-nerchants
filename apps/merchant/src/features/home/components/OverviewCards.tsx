@@ -19,9 +19,10 @@ const TERMINAL_HINTS = [
 export function OverviewCards({ overview }: { overview: Overview }) {
   const { t } = useTranslation(['home', 'common']);
   const navigate = useNavigate();
-  const { merchant, access } = useSession();
-  const actionable = merchant?.counters.notifications ?? 0;
-  const { terminals } = overview;
+  const { access } = useSession();
+  const { terminals, attention } = overview;
+  const issues = attention.reduce((sum, item) => sum + item.count, 0);
+  const blocked = attention.some((item) => item.kind === 'blocked');
 
   const cards: { key: string; title: string; to: SectionKey; body: ReactNode; hidden?: boolean }[] = [
     {
@@ -47,10 +48,20 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       to: 'notifications',
       body: (
         <>
-          <div className={styles.kpiValue}>{actionable}</div>
-          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-            {actionable ? t('kpi.attentionHint') : t('kpi.allGood')}
-          </Typography.Text>
+          <div className={styles.kpiValue} style={blocked ? { color: 'var(--color-danger-text)' } : undefined}>
+            {issues}
+          </div>
+          {attention.length ? (
+            attention.slice(0, 3).map((item) => (
+              <Typography.Text key={item.kind} type="secondary" style={{ fontSize: 13 }}>
+                {t(`kpi.issue.${item.kind}`, { count: item.count })}
+              </Typography.Text>
+            ))
+          ) : (
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {t('kpi.allGood')}
+            </Typography.Text>
+          )}
         </>
       ),
     },

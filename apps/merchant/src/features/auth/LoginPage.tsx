@@ -130,6 +130,7 @@ function OtpStep({
       />
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
       <OtpField
+        autoSubmit
         onResend={() => authApi.resendOtp(step.challengeId).then(() => feedback.success(t('otp.resent')))}
       />
       <Flex gap={8} style={{ marginTop: 16 }}>

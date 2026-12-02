@@ -1,25 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, Col, Descriptions, Empty, Flex, Radio, Row, Skeleton, Typography } from 'antd';
 import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import type { LanguageCode as Language } from '@uzcard/ui';
+import { formatDate, initials, PageHeader, useAction, type LanguageCode as Language } from '@uzcard/ui';
 import { moderationApi, moderationKeys, moderationQueries, type ModerationItem } from './api';
 import { REJECT_REASONS, type RejectReason } from './types';
 import styles from './ModerationPage.module.css';
-import { formatDate, PageHeader, useAction } from '@uzcard/ui';
 
-dayjs.extend(relativeTime);
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase();
+/** "35 мин", "5 ч", "2 дн" — how long a card has been waiting. */
+function useWaitingTime() {
+  const { t } = useTranslation('moderation');
+  return (since: string) => {
+    const minutes = Math.max(1, dayjs().diff(dayjs(since), 'minute'));
+    if (minutes < 60) return t('waiting.minutes', { count: minutes });
+    if (minutes < 24 * 60) return t('waiting.hours', { count: Math.floor(minutes / 60) });
+    return t('waiting.days', { count: Math.floor(minutes / (24 * 60)) });
+  };
+}
 
 function ReviewCard({ item }: { item: ModerationItem }) {
   const { t, i18n } = useTranslation('moderation');
@@ -113,6 +112,7 @@ function QueueCard({
   onSelect: (id: string) => void;
 }) {
   const { t } = useTranslation('moderation');
+  const waiting = useWaitingTime();
 
   return (
     <Card title={t('queue', { count: items.length })} styles={{ body: { padding: 8 } }}>
@@ -124,7 +124,7 @@ function QueueCard({
           onClick={() => onSelect(item.id)}
         >
           <span>{item.tradeName}</span>
-          <span className="muted">{dayjs(item.submittedAt).fromNow(true)}</span>
+          <span className="muted">{waiting(item.submittedAt)}</span>
         </button>
       ))}
     </Card>

@@ -213,7 +213,7 @@ export function TerminalsPage() {
           <Select
             value={filters.branch}
             onChange={(branch) => setFilters({ branch })}
-            style={{ width: 240 }}
+            style={{ width: 240, maxWidth: '100%' }}
             options={[
               { value: '', label: t('allBranches') },
               ...branches.map((b) => ({ value: b.id, label: b.name })),

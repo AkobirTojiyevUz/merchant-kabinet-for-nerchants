@@ -36,6 +36,7 @@ export { useUrlFilters } from './lib/useUrlFilters';
 export { AppShell, BrandMark, type NavGroup, type NavItem } from './components/AppShell';
 export { Checklist, PasswordChecklist, type ChecklistItem } from './components/Checklist';
 export { ConfirmButton } from './components/ConfirmButton';
+export { EventTimeline, type TimelineEvent } from './components/EventTimeline';
 export { ErrorScreen } from './components/ErrorScreen';
 export { FileField } from './components/FileField';
 export { LanguageSwitch } from './components/LanguageSwitch';

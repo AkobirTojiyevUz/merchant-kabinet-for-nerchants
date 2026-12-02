@@ -23,7 +23,8 @@ export interface FunnelSourceRow {
 export type StuckReason = 'key_not_found' | 'certificate_expired' | 'no_first_sale';
 
 export interface StuckMerchant {
-  merchantId: string;
+  /** Null while the registration has not reached a signed offer (no merchant card yet). */
+  merchantId: string | null;
   merchantName: string;
   reason: StuckReason;
   days: number;
@@ -36,7 +37,7 @@ export interface FunnelReport {
 }
 
 export interface FunnelFilters {
-  /** YYYY-MM */
+  /** `YYYY-MM` cohort, or `last30` — registrations started in the last 30 days. */
   month: string;
   channel?: Channel;
   region?: Region;

@@ -121,13 +121,14 @@ function ErrorsTable({ whitelistOn }: { whitelistOn: boolean }) {
     {
       title: t('errors.columns.product'),
       dataIndex: 'product',
-      render: (p: ProductCode) => t(`common:product.${p}`),
+      render: (p: ProductCode) => <span style={{ whiteSpace: 'nowrap' }}>{t(`common:product.${p}`)}</span>,
     },
     {
       title: t('errors.columns.reason'),
       key: 'reason',
+      width: 320,
       render: (_, e) => (
-        <Flex vertical style={{ fontSize: 13 }}>
+        <Flex vertical style={{ fontSize: 13, whiteSpace: 'normal' }}>
           {reasonText(e.reason)}
           {e.comment && (
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>

@@ -1,7 +1,7 @@
 import { PlusOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader, useAction, useDebounced, useUrlFilters } from '@uzcard/ui';
-import { Button, Card, Flex, Input, Segmented, Table, Typography, type TableProps } from 'antd';
+import { Button, Card, Empty, Flex, Input, Segmented, Table, Typography, type TableProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -132,7 +132,7 @@ export function BranchesPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           allowClear
-          style={{ maxWidth: 360 }}
+          style={{ width: 360, maxWidth: '100%' }}
         />
         <Segmented<BranchFilter>
           value={filter}
@@ -149,10 +149,20 @@ export function BranchesPage() {
           rowKey="id"
           columns={columns}
           dataSource={query.data?.items}
-          loading={query.isFetching}
+          loading={query.isFetching && !query.data}
           pagination={false}
           scroll={{ x: 960 }}
-          locale={{ emptyText: t('empty') }}
+          locale={{
+            emptyText: (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('empty')}>
+                {filter === 'all' && !search && (
+                  <Button type="primary" icon={<PlusOutlined />} onClick={() => void navigate('new')}>
+                    {t('create')}
+                  </Button>
+                )}
+              </Empty>
+            ),
+          }}
         />
       </Card>
 

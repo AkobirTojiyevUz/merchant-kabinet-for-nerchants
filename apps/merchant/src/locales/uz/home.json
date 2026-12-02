@@ -27,7 +27,14 @@
       "suspended_other": "{{count}} tasi to‘xtatilgan"
     },
     "attention": "Amal talab qiladi",
-    "attentionHint": "Terminal xatolari, oferta, filiallar — bildirishnomalarni oching",
+    "issue": {
+      "blocked": "Merchant ekvayer bank tomonidan bloklangan",
+      "terminalErrors": "Xatoli terminallar: {{count}}",
+      "suspended": "To‘xtatilganlar: {{count}}",
+      "offer": "Oferta imzo kutmoqda",
+      "unpublishedBranches": "E’lon qilinmagan filiallar: {{count}}",
+      "newTerminals": "Yangi terminallar: {{count}}"
+    },
     "allGood": "Hammasi joyida",
     "products": "Mahsulotlar"
   },
@@ -117,8 +124,10 @@
     },
     "logo": {
       "title": "Logotip va savdo nomi",
+      "none": "Logotip qo‘shing — xaridorlar uni ilovada ko‘radi",
       "review": "Moderator tekshiruvida",
-      "sub": "1 daqiqa"
+      "ok": "Moderator tasdiqlagan",
+      "rejected": "Moderator rad etgan — boshqasini yuklang"
     },
     "cashiers": {
       "title": "Kassirlarni taklif qilish",

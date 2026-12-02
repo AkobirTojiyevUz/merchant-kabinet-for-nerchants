@@ -13,12 +13,17 @@ export interface ChecklistItem {
   params: Record<string, string>;
 }
 
+export type AttentionKind =
+  'blocked' | 'terminalErrors' | 'suspended' | 'offer' | 'unpublishedBranches' | 'newTerminals';
+
 /** Cabinet state that does not depend on the operations service. */
 export interface Overview {
   terminals: { total: number; active: number; error: number; rejected: number; suspended: number };
   branches: number;
   newTerminals: number;
   products: Record<ProductCode, ProductAggregate>;
+  /** Open issues by kind, only those with a non-zero count. */
+  attention: { kind: AttentionKind; count: number }[];
   checklist: ChecklistItem[];
 }
 

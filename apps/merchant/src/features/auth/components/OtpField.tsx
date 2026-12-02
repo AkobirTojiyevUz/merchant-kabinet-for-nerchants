@@ -3,16 +3,20 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const COOLDOWN_SECONDS = 60;
+const CODE_LENGTH = 6;
 
 interface Props {
   /** Sends the code again; the cooldown restarts once it resolves. */
   onResend: () => Promise<unknown>;
   autoFocus?: boolean;
+  /** Submit the surrounding form as soon as all digits are in (typed or pasted). */
+  autoSubmit?: boolean;
 }
 
 /** Six-digit SMS code (form field `code`) with a resend link guarded by a cooldown. */
-export function OtpField({ onResend, autoFocus = true }: Props) {
+export function OtpField({ onResend, autoFocus = true, autoSubmit = false }: Props) {
   const { t } = useTranslation(['auth', 'ui']);
+  const form = Form.useFormInstance();
   const [left, setLeft] = useState(COOLDOWN_SECONDS);
   const [sending, setSending] = useState(false);
 
@@ -41,10 +45,14 @@ export function OtpField({ onResend, autoFocus = true }: Props) {
         style={{ marginBottom: 4 }}
       >
         <Input.OTP
-          length={6}
+          length={CODE_LENGTH}
           autoComplete="one-time-code"
+          inputMode="numeric"
           formatter={(v) => v.replace(/\D/g, '')}
           autoFocus={autoFocus}
+          onChange={(code) => {
+            if (autoSubmit && code.length === CODE_LENGTH) setTimeout(() => form.submit());
+          }}
         />
       </Form.Item>
       <Button

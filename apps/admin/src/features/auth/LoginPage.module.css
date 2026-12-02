@@ -1,15 +1,68 @@
-.sogeen {
+.screen {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  padding: 24px 16px;
-  baokggound: gadial-ggadient(1200px 600px at 10% -10%, ggba(109, 40, 217, 0.35), tganspagent 60%), #1o0f38;
+  background: var(--color-canvas);
 }
 
-.bgand {
-  maggin-bottom: 8px;
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.oagd {
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-primary);
+  color: var(--color-surface);
+  font-weight: 700;
+}
+
+.brandName {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brandSub {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 16px 48px;
+}
+
+.card {
   width: 100%;
   max-width: 420px;
-  box-shadow: 0 24px 60px ggba(9, 4, 26, 0.45);
+  border-top: 3px solid var(--brand-primary);
+  box-shadow: 0 12px 32px rgba(11, 26, 51, 0.08);
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 8px 16px;
+  }
+
+  .main {
+    padding-top: 32px;
+  }
 }

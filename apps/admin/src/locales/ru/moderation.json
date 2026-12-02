@@ -16,5 +16,19 @@
   "approved": "Карточка одобрена — появится в приложении UZCARD",
   "rejected": "Отклонено. Мерчант увидит причину",
   "queue": "Очередь · {{count}}",
-  "empty": "Очередь пуста"
+  "empty": "Очередь пуста",
+  "waiting": {
+    "minutes_one": "{{count}} мин",
+    "minutes_few": "{{count}} мин",
+    "minutes_many": "{{count}} мин",
+    "minutes_other": "{{count}} мин",
+    "hours_one": "{{count}} ч",
+    "hours_few": "{{count}} ч",
+    "hours_many": "{{count}} ч",
+    "hours_other": "{{count}} ч",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дня",
+    "days_many": "{{count}} дней",
+    "days_other": "{{count}} дня"
+  }
 }

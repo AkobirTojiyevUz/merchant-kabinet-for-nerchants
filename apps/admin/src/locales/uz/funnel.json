@@ -3,7 +3,8 @@
   "filters": {
     "month": "Oy",
     "allChannels": "Barcha kanallar",
-    "allRegions": "Barcha hududlar"
+    "allRegions": "Barcha hududlar",
+    "last30": "Oxirgi 30 kun"
   },
   "stages": {
     "title": "Bosqichlar",
@@ -50,5 +51,6 @@
       "no_first_sale": "birinchi sotuv yo‘q"
     }
   },
-  "exported": "Voronka hisoboti tayyorlandi"
+  "exported": "Voronka hisoboti tayyorlandi",
+  "description": "Merchantlar birinchi qadamdan birinchi sotuvgacha qanday o‘tishi — kanallar, agentlar va hududlar bo‘yicha."
 }

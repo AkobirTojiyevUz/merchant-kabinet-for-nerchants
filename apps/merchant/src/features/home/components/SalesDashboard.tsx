@@ -27,6 +27,12 @@ import styles from '../Home.module.css';
 
 type KpiKey = keyof Dashboard['kpis'];
 
+/** Cards in one row stretch to the same height; their body takes the free space. */
+const FILL = {
+  style: { flex: 1, height: '100%', display: 'flex', flexDirection: 'column' },
+  styles: { body: { flex: 1, display: 'flex', flexDirection: 'column' } },
+} as const;
+
 function Delta({ metric, points }: { metric: Metric; points?: boolean }) {
   const { t } = useTranslation('home');
   if (metric.delta === null) return <span className={styles.delta}>{t('delta.none')}</span>;
@@ -166,9 +172,10 @@ export function SalesDashboard() {
         ))}
       </Row>
 
-      <Row gutter={[16, 16]}>
+      <Row gutter={[16, 16]} align="stretch">
         <Col xs={24} xl={16}>
           <Card
+            {...FILL}
             title={t(data.granularity === 'week' ? 'chart.titleWeek' : 'chart.titleDay')}
             extra={
               <Button type="link" size="small" onClick={() => setAsTable((v) => !v)}>
@@ -180,41 +187,42 @@ export function SalesDashboard() {
           </Card>
         </Col>
         <Col xs={24} xl={8}>
-          <Flex vertical gap={16}>
-            <Card title={t('branches.title')}>
-              {data.branches.length ? (
-                <Shares
-                  rows={data.branches.map((b) => ({
-                    key: b.branchId ?? 'none',
-                    label: b.label,
-                    value: t('mln', { value: formatNumber(Math.round(b.amount / 100_000) / 10) }),
-                    percent: b.share,
-                    bar: Math.round((b.amount / topBranch) * 100),
-                  }))}
-                />
-              ) : (
-                <Typography.Text type="secondary">{t('sales.empty')}</Typography.Text>
-              )}
-            </Card>
-            <Card title={t('terms.title')}>
+          <Card {...FILL} title={t('branches.title')}>
+            {data.branches.length ? (
               <Shares
-                rows={data.terms.map((r) => ({
-                  key: String(r.term),
-                  label: t('terms.term', { count: r.term }),
-                  value: '',
-                  percent: r.share,
-                  bar: r.share,
+                rows={data.branches.map((b) => ({
+                  key: b.branchId ?? 'none',
+                  label: b.label,
+                  value: t('mln', { value: formatNumber(Math.round(b.amount / 100_000) / 10) }),
+                  percent: b.share,
+                  bar: Math.round((b.amount / topBranch) * 100),
                 }))}
               />
-              <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0', fontSize: 12 }}>
-                {product === 'islamic' ? t('terms.islamicNote') : t('terms.cardNote')}
-              </Typography.Paragraph>
-            </Card>
-          </Flex>
+            ) : (
+              <Typography.Text type="secondary">{t('sales.empty')}</Typography.Text>
+            )}
+          </Card>
+        </Col>
+        <Col xs={24} xl={16}>
+          <RecentSales operations={data.recent} />
+        </Col>
+        <Col xs={24} xl={8}>
+          <Card {...FILL} title={t('terms.title')}>
+            <Shares
+              rows={data.terms.map((r) => ({
+                key: String(r.term),
+                label: t('terms.term', { count: r.term }),
+                value: '',
+                percent: r.share,
+                bar: r.share,
+              }))}
+            />
+            <Typography.Paragraph type="secondary" style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12 }}>
+              {product === 'islamic' ? t('terms.islamicNote') : t('terms.cardNote')}
+            </Typography.Paragraph>
+          </Card>
         </Col>
       </Row>
-
-      <RecentSales operations={data.recent} />
 
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
         {t('sales.footer', { date: formatDate(data.dataAsOf, 'dateTime') })}

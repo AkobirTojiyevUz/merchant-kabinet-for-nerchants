@@ -1,9 +1,13 @@
 import dayjs from 'dayjs';
+import type { HistoryEvent } from '@/features/terminals/types';
 import type { MerchantProfile } from '@/features/profile/api';
-import type { ISODate, Me, Permission, SystemRole } from '@/shared/types/domain';
+import type { InstallmentTerm, ISODate, Me, Permission, SystemRole } from '@/shared/types/domain';
 import type {
   Branch,
+  BranchPhoto,
+  IslamicCondition,
   MerchantNotification,
+  NotificationType,
   OfferRecord,
   Terminal,
   TerminalProduct,
@@ -11,6 +15,11 @@ import type {
 
 const at = (amount: number, unit: dayjs.ManipulateType) => dayjs().add(amount, unit).toISOString();
 const ago = (amount: number, unit: dayjs.ManipulateType) => at(-amount, unit);
+/** A moment `days` back at a given local time — keeps seeded events inside office hours. */
+const dayAt = (days: number, time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return dayjs().subtract(days, 'day').hour(h).minute(m).second(0).millisecond(0).toISOString();
+};
 
 export const DEMO_PASSWORD = 'Merchant-2026';
 
@@ -57,6 +66,34 @@ export type StoredTerminal = Terminal & {
   history: { at: ISODate; text: string; actor: string | null }[];
 };
 
+const OWNER = 'Каримов А. Б.';
+const IPOTEKA = 'Ипотека банк';
+const KAPITAL = 'Капиталбанк';
+const HAMKOR = 'Хамкорбанк';
+
+/* ───────────── users, entities, roles ───────────── */
+
+const user = (
+  id: string,
+  fullName: string,
+  shortName: string,
+  phone: string,
+  login: string,
+  extra: Partial<UserRecord> = {},
+): UserRecord => ({
+  id,
+  fullName,
+  shortName,
+  phone,
+  login,
+  email: null,
+  password: DEMO_PASSWORD,
+  twoFactor: false,
+  failedLogins: 0,
+  lockedUntil: null,
+  ...extra,
+});
+
 const SYSTEM_ROLES: { system: SystemRole; permissions: Permission[] }[] = [
   { system: 'owner', permissions: ['profile', 'branches', 'termView', 'termManage', 'ops', 'export'] },
   { system: 'manager', permissions: ['profile', 'branches', 'termView', 'termManage', 'ops', 'export'] },
@@ -73,80 +110,161 @@ const rolesFor = (merchantId: string): RoleRecord[] =>
     permissions,
   }));
 
-const active = (since: number): TerminalProduct => ({
-  status: 'active',
-  reason: null,
-  updatedAt: ago(since, 'day'),
-});
+/* ───────────── branches ───────────── */
 
-const terminal = (
+type BranchSeed = Omit<Branch, 'publication' | 'terminalIds'> & { merchantId: string };
+
+const hours = (weekdays: string, saturday = weekdays, sunday = saturday) => ({ weekdays, saturday, sunday });
+
+const PHOTO_LABELS = ['Фасад', 'Вход', 'Торговый зал', 'Касса', 'Витрина', 'Парковка'];
+
+/** `statuses` is one letter per photo: o — approved, r — on review, x — rejected. */
+const photos = (branchId: string, statuses: string): BranchPhoto[] =>
+  [...statuses].map((code, i) => ({
+    id: `${branchId}-p${i + 1}`,
+    url: null,
+    label: PHOTO_LABELS[i % PHOTO_LABELS.length],
+    status: code === 'o' ? 'ok' : code === 'r' ? 'review' : 'rejected',
+  }));
+
+const branch = (
   merchantId: string,
-  tid: string,
-  extra: Partial<StoredTerminal> & Pick<StoredTerminal, 'model' | 'acquirerBank' | 'address'>,
-): StoredTerminal => ({
+  id: string,
+  name: string,
+  shortName: string,
+  address: string,
+  location: [number, number],
+  extra: Partial<BranchSeed> = {},
+): BranchSeed => ({
   merchantId,
-  tid,
-  mid: `9000${tid.slice(-5)}`,
-  mcc: '5732',
-  branchId: null,
-  products: { uzcard: null, islamic: null },
-  history: [{ at: ago(60, 'day'), text: 'synced', actor: null }],
+  id,
+  name,
+  shortName,
+  city: 'Ташкент',
+  address,
+  phone: null,
+  description: null,
+  hours: hours('10:00–20:00'),
+  location: { lat: location[0], lng: location[1] },
+  photos: [],
+  archived: false,
   ...extra,
 });
 
-const IPOTEKA = 'Ипотека банк';
-const KAPITAL = 'Капиталбанк';
+/* ───────────── terminals ───────────── */
+
+type HistorySeed = [daysAgo: number, event: HistoryEvent, params?: Record<string, string>, actor?: string];
+
+const history = (events: HistorySeed[]) =>
+  events
+    .map(([days, event, params = {}, actor = null]) => ({
+      at: dayAt(days, `${10 + (days % 8)}:${String((days * 7) % 60).padStart(2, '0')}`),
+      text: JSON.stringify({ event, params }),
+      actor,
+    }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+
+const live = (days: number): TerminalProduct => ({ status: 'active', reason: null, updatedAt: ago(days, 'day') });
+
+const conditions = (terms: InstallmentTerm[]): IslamicCondition[] =>
+  [3, ...terms.filter((t) => t !== 3)].map((term) => ({
+    term: term as InstallmentTerm,
+    source: term === 3 ? 'default' : 'merchant',
+    status: 'active',
+  }));
+
+interface TerminalSeed {
+  tid: string;
+  model: string;
+  bank: string;
+  branchId: string | null;
+  address: string;
+  /** Days since the UZCARD product went live; null — not connected. */
+  uzcard?: number | TerminalProduct | null;
+  /** Islamic installment terms on top of the default 3 months. */
+  islamic?: { days: number; terms: InstallmentTerm[] };
+  mcc?: string;
+  extraHistory?: HistorySeed[];
+}
+
+function terminal(merchantId: string, seed: TerminalSeed, branchName = ''): StoredTerminal {
+  const uzcardDays = typeof seed.uzcard === 'number' ? seed.uzcard : 40;
+  const uzcard = typeof seed.uzcard === 'number' ? live(seed.uzcard) : (seed.uzcard ?? null);
+  const events: HistorySeed[] = [[uzcardDays + 12, 'synced']];
+  if (seed.branchId) events.push([uzcardDays + 5, 'bound', { branch: branchName }, OWNER]);
+  if (typeof seed.uzcard === 'number') {
+    events.push([seed.uzcard + 1, 'connect', { product: 'uzcard' }, OWNER], [seed.uzcard, 'applied', { product: 'uzcard' }]);
+  }
+  if (seed.islamic) {
+    events.push(
+      [seed.islamic.days + 1, 'connect', { product: 'islamic' }, OWNER],
+      [seed.islamic.days, 'applied', { product: 'islamic' }],
+      ...seed.islamic.terms.map<HistorySeed>((term, i) => [
+        Math.max(1, seed.islamic!.days - 6 - i * 9),
+        'condition_add',
+        { term: String(term) },
+        OWNER,
+      ]),
+    );
+  }
+
+  return {
+    merchantId,
+    tid: seed.tid,
+    mid: `9000${seed.tid.slice(-5)}`,
+    model: seed.model,
+    acquirerBank: seed.bank,
+    address: seed.address,
+    mcc: seed.mcc ?? '5732',
+    branchId: seed.branchId,
+    products: {
+      uzcard,
+      islamic: seed.islamic ? { ...live(seed.islamic.days), conditions: conditions(seed.islamic.terms) } : null,
+    },
+    history: history([...events, ...(seed.extraHistory ?? [])]),
+  };
+}
+
+const PAX_A920 = 'PAX A920';
+const PAX_S300 = 'PAX S300';
+const INGENICO = 'Ingenico Move/5000';
+const VERIFONE = 'Verifone V200c';
+
+/* ───────────── notifications ───────────── */
+
+type NotificationSeed = [
+  id: string,
+  type: NotificationType,
+  daysAgo: number,
+  params: Record<string, string>,
+  link: string | null,
+  state: 'action' | 'unread' | 'read',
+];
+
+const notification = (merchantId: string, [id, type, days, params, link, state]: NotificationSeed) => ({
+  merchantId,
+  id,
+  type,
+  actionable: state === 'action',
+  read: state === 'read',
+  createdAt: dayAt(days, `${9 + (days % 9)}:${String((days * 13) % 60).padStart(2, '0')}`),
+  params,
+  link,
+});
 
 export function createCoreSeed() {
   const users: UserRecord[] = [
-    {
-      id: 'u1',
-      fullName: 'Каримов Алишер Бахромович',
-      shortName: 'Каримов А. Б.',
-      phone: '998901234567',
-      login: 'a.karimov',
+    user('u1', 'Каримов Алишер Бахромович', OWNER, '998901234567', 'a.karimov', {
       email: 'a.karimov@primer.uz',
-      password: DEMO_PASSWORD,
       twoFactor: true,
-      failedLogins: 0,
-      lockedUntil: null,
-    },
-    {
-      id: 'u2',
-      fullName: 'Юсупова Дилноза',
-      shortName: 'Юсупова Д.',
-      phone: '998935551234',
-      login: 'd.yusupova',
-      email: null,
-      password: DEMO_PASSWORD,
-      twoFactor: false,
-      failedLogins: 0,
-      lockedUntil: null,
-    },
-    {
-      id: 'u3',
-      fullName: 'Рахимов Санжар',
-      shortName: 'Рахимов С.',
-      phone: '998971112233',
-      login: 's.rakhimov',
-      email: null,
-      password: DEMO_PASSWORD,
-      twoFactor: false,
-      failedLogins: 0,
-      lockedUntil: null,
-    },
-    {
-      id: 'u4',
-      fullName: 'Норова Мадина',
-      shortName: 'Норова М.',
-      phone: '998944445566',
-      login: 'm.norova',
-      email: null,
-      password: DEMO_PASSWORD,
-      twoFactor: false,
-      failedLogins: 0,
-      lockedUntil: null,
-    },
+    }),
+    user('u2', 'Юсупова Дилноза Рустамовна', 'Юсупова Д.', '998935551234', 'd.yusupova', {
+      email: 'buh@primer.uz',
+    }),
+    user('u3', 'Рахимов Санжар Олимович', 'Рахимов С.', '998971112233', 's.rakhimov'),
+    user('u4', 'Норова Мадина Шавкатовна', 'Норова М.', '998944445566', 'm.norova'),
+    user('u5', 'Ходжаева Нигора Бахтиёровна', 'Ходжаева Н.', '998977003311', 'n.khodjaeva'),
+    user('u6', 'Алимова Шахноза', 'Алимова Ш.', '998946667788', 'sh.alimova'),
   ];
 
   const merchants: MerchantRecord[] = [
@@ -162,7 +280,7 @@ export function createCoreSeed() {
       logo: { status: 'review', url: null },
       status: 'active',
       block: null,
-      registeredAt: ago(120, 'day'),
+      registeredAt: ago(160, 'day'),
     },
     {
       id: 'e2',
@@ -184,8 +302,8 @@ export function createCoreSeed() {
       inn: '309112233',
       tradeName: 'Karimov Trade',
       category: 'furniture',
-      site: null,
-      email: null,
+      site: 'karimovtrade.uz',
+      email: 'info@karimovtrade.uz',
       phone: '998901234567',
       logo: { status: 'ok', url: null },
       status: 'blocked',
@@ -203,285 +321,184 @@ export function createCoreSeed() {
       system: null,
       permissions: ['termView', 'termManage', 'ops', 'export'],
     },
+    {
+      id: 'e1-branch-admin',
+      merchantId: 'e1',
+      name: 'Администратор филиала',
+      system: null,
+      permissions: ['branches', 'termView', 'termManage', 'ops'],
+    },
   ];
 
+  const member = (
+    id: string,
+    merchantId: string,
+    name: string,
+    phone: string,
+    roleId: string,
+    scope: MemberRecord['scope'],
+    extra: Partial<MemberRecord> = {},
+  ): MemberRecord => ({
+    id,
+    merchantId,
+    userId: null,
+    name,
+    phone,
+    roleId,
+    scope,
+    status: 'active',
+    invitedAt: null,
+    inviteToken: null,
+    ...extra,
+  });
+
   const members: MemberRecord[] = [
-    {
-      id: 'mb1',
-      merchantId: 'e1',
-      userId: 'u1',
-      name: 'Каримов А. Б.',
-      phone: '998901234567',
-      roleId: 'e1-owner',
-      scope: 'all',
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
-    {
-      id: 'mb2',
-      merchantId: 'e1',
-      userId: 'u2',
-      name: 'Юсупова Д.',
-      phone: '998935551234',
-      roleId: 'e1-accountant',
-      scope: 'all',
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
-    {
-      id: 'mb3',
-      merchantId: 'e1',
-      userId: 'u4',
-      name: 'Норова М.',
-      phone: '998944445566',
-      roleId: 'e1-senior-cashier',
-      scope: ['b1', 'b2'],
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
-    {
-      id: 'mb4',
-      merchantId: 'e1',
-      userId: 'u3',
-      name: 'Рахимов С.',
-      phone: '998971112233',
-      roleId: 'e1-cashier',
-      scope: ['b1'],
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
-    {
-      id: 'mb5',
-      merchantId: 'e1',
-      userId: null,
-      name: 'Ли А.',
-      phone: '998909998877',
-      roleId: 'e1-manager',
-      scope: ['b2', 'b3'],
+    member('mb1', 'e1', OWNER, '998901234567', 'e1-owner', 'all', { userId: 'u1' }),
+    member('mb2', 'e1', 'Юсупова Д.', '998935551234', 'e1-accountant', 'all', { userId: 'u2' }),
+    member('mb3', 'e1', 'Норова М.', '998944445566', 'e1-senior-cashier', ['b1', 'b2'], { userId: 'u4' }),
+    member('mb4', 'e1', 'Рахимов С.', '998971112233', 'e1-cashier', ['b1'], { userId: 'u3' }),
+    member('mb9', 'e1', 'Ходжаева Н.', '998977003311', 'e1-branch-admin', ['b5'], { userId: 'u5' }),
+    member('mb10', 'e1', 'Алимова Ш.', '998946667788', 'e1-cashier', ['b4'], { userId: 'u6' }),
+    member('mb5', 'e1', 'Ли А.', '998909998877', 'e1-manager', ['b2', 'b3'], {
       status: 'blocked',
-      invitedAt: ago(40, 'day'),
-      inviteToken: null,
-    },
-    {
-      id: 'mb6',
-      merchantId: 'e1',
-      userId: null,
-      name: 'Турсунова Г.',
-      phone: '998931234400',
-      roleId: 'e1-cashier',
-      scope: ['b2'],
+      invitedAt: ago(70, 'day'),
+    }),
+    member('mb6', 'e1', 'Турсунова Г.', '998931234400', 'e1-cashier', ['b2'], {
       status: 'invited',
       invitedAt: ago(5, 'hour'),
       inviteToken: 'INV-7731',
-    },
-    {
-      id: 'mb7',
-      merchantId: 'e2',
-      userId: 'u1',
-      name: 'Каримов А. Б.',
-      phone: '998901234567',
-      roleId: 'e2-owner',
-      scope: 'all',
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
-    {
-      id: 'mb8',
-      merchantId: 'e3',
-      userId: 'u1',
-      name: 'Каримов А. Б.',
-      phone: '998901234567',
-      roleId: 'e3-accountant',
-      scope: 'all',
-      status: 'active',
-      invitedAt: null,
-      inviteToken: null,
-    },
+    }),
+    member('mb11', 'e1', 'Эргашев Б.', '998905556070', 'e1-cashier', ['b5'], {
+      status: 'expired',
+      invitedAt: ago(5, 'day'),
+      inviteToken: 'INV-6620',
+    }),
+    member('mb7', 'e2', OWNER, '998901234567', 'e2-owner', 'all', { userId: 'u1' }),
+    member('mb8', 'e3', OWNER, '998901234567', 'e3-accountant', 'all', { userId: 'u1' }),
   ];
 
-  const hours = (weekdays: string, saturday: string, sunday: string) => ({ weekdays, saturday, sunday });
-
-  const branches: (Omit<Branch, 'publication' | 'terminalIds'> & { merchantId: string })[] = [
-    {
-      merchantId: 'e1',
-      id: 'b1',
-      name: 'Пример Савдо — Чиланзар',
-      shortName: 'Бунёдкор, 5',
-      city: 'Ташкент',
-      address: 'ул. Бунёдкор, 5',
+  const branches: BranchSeed[] = [
+    branch('e1', 'b1', 'Пример Савдо — Чиланзар', 'Бунёдкор, 5', 'ул. Бунёдкор, 5', [41.2856, 69.2034], {
       phone: '998712001010',
-      description: null,
-      hours: hours('10:00–21:00', '10:00–21:00', '10:00–21:00'),
-      location: { lat: 41.2856, lng: 69.2034 },
-      photos: [
-        { id: 'p1', url: null, label: 'Фасад', status: 'ok' },
-        { id: 'p2', url: null, label: 'Зал', status: 'ok' },
-        { id: 'p3', url: null, label: 'Касса', status: 'review' },
-      ],
-      archived: false,
-    },
-    {
-      merchantId: 'e1',
-      id: 'b2',
-      name: 'Пример Савдо — Юнусабад',
-      shortName: 'Амира Темура, 88',
-      city: 'Ташкент',
-      address: 'пр. Амира Темура, 88',
-      phone: null,
-      description: null,
-      hours: hours('09:00–20:00', '09:00–20:00', 'off'),
-      location: { lat: 41.3402, lng: 69.2851 },
-      photos: [],
-      archived: false,
-    },
-    {
-      merchantId: 'e1',
-      id: 'b3',
-      name: 'Savdo Market Sergeli',
-      shortName: 'Янги Сергели, 3',
-      city: 'Ташкент',
-      address: 'Янги Сергели, 3',
-      phone: null,
-      description: null,
-      hours: hours('', '', ''),
-      location: { lat: 41.2252, lng: 69.2215 },
-      photos: [],
-      archived: false,
-    },
-    {
-      merchantId: 'e1',
-      id: 'b4',
-      name: 'Пример Савдо — Чорсу',
-      shortName: 'Чорсу, 12',
-      city: 'Ташкент',
-      address: 'Чорсу, 12',
-      phone: null,
-      description: null,
-      hours: hours('10:00–20:00', '10:00–20:00', 'off'),
-      location: { lat: 41.3264, lng: 69.2364 },
-      photos: [],
-      archived: true,
-    },
-    {
-      merchantId: 'e3',
-      id: 'b5',
-      name: 'Karimov Trade — Мебель',
-      shortName: 'Мукими, 64',
-      city: 'Ташкент',
-      address: 'ул. Мукими, 64',
-      phone: null,
-      description: null,
+      description: 'Электроника и бытовая техника. Вход с улицы, парковка у входа.',
+      hours: hours('10:00–21:00'),
+      photos: photos('b1', 'oor'),
+    }),
+    branch('e1', 'b2', 'Пример Савдо — Юнусабад', 'Амира Темура, 88', 'пр. Амира Темура, 88', [41.3402, 69.2851], {
+      phone: '998712001020',
+      hours: hours('09:00–20:00', '10:00–18:00', 'off'),
+      photos: photos('b2', 'oo'),
+    }),
+    branch('e1', 'b3', 'Savdo Market Sergeli', 'Янги Сергели, 3', 'ул. Янги Сергели, 3', [41.2252, 69.2215], {
+      hours: hours(''),
+      photos: photos('b3', 'x'),
+    }),
+    branch('e1', 'b4', 'Пример Савдо — Мирзо Улугбек', 'Буюк Ипак Йули, 154', 'ул. Буюк Ипак Йули, 154', [41.3256, 69.3348], {
+      phone: '998712001040',
+      photos: photos('b4', 'ooor'),
+    }),
+    branch('e1', 'b5', 'Пример Савдо — Samarqand Darvoza', 'Samarqand Darvoza', 'ТРЦ Samarqand Darvoza, ул. Корасарой, 1', [41.3168, 69.2299], {
+      phone: '998712001050',
+      description: 'ТРЦ, 2 этаж, рядом с фуд-кортом.',
+      hours: hours('10:00–22:00'),
+      photos: photos('b5', 'oooooo'),
+    }),
+    branch('e1', 'b6', 'Пример Савдо — Яккасарай', 'Шота Руставели, 41', 'ул. Шота Руставели, 41', [41.2847, 69.2563], {
       hours: hours('09:00–19:00', '09:00–17:00', 'off'),
-      location: { lat: 41.2911, lng: 69.2411 },
-      photos: [],
-      archived: false,
-    },
+    }),
+    branch('e1', 'b7', 'Пример Савдо — Чорсу', 'Чорсу, 12', 'пл. Чорсу, 12', [41.3264, 69.2364], {
+      photos: photos('b7', 'o'),
+      archived: true,
+    }),
+    branch('e3', 'b20', 'Karimov Trade — Мебель', 'Мукими, 64', 'ул. Мукими, 64', [41.2911, 69.2411], {
+      hours: hours('09:00–19:00', '09:00–17:00', 'off'),
+      photos: photos('b20', 'oo'),
+    }),
   ];
+
+  const e1Terminals: TerminalSeed[] = [
+    { tid: '10000101', model: PAX_A920, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 150, islamic: { days: 45, terms: [6] } },
+    { tid: '10000102', model: PAX_A920, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 150, islamic: { days: 45, terms: [6, 12] } },
+    { tid: '10000103', model: VERIFONE, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 70 },
+    { tid: '10000201', model: INGENICO, bank: KAPITAL, branchId: 'b2', address: 'пр. Амира Темура, 88', uzcard: 140, islamic: { days: 30, terms: [] } },
+    {
+      tid: '10000202',
+      model: INGENICO,
+      bank: KAPITAL,
+      branchId: 'b2',
+      address: 'пр. Амира Темура, 88',
+      uzcard: { status: 'error', reason: 'processing_timeout', updatedAt: dayAt(5, '15:02') },
+      extraHistory: [
+        [6, 'connect', { product: 'uzcard' }, OWNER],
+        [6, 'timeout', { product: 'uzcard' }],
+        [5, 'retry', { product: 'uzcard' }, 'Норова М.'],
+        [5, 'timeout', { product: 'uzcard' }],
+      ],
+    },
+    { tid: '10000203', model: PAX_S300, bank: KAPITAL, branchId: 'b2', address: 'пр. Амира Темура, 88', uzcard: 95 },
+    { tid: '10000301', model: PAX_S300, bank: IPOTEKA, branchId: 'b3', address: 'ул. Янги Сергели, 3', uzcard: 110 },
+    {
+      tid: '10000302',
+      model: PAX_S300,
+      bank: IPOTEKA,
+      branchId: 'b3',
+      address: 'ул. Янги Сергели, 3',
+      mcc: '7995',
+      uzcard: {
+        status: 'rejected',
+        reason: 'mcc_not_allowed',
+        reasonParams: { mcc: '7995' },
+        updatedAt: dayAt(110, '11:20'),
+      },
+      extraHistory: [
+        [111, 'connect', { product: 'uzcard' }, OWNER],
+        [110, 'rejected', { product: 'uzcard', mcc: '7995' }],
+      ],
+    },
+    { tid: '10000401', model: PAX_A920, bank: HAMKOR, branchId: 'b4', address: 'ул. Буюк Ипак Йули, 154', uzcard: 85, islamic: { days: 20, terms: [12] } },
+    { tid: '10000403', model: VERIFONE, bank: HAMKOR, branchId: 'b4', address: 'ул. Буюк Ипак Йули, 154', uzcard: 85 },
+    { tid: '10000601', model: PAX_A920, bank: IPOTEKA, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 60, islamic: { days: 18, terms: [6] } },
+    { tid: '10000603', model: PAX_A920, bank: IPOTEKA, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 60 },
+    { tid: '10000605', model: INGENICO, bank: KAPITAL, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 33 },
+    {
+      tid: '10000701',
+      model: PAX_S300,
+      bank: HAMKOR,
+      branchId: 'b6',
+      address: 'ул. Шота Руставели, 41',
+      uzcard: { status: 'pending', reason: null, updatedAt: at(25, 'minute') },
+      extraHistory: [[0, 'connect', { product: 'uzcard' }, OWNER]],
+    },
+    { tid: '10000703', model: PAX_A920, bank: HAMKOR, branchId: 'b6', address: 'ул. Шота Руставели, 41' },
+  ];
+
+  const branchName = (id: string | null) => branches.find((b) => b.id === id)?.name;
 
   const terminals: StoredTerminal[] = [
-    terminal('e1', '10000101', {
-      model: 'PAX A920',
-      acquirerBank: IPOTEKA,
-      address: 'ул. Бунёдкор, 5',
-      branchId: 'b1',
-      products: { uzcard: active(90), islamic: null },
-    }),
-    terminal('e1', '10000102', {
-      model: 'PAX A920',
-      acquirerBank: IPOTEKA,
-      address: 'ул. Бунёдкор, 5',
-      branchId: 'b1',
-      products: { uzcard: active(90), islamic: null },
-    }),
-    terminal('e1', '10000201', {
-      model: 'Ingenico Move/5000',
-      acquirerBank: KAPITAL,
-      address: 'пр. Амира Темура, 88',
-      branchId: 'b2',
-      products: { uzcard: active(80), islamic: null },
-    }),
-    terminal('e1', '10000202', {
-      model: 'Ingenico Move/5000',
-      acquirerBank: KAPITAL,
-      address: 'пр. Амира Темура, 88',
-      branchId: 'b2',
-      products: {
-        uzcard: { status: 'error', reason: 'processing_timeout', updatedAt: ago(5, 'day') },
-        islamic: null,
-      },
-    }),
-    terminal('e1', '10000301', {
-      model: 'PAX S300',
-      acquirerBank: IPOTEKA,
-      address: 'Янги Сергели, 3',
-      branchId: 'b3',
-      products: { uzcard: active(60), islamic: null },
-    }),
-    terminal('e1', '10000302', {
-      model: 'PAX S300',
-      acquirerBank: IPOTEKA,
-      address: 'Янги Сергели, 3',
-      branchId: 'b3',
-      mcc: '7995',
-      products: {
-        uzcard: {
-          status: 'rejected',
-          reason: 'mcc_not_allowed',
-          reasonParams: { mcc: '7995' },
-          updatedAt: ago(60, 'day'),
-        },
-        islamic: null,
-      },
-    }),
-    terminal('e2', '20000101', { model: 'PAX A920', acquirerBank: IPOTEKA, address: 'ул. Нукус, 21' }),
-    terminal('e2', '20000102', { model: 'PAX A920', acquirerBank: IPOTEKA, address: 'ул. Нукус, 21' }),
-    terminal('e2', '20000201', {
-      model: 'PAX S300',
-      acquirerBank: KAPITAL,
-      address: 'ул. Шота Руставели, 40',
-    }),
-    terminal('e3', '30000101', {
-      model: 'PAX A920',
-      acquirerBank: KAPITAL,
-      address: 'ул. Мукими, 64',
-      branchId: 'b5',
-      products: {
-        uzcard: active(200),
-        islamic: {
-          ...active(150),
-          conditions: [
-            { term: 3, source: 'default', status: 'active' },
-            { term: 6, source: 'merchant', status: 'active' },
-          ],
-        },
-      },
-    }),
+    ...e1Terminals.map((t) => terminal('e1', t, branchName(t.branchId))),
+    ...[
+      { tid: '20000101', model: PAX_A920, bank: IPOTEKA, address: 'ул. Нукус, 21' },
+      { tid: '20000103', model: PAX_A920, bank: IPOTEKA, address: 'ул. Нукус, 21' },
+      { tid: '20000201', model: PAX_S300, bank: KAPITAL, address: 'ул. Шота Руставели, 40' },
+      { tid: '20000301', model: VERIFONE, bank: HAMKOR, address: 'ул. Мукими, 7' },
+    ].map((t) => terminal('e2', { ...t, branchId: null })),
+    ...(
+      [
+        { tid: '30000101', model: PAX_A920, bank: KAPITAL, branchId: 'b20', address: 'ул. Мукими, 64', uzcard: 200, islamic: { days: 150, terms: [6] } },
+        { tid: '30000103', model: PAX_S300, bank: KAPITAL, branchId: 'b20', address: 'ул. Мукими, 64', uzcard: 120 },
+      ] satisfies TerminalSeed[]
+    ).map((t) => terminal('e3', t, branchName(t.branchId))),
   ];
 
   /** Terminals the acquirer registered on the INN that the merchant has not taken in yet. */
-  const newTerminals = [
-    {
-      merchantId: 'e1',
-      tid: '10000501',
-      mid: '900010501',
-      model: 'PAX A920',
-      acquirerBank: IPOTEKA,
-      address: 'ул. Юнусабад, 19',
-    },
-    {
-      merchantId: 'e1',
-      tid: '10000502',
-      mid: '900010502',
-      model: 'PAX A920',
-      acquirerBank: IPOTEKA,
-      address: 'ул. Юнусабад, 19',
-    },
-  ];
+  const newTerminals = ['10000801', '10000803'].map((tid) => ({
+    merchantId: 'e1',
+    tid,
+    mid: `9000${tid.slice(-5)}`,
+    model: PAX_A920,
+    acquirerBank: IPOTEKA,
+    address: 'ул. Юнусабад, 19',
+  }));
 
   const offer = (
     id: string,
@@ -520,8 +537,9 @@ export function createCoreSeed() {
   ];
 
   const signatures = [
-    { merchantId: 'e1', offerId: 'of-platform-1.0', signedAt: ago(120, 'day'), docNumber: 'MP-0408-004511' },
-    { merchantId: 'e1', offerId: 'of-uzcard-1.0', signedAt: ago(120, 'day'), docNumber: 'MP-0408-004512' },
+    { merchantId: 'e1', offerId: 'of-platform-1.0', signedAt: dayAt(160, '11:42'), docNumber: 'MP-2506-004511' },
+    { merchantId: 'e1', offerId: 'of-uzcard-1.0', signedAt: dayAt(160, '11:42'), docNumber: 'MP-2506-004512' },
+    { merchantId: 'e1', offerId: 'of-islamic-1.0', signedAt: dayAt(46, '16:10'), docNumber: 'MP-1710-007733' },
     { merchantId: 'e2', offerId: 'of-platform-1.0', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009120' },
     { merchantId: 'e2', offerId: 'of-uzcard-1.1', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009121' },
     { merchantId: 'e3', offerId: 'of-platform-1.0', signedAt: ago(300, 'day'), docNumber: 'MP-0702-000877' },
@@ -529,67 +547,49 @@ export function createCoreSeed() {
     { merchantId: 'e3', offerId: 'of-islamic-1.0', signedAt: ago(150, 'day'), docNumber: 'MP-0507-003310' },
   ];
 
+  const signLog: { id: string; merchantId: string; at: ISODate; items: string[]; signer: string }[] = (
+    [
+      [160, '11:42', ['Оферта платформы v1.0', 'Оферта «Рассрочка UZCARD» v1.0']],
+      [151, '10:15', ['Подключение «Рассрочка UZCARD»: 10000101, 10000102']],
+      [141, '12:30', ['Подключение «Рассрочка UZCARD»: 10000201']],
+      [111, '15:05', ['Подключение «Рассрочка UZCARD»: 10000301, 10000302']],
+      [86, '09:50', ['Подключение «Рассрочка UZCARD»: 10000401, 10000403']],
+      [71, '14:20', ['Подключение «Рассрочка UZCARD»: 10000103']],
+      [61, '11:05', ['Подключение «Рассрочка UZCARD»: 10000601, 10000603']],
+      [46, '16:10', ['Оферта «Исламская рассрочка» v1.0', 'Подключение «Исламская рассрочка»: 10000101, 10000102']],
+      [31, '10:40', ['Подключение «Исламская рассрочка»: 10000201', 'Условие 12 мес.: 10000102']],
+      [19, '13:25', ['Подключение «Исламская рассрочка»: 10000401, 10000601']],
+      [0, '09:20', ['Подключение «Рассрочка UZCARD»: 10000701']],
+    ] satisfies [number, string, string[]][]
+  ).map(([days, time, items], i) => ({
+    id: `sl-seed-${i + 1}`,
+    merchantId: 'e1',
+    at: dayAt(days, time),
+    items: [...items],
+    signer: OWNER,
+  }));
+
   const notifications: (MerchantNotification & { merchantId: string })[] = [
-    {
-      merchantId: 'e1',
-      id: 'n1',
-      type: 'terminal_error',
-      actionable: true,
-      read: false,
-      createdAt: ago(5, 'day'),
-      params: { tid: '10000202' },
-      link: '/cabinet/terminals?tid=10000202',
-    },
-    {
-      merchantId: 'e1',
-      id: 'n2',
-      type: 'offer_new_version',
-      actionable: true,
-      read: false,
-      createdAt: ago(21, 'day'),
-      params: { version: '1.1' },
-      link: '/cabinet/documents',
-    },
-    {
-      merchantId: 'e1',
-      id: 'n3',
-      type: 'new_terminals',
-      actionable: true,
-      read: false,
-      createdAt: ago(2, 'day'),
-      params: { count: '2' },
-      link: '/cabinet/terminals?new=1',
-    },
-    {
-      merchantId: 'e1',
-      id: 'n4',
-      type: 'branch_unpublished',
-      actionable: false,
-      read: true,
-      createdAt: ago(9, 'day'),
-      params: { branch: 'Savdo Market Sergeli' },
-      link: '/cabinet/branches/b3',
-    },
-    {
-      merchantId: 'e1',
-      id: 'n5',
-      type: 'terminal_active',
-      actionable: false,
-      read: true,
-      createdAt: ago(60, 'day'),
-      params: { tid: '10000301' },
-      link: null,
-    },
-    {
-      merchantId: 'e1',
-      id: 'n6',
-      type: 'photo_rejected',
-      actionable: false,
-      read: true,
-      createdAt: ago(12, 'day'),
-      params: { branch: 'Пример Савдо — Чиланзар' },
-      link: '/cabinet/branches/b1',
-    },
+    ...(
+      [
+        ['n1', 'terminal_error', 5, { tid: '10000202' }, '/cabinet/terminals?tid=10000202', 'action'],
+        ['n2', 'new_terminals', 2, { count: '2' }, '/cabinet/terminals?new=1', 'action'],
+        ['n3', 'offer_new_version', 21, { version: '1.1' }, '/cabinet/documents?offer=of-uzcard-1.1', 'action'],
+        ['n4', 'branch_unpublished', 9, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
+        ['n5', 'photo_rejected', 12, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
+        ['n6', 'terminal_active', 18, { tid: '10000601' }, '/cabinet/terminals?tid=10000601', 'read'],
+        ['n7', 'terminal_active', 19, { tid: '10000401' }, '/cabinet/terminals?tid=10000401', 'read'],
+        ['n8', 'terminal_active', 14, { tid: '10000403' }, '/cabinet/terminals?tid=10000403', 'unread'],
+        ['n9', 'terminal_active', 30, { tid: '10000201' }, '/cabinet/terminals?tid=10000201', 'read'],
+        ['n10', 'photo_rejected', 24, { branch: 'Пример Савдо — Чиланзар' }, '/cabinet/branches/b1', 'read'],
+        ['n11', 'terminal_active', 33, { tid: '10000605' }, '/cabinet/terminals?tid=10000605', 'read'],
+        ['n12', 'terminal_active', 70, { tid: '10000103' }, '/cabinet/terminals?tid=10000103', 'read'],
+        ['n13', 'terminal_active', 45, { tid: '10000102' }, '/cabinet/terminals?tid=10000102', 'read'],
+        ['n14', 'terminal_active', 59, { tid: '10000603' }, '/cabinet/terminals?tid=10000603', 'read'],
+      ] satisfies NotificationSeed[]
+    ).map((n) => notification('e1', n)),
+    notification('e2', ['n20', 'new_terminals', 0, { count: '4' }, '/cabinet/branches/new?preselect=unbound', 'unread']),
+    notification('e3', ['n30', 'terminal_active', 120, { tid: '30000103' }, null, 'read']),
   ];
 
   return {
@@ -603,7 +603,7 @@ export function createCoreSeed() {
     offers,
     signatures,
     notifications,
-    signLog: [] as { id: string; merchantId: string; at: ISODate; items: string[]; signer: string }[],
+    signLog,
     support: { phone: '+998 71 200 00 00', hours: '9:00–21:00', telegram: '@uzcard_merchant' },
   };
 }

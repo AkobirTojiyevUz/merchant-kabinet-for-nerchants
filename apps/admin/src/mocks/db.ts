@@ -1,12 +1,11 @@
-import type { Approval } from '@/features/approvals/types';
 import type { AuditAction } from '@/features/staff/types';
 import type { StaffRef } from '@/shared/types/domain';
 import { createStore, nextId, now } from '@uzcard/mock-kit';
-import { createSeed, type ApprovalRecord } from './seed';
+import { createSeed, strip, type ApprovalRecord } from './seed';
 
-export { nextId, now };
+export { nextId, now, strip };
 
-const store = createStore('uzcard-admin.mock-db', createSeed);
+const store = createStore('uzcard-admin.mock-db.v2', createSeed);
 
 /** Mock backend state; survives reloads and re-logins as another employee (four-eyes checks). */
 export const db = store.data;
@@ -31,11 +30,6 @@ export function openApproval(actor: StaffRef, draft: Omit<ApprovalRecord, 'id' |
   return strip(approval);
 }
 
-/** The payload is server-internal; clients only see the public approval shape. */
-export function strip(record: ApprovalRecord): Approval {
-  const { id, kind, target, merchantId, reason, createdBy, createdAt } = record;
-  return { id, kind, target, merchantId, reason, createdBy, createdAt };
-}
 
 function setMerchantBlocked(merchantId: string, blocked: boolean) {
   const merchant = findMerchant(merchantId);

@@ -4,7 +4,7 @@ import { HttpResponse } from 'msw';
 import type { ChatMessage, SendResult } from '@/features/support/types';
 import { secured } from '../core/db';
 
-const store = createStore('uzcard-merchant.mock-support', (): { threads: Record<string, ChatMessage[]> } => ({
+const store = createStore('uzcard-merchant.mock-support.v2', (): { threads: Record<string, ChatMessage[]> } => ({
   threads: {},
 }));
 
@@ -17,8 +17,36 @@ const AUTO_REPLY = {
   uz: 'Rahmat! Mutaxassis ko‘rib chiqmoqda. Shu yerda javob beramiz, SMS orqali xabar keladi.',
 };
 
+/** An earlier conversation, so returning users see their history rather than an empty chat. */
+const EARLIER = [
+  {
+    fromMe: true,
+    days: 6,
+    ru: 'Добрый день. Терминал 10000202 не принимает рассрочку, что делать?',
+    uz: 'Assalomu alaykum. 10000202 terminali muddatli to‘lovni qabul qilmayapti, nima qilish kerak?',
+  },
+  {
+    fromMe: false,
+    days: 6,
+    ru: 'Здравствуйте! Процессинг не ответил на подключение. Нажмите «Повторить» в карточке терминала — обычно этого достаточно. Если ошибка останется, мы свяжемся с банком.',
+    uz: 'Assalomu alaykum! Protsessing ulanishga javob bermadi. Terminal kartochkasida «Qayta urinish» tugmasini bosing — odatda shu yetarli. Xato qolsa, bank bilan bog‘lanamiz.',
+  },
+  {
+    fromMe: false,
+    days: 5,
+    ru: 'Мы передали задачу в Капиталбанк, ответ ожидаем в течение рабочего дня.',
+    uz: 'Vazifani Kapitalbankka yubordik, javobni ish kuni davomida kutamiz.',
+  },
+];
+
 function threadOf(userId: string, request: Request) {
   store.data.threads[userId] ??= [
+    ...EARLIER.map(({ fromMe, days, ...text }, i) => ({
+      id: nextId('msg'),
+      fromMe,
+      text: say(request, text),
+      at: dayjs().subtract(days, 'day').hour(11).minute(i * 7).toISOString(),
+    })),
     {
       id: nextId('msg'),
       fromMe: false,

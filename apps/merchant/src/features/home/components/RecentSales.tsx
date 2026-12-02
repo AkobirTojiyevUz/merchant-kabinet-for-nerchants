@@ -19,6 +19,7 @@ export function RecentSales({ operations }: { operations: Operation[] }) {
           {t('recent.all')}
         </Button>
       }
+      style={{ height: '100%' }}
       styles={{ body: { padding: 0 } }}
     >
       <Table<Operation>

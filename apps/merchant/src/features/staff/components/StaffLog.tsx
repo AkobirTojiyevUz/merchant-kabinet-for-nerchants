@@ -1,14 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatDate } from '@uzcard/ui';
-import { Button, Card, Timeline, Typography } from 'antd';
-import { useState } from 'react';
+import { EventTimeline } from '@uzcard/ui';
+import { Card, Empty, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
 import type { SystemRole } from '@/shared/types/domain';
 import { staffQueries } from '../api';
 import { useRoleName } from '../useRoleName';
 
-const COLLAPSED = 3;
 const SYSTEM_ROLES: readonly SystemRole[] = ['owner', 'manager', 'accountant', 'cashier'];
 
 /** Log entries carry a system role code or the custom role's own name. */
@@ -19,27 +17,18 @@ export function StaffLog() {
   const roleName = useRoleName();
   const merchantId = useMerchantId();
   const log = useQuery(staffQueries.log(merchantId));
-  const [expanded, setExpanded] = useState(false);
   const entries = log.data ?? [];
-  const shown = expanded ? entries : entries.slice(0, COLLAPSED);
 
   return (
-    <Card
-      title={t('log.title')}
-      extra={
-        entries.length > COLLAPSED && (
-          <Button type="link" size="small" onClick={() => setExpanded((v) => !v)}>
-            {expanded ? t('log.collapse') : t('log.all')}
-          </Button>
-        )
-      }
-    >
-      {shown.length ? (
-        <Timeline
-          items={shown.map((entry) => ({
+    <Card>
+      {log.isPending ? (
+        <Skeleton active paragraph={{ rows: 4 }} />
+      ) : entries.length ? (
+        <EventTimeline
+          events={entries.map((entry) => ({
             key: entry.id,
-            title: formatDate(entry.at, 'dateTime'),
-            content: t(`log.${entry.action}`, {
+            at: entry.at,
+            text: t(`log.${entry.action}`, {
               actor: entry.actor,
               ...entry.params,
               role: roleName({ name: entry.params.role ?? '', system: systemRole(entry.params.role) }),
@@ -47,7 +36,7 @@ export function StaffLog() {
           }))}
         />
       ) : (
-        <Typography.Text type="secondary">{t('log.empty')}</Typography.Text>
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('log.empty')} />
       )}
     </Card>
   );

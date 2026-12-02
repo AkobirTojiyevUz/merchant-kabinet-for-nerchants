@@ -1,6 +1,7 @@
+import { MoreOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ConfirmButton, formatPhone, useAction } from '@uzcard/ui';
-import { Button, Card, Col, Flex, Row, Table, Typography, type TableProps } from 'antd';
+import { formatPhone, useAction } from '@uzcard/ui';
+import { App, Button, Card, Dropdown, Flex, Table, Typography, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -8,7 +9,6 @@ import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
 import { staffApi, staffKeys, staffQueries, type Member, type MemberStatus } from '../api';
 import { useRoleName } from '../useRoleName';
 import { MemberDrawer } from './MemberDrawer';
-import { StaffLog } from './StaffLog';
 
 type RowAction = 'edit' | 'block' | 'resend' | 'unblock';
 
@@ -26,7 +26,8 @@ export function MembersTab({
   drawer: Member | 'new' | null;
   setDrawer: (value: Member | 'new' | null) => void;
 }) {
-  const { t } = useTranslation('staff');
+  const { t } = useTranslation(['staff', 'ui']);
+  const { modal } = App.useApp();
   const merchantId = useMerchantId();
   const roleName = useRoleName();
   const members = useQuery(staffQueries.members(merchantId));
@@ -44,45 +45,22 @@ export function MembersTab({
     { invalidate, success: (m, v) => t(v.blocked ? 'toast.blocked' : 'toast.unblocked', { name: m.name }) },
   );
 
-  const run = (action: Exclude<RowAction, 'edit'>, member: Member) => {
-    setBusyId(member.id);
+  const run = (action: RowAction, member: Member) => {
+    if (action === 'edit') return setDrawer(member);
     const done = { onSettled: () => setBusyId(null) };
-    if (action === 'resend') resend.mutate(member, done);
-    else setBlocked.mutate({ member, blocked: action === 'block' }, done);
-  };
-
-  const actionButton = (action: RowAction, member: Member) => {
-    if (action === 'edit') {
-      return (
-        <Button key={action} size="small" onClick={() => setDrawer(member)}>
-          {t('actions.edit')}
-        </Button>
-      );
-    }
-    const common = { size: 'small' as const, loading: busyId === member.id };
-    if (action === 'block') {
-      return (
-        <ConfirmButton
-          key={action}
-          {...common}
-          danger
-          confirm={t('confirmBlock', { name: member.name })}
-          onConfirm={() => run(action, member)}
-        >
-          {t(`actions.${action}`)}
-        </ConfirmButton>
-      );
-    }
-    return (
-      <Button
-        key={action}
-        {...common}
-        type={action === 'resend' ? 'primary' : 'default'}
-        onClick={() => run(action, member)}
-      >
-        {t(`actions.${action}`)}
-      </Button>
-    );
+    const execute = () => {
+      setBusyId(member.id);
+      if (action === 'resend') resend.mutate(member, done);
+      else setBlocked.mutate({ member, blocked: action === 'block' }, done);
+    };
+    if (action !== 'block') return execute();
+    modal.confirm({
+      title: t('confirmBlock', { name: member.name }),
+      okText: t('actions.block'),
+      okButtonProps: { danger: true },
+      cancelText: t('ui:actions.cancel'),
+      onOk: execute,
+    });
   };
 
   const columns: TableProps<Member>['columns'] = [
@@ -91,8 +69,10 @@ export function MembersTab({
       key: 'member',
       render: (_, m) => (
         <Flex vertical>
-          <Typography.Text strong>{m.name}</Typography.Text>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          <Typography.Text strong style={{ whiteSpace: 'nowrap' }}>
+            {m.name}
+          </Typography.Text>
+          <Typography.Text type="secondary" className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
             {formatPhone(m.phone)}
           </Typography.Text>
         </Flex>
@@ -104,7 +84,7 @@ export function MembersTab({
       render: (_, m) => {
         const role = roles.data?.find((r) => r.id === m.roleId);
         return (
-          <Flex gap={6} align="center">
+          <Flex gap={6} align="center" wrap>
             {roleName(role)}
             {role && !role.system && (
               <Pill tone="neutral" plain>
@@ -127,41 +107,51 @@ export function MembersTab({
       render: (_, m) => <StatusBadge group="employee" value={m.status} />,
     },
     {
-      title: t('columns.actions'),
       key: 'actions',
       align: 'right',
+      width: 64,
       render: (_, m) =>
         !m.isOwner && (
-          <Flex gap={6} justify="end">
-            {ACTIONS[m.status].map((a) => actionButton(a, m))}
-          </Flex>
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: ACTIONS[m.status].map((action) => ({
+                key: action,
+                label: t(`actions.${action}`),
+                danger: action === 'block',
+              })),
+              onClick: ({ key }) => run(key as RowAction, m),
+            }}
+          >
+            <Button
+              type="text"
+              icon={<MoreOutlined />}
+              loading={busyId === m.id}
+              aria-label={t('columns.actions')}
+            />
+          </Dropdown>
         ),
     },
   ];
 
   return (
-    <Row gutter={[16, 16]} align="top">
-      <Col xs={24} xl={16}>
-        <Card styles={{ body: { padding: 0 } }}>
-          <Table<Member>
-            rowKey="id"
-            columns={columns}
-            dataSource={members.data}
-            loading={members.isFetching}
-            pagination={false}
-            scroll={{ x: 760 }}
-          />
-        </Card>
-      </Col>
-      <Col xs={24} xl={8}>
-        <StaffLog />
-      </Col>
+    <>
+      <Card styles={{ body: { padding: 0 } }}>
+        <Table<Member>
+          rowKey="id"
+          columns={columns}
+          dataSource={members.data}
+          loading={members.isFetching && !members.data}
+          pagination={false}
+          scroll={{ x: 680 }}
+        />
+      </Card>
       <MemberDrawer
         key={drawer === 'new' ? 'new' : (drawer?.id ?? 'closed')}
         open={drawer !== null}
         member={drawer === 'new' ? null : drawer}
         onClose={() => setDrawer(null)}
       />
-    </Row>
+    </>
   );
 }

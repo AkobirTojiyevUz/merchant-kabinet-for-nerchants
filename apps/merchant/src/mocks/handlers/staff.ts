@@ -1,5 +1,6 @@
 import { createStore, fail, nextId, now, say } from '@uzcard/mock-kit';
 import { normalizePhone as normalizePhoneDigits } from '@uzcard/ui';
+import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
 import type {
   Member,
@@ -14,33 +15,32 @@ import { DEMO_CERTIFICATES } from '../eds';
 import { db, merchantRoute } from '../core/db';
 import type { MemberRecord, RoleRecord } from '../core/seed';
 
-const local = createStore('uzcard-merchant.mock-staff', () => ({
-  log: [
-    {
+const SEED_LOG: [hoursAgo: number, action: StaffAction, params: Record<string, string>][] = [
+  [5, 'invited', { name: 'Турсунова Г.', role: 'cashier' }],
+  [5 * 24 + 3, 'invited', { name: 'Эргашев Б.', role: 'cashier' }],
+  [9 * 24, 'reinvited', { name: 'Алимова Ш.' }],
+  [12 * 24 + 2, 'invited', { name: 'Алимова Ш.', role: 'cashier' }],
+  [18 * 24 + 5, 'updated', { name: 'Ходжаева Н.', role: 'Администратор филиала' }],
+  [19 * 24, 'roleCreated', { role: 'Администратор филиала' }],
+  [27 * 24 + 4, 'blocked', { name: 'Ли А.' }],
+  [40 * 24, 'roleUpdated', { role: 'Старший кассир' }],
+  [55 * 24 + 6, 'invited', { name: 'Норова М.', role: 'Старший кассир' }],
+  [56 * 24, 'roleCreated', { role: 'Старший кассир' }],
+  [70 * 24, 'invited', { name: 'Рахимов С.', role: 'cashier' }],
+  [150 * 24, 'invited', { name: 'Юсупова Д.', role: 'accountant' }],
+];
+
+const local = createStore('uzcard-merchant.mock-staff.v2', () => ({
+  log: SEED_LOG.map(
+    ([hours, action, params], i): StaffLogEntry & { merchantId: string } => ({
       merchantId: 'e1',
-      id: 'sl1',
-      at: '2026-11-28T10:12:00.000Z',
+      id: `staff-log-${i + 1}`,
+      at: dayjs().subtract(hours, 'hour').toISOString(),
       actor: 'Каримов А. Б.',
-      action: 'blocked',
-      params: { name: 'Ли А.' },
-    },
-    {
-      merchantId: 'e1',
-      id: 'sl2',
-      at: '2026-11-20T09:40:00.000Z',
-      actor: 'Каримов А. Б.',
-      action: 'roleCreated',
-      params: { role: 'Старший кассир' },
-    },
-    {
-      merchantId: 'e1',
-      id: 'sl3',
-      at: '2026-11-18T15:05:00.000Z',
-      actor: 'Каримов А. Б.',
-      action: 'invited',
-      params: { name: 'Рахимов С.', role: 'cashier' },
-    },
-  ] as (StaffLogEntry & { merchantId: string })[],
+      action,
+      params,
+    }),
+  ),
 }));
 
 function writeLog(merchantId: string, actor: string, action: StaffAction, params: Record<string, string>) {

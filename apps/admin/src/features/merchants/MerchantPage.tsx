@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, Col, Descriptions, Flex, Row, Table, Typography, type TableProps } from 'antd';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/shared/auth/useAuth';
@@ -55,7 +55,11 @@ function ProfileCard({ merchant }: { merchant: MerchantDetails }) {
         column={1}
         size="small"
         items={[
-          { key: 'inn', label: t('detail.inn'), children: formatInn(merchant.inn) },
+          {
+            key: 'inn',
+            label: t('detail.inn'),
+            children: <span className="mono">{formatInn(merchant.inn)}</span>,
+          },
           { key: 'director', label: t('detail.director'), children: merchant.director },
           { key: 'phone', label: t('detail.phone'), children: formatPhone(merchant.phone) },
           { key: 'region', label: t('detail.region'), children: t(`common:region.${merchant.region}`) },
@@ -63,38 +67,76 @@ function ProfileCard({ merchant }: { merchant: MerchantDetails }) {
         ]}
       />
 
-      <Typography.Title level={5}>{t('detail.offers')}</Typography.Title>
-      <Flex vertical gap={8}>
-        {merchant.offers.map((offer) => (
+      <FactList
+        title={t('detail.offers')}
+        rows={merchant.offers.map((offer) => ({
+          key: `${offer.document}-${offer.version}`,
+          label: t(`common:offerDocument.${offer.document}`),
+          caption: `v${offer.version}`,
+          value: offer.signedAt ? (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {t('detail.signed', { version: offer.version, date: formatDate(offer.signedAt) })}
+            </Typography.Text>
+          ) : (
+            <Pill tone="warning" plain>
+              {t('detail.notSigned', { date: formatDate(offer.signDeadline) })}
+            </Pill>
+          ),
+        }))}
+      />
+
+      <FactList
+        title={t('detail.products')}
+        rows={ALL_PRODUCTS.map((code) => ({
+          key: code,
+          label: t(`common:product.${code}`),
+          value: merchant.products.includes(code) ? (
+            <Pill tone="success">{t('detail.connected')}</Pill>
+          ) : (
+            <Pill tone="neutral">{t('detail.notConnected')}</Pill>
+          ),
+        }))}
+      />
+    </Card>
+  );
+}
+
+interface FactRow {
+  key: string;
+  label: ReactNode;
+  caption?: ReactNode;
+  value: ReactNode;
+}
+
+/** Label on the left, state on the right — one row per document or product. */
+function FactList({ title, rows }: { title: ReactNode; rows: FactRow[] }) {
+  return (
+    <>
+      <Typography.Title level={5} style={{ marginTop: 20 }}>
+        {title}
+      </Typography.Title>
+      <Flex vertical>
+        {rows.map((row) => (
           <Flex
-            key={`${offer.document}-${offer.version}`}
+            key={row.key}
             justify="space-between"
-            gap={8}
-            wrap
-            style={{ fontSize: 13 }}
+            align="center"
+            gap={12}
+            style={{ padding: '8px 0', borderTop: '1px solid var(--color-border)' }}
           >
-            <span>{t(`common:offerDocument.${offer.document}`)}</span>
-            {offer.signedAt ? (
-              <span className="muted">
-                {t('detail.signed', { version: offer.version, date: formatDate(offer.signedAt) })}
-              </span>
-            ) : (
-              <Pill tone="warning">{`v${offer.version} · ${t('detail.notSigned', { date: formatDate(offer.signDeadline) })}`}</Pill>
-            )}
+            <Flex vertical style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 13 }}>{row.label}</span>
+              {row.caption && (
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {row.caption}
+                </Typography.Text>
+              )}
+            </Flex>
+            <div style={{ flex: 'none', textAlign: 'right' }}>{row.value}</div>
           </Flex>
         ))}
       </Flex>
-
-      <Typography.Title level={5}>{t('detail.products')}</Typography.Title>
-      <Flex vertical gap={4} style={{ fontSize: 13 }}>
-        {ALL_PRODUCTS.map((code) => (
-          <span key={code} className={merchant.products.includes(code) ? undefined : 'muted'}>
-            {t(`common:product.${code}`)}
-            {!merchant.products.includes(code) && ` — ${t('detail.notConnected')}`}
-          </span>
-        ))}
-      </Flex>
-    </Card>
+    </>
   );
 }
 

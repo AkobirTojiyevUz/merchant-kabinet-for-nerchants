@@ -27,7 +27,7 @@ export function DictionariesPage() {
 
   return (
     <div className="page">
-      <PageHeader title={t('title')} />
+      <PageHeader title={t('title')} description={t('description')} />
       <Tabs
         activeKey={active}
         onChange={(key) => setFilters({ tab: key })}

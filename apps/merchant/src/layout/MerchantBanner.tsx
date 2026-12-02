@@ -2,10 +2,12 @@ import { Alert, Button } from 'antd';
 import dayjs from 'dayjs';
 import { formatDate } from '@uzcard/ui';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { cabinetPath } from '@/app/sections';
+import { useLocation, useNavigate } from 'react-router';
+import { cabinetPath, type SectionKey } from '@/app/sections';
 import { useSession } from '@/shared/session/useSession';
 import { openSupportChat } from '@/features/support/events';
+
+const OFFER_PAGES: SectionKey[] = ['home', 'terminals', 'products', 'documents'];
 
 /**
  * One banner at a time, by priority: blocked > offer deadline > offer expired.
@@ -14,6 +16,7 @@ import { openSupportChat } from '@/features/support/events';
 export function MerchantBanner() {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { merchant, access } = useSession();
   if (!merchant) return null;
 
@@ -35,6 +38,10 @@ export function MerchantBanner() {
 
   const offer = merchant.pendingOffer;
   if (!offer || access.scoped) return null;
+  // A signing reminder belongs where the offer matters; an expired offer is shown everywhere.
+  if (offer.state === 'signing' && !OFFER_PAGES.some((section) => pathname.startsWith(cabinetPath(section)))) {
+    return null;
+  }
 
   const document = t(`product.${offer.document === 'platform' ? 'uzcard' : offer.document}`);
   const values = { document, version: offer.version, date: formatDate(offer.deadline) };

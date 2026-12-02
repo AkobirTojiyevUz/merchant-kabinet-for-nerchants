@@ -82,7 +82,9 @@
       "terminal_connect_failed": "Terminal: ulanish xatosi",
       "offer_new_version": "Ofertaning yangi versiyasi",
       "terminal_live": "Terminal muddatli to‘lovni qabul qilmoqda",
-      "branch_unpublished": "Filial e’lon qilinmagan"
+      "branch_unpublished": "Filial e’lon qilinmagan",
+      "offer_reminder": "Ofertani imzolash eslatmasi",
+      "merchant_blocked": "Merchant bloklandi"
     },
     "updatedAt": "{{date}} da o‘zgartirilgan",
     "textRu": "RU matni",
@@ -91,5 +93,6 @@
     "unknownPlaceholder": "Noma’lum o‘rinbosarlar: {{names}}",
     "noRelease": "Matnni o‘zgartirish reliz talab qilmaydi.",
     "saved": "Shablon saqlandi — darhol amal qiladi"
-  }
+  },
+  "description": "Merchant kabineti ishlashi bog‘liq bo‘lgan oferta versiyalari, mahsulotlar va ma’lumotnomalar."
 }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Pill } from '@uzcard/ui';
-import { Alert, Button, Card, Checkbox, Descriptions, Flex, Skeleton, Table, Typography } from 'antd';
+import { Alert, Button, Card, Checkbox, Flex, Skeleton, Table, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { terminalsApi } from '@/features/terminals/api';
@@ -141,22 +141,40 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
 
       <Card title={t('wizard.summary')} className={styles.sticky}>
         <Flex vertical gap={12}>
-          <Descriptions
-            size="small"
-            column={1}
-            items={[
-              { key: 'tids', label: t('wizard.summaryTerminals'), children: selected.length },
+          <dl className={styles.summary}>
+            {[
+              { key: 'tids', label: t('wizard.summaryTerminals'), value: selected.length },
               {
                 key: 'terms',
                 label: t('wizard.summaryTerms'),
-                children: t('terminals:conditionsShort', { terms: termsText }),
+                value: t('terminals:conditionsShort', { terms: termsText }),
               },
               ...(offerItem
-                ? [{ key: 'offer', label: offerItem, children: t('terminals:review.offerOnce') }]
+                ? [
+                    {
+                      key: 'offer',
+                      label: t('wizard.summaryOffer'),
+                      value: (
+                        <>
+                          {offerItem}
+                          <div className={styles.summaryHint}>{t('terminals:review.offerOnce')}</div>
+                        </>
+                      ),
+                    },
+                  ]
                 : []),
-            ]}
-          />
-          {offerItem && <Typography.Text type="secondary">{t('wizard.offerAccept')}</Typography.Text>}
+            ].map((row) => (
+              <div key={row.key} className={styles.summaryRow}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {offerItem && (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {t('wizard.offerAccept')}
+            </Typography.Text>
+          )}
           {rights.change ? (
             <Button
               type="primary"

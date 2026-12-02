@@ -1,93 +1,86 @@
 import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
-import type { FunnelFilters, FunnelReport, FunnelSourceRow, FunnelStageCode } from '@/features/funnel/types';
+import type {
+  FunnelFilters,
+  FunnelReport,
+  FunnelSourceRow,
+  StuckMerchant,
+} from '@/features/funnel/types';
 import type { Channel, Region } from '@/shared/types/domain';
-import { db, findMerchant } from '../db';
+import { db } from '../db';
 import { secured } from '../http';
+import { FUNNEL_STAGES, type PipelineEntry } from '../seed';
 
-const STAGES: FunnelStageCode[] = ['started', 'link_opened', 'offer_signed', 'terminals_live', 'first_sale'];
-const MEDIAN_HOURS = [null, 6, 29, 0, 58];
+export const LAST_30_DAYS = 'last30';
 
-const CHANNEL_STAGES: Record<Channel, number[]> = {
-  agent: [39, 30, 23, 23, 15],
-  bank: [24, 19, 15, 14, 11],
-  self: [25, 20, 15, 15, 11],
-  landing: [6, 5, 4, 4, 3],
-};
+const stageIndex = (entry: PipelineEntry) => FUNNEL_STAGES.indexOf(entry.reached);
 
-const REGION_SHARE: Record<Region, number> = {
-  tashkent: 0.55,
-  samarkand: 0.15,
-  bukhara: 0.1,
-  fergana: 0.1,
-  andijan: 0.05,
-  namangan: 0.05,
-};
-
-type Stats = [drafts: number, signed: number, firstSale: number, stuck: number | null];
-
-const AGENT_STATS: Record<string, Stats> = { ag1: [18, 11, 7, 4], ag2: [9, 4, 2, 1], ag3: [12, 8, 6, 0] };
-const CHANNEL_STATS: Partial<Record<Channel, Stats>> = { bank: [24, 15, 11, 2], self: [31, 19, 14, null] };
-
-/** Older months get a stable pseudo-random volume so switching the month visibly changes the report. */
-function monthFactor(month: string) {
-  if (month === dayjs().format('YYYY-MM')) return 1;
-  const hash = [...month].reduce((sum, ch) => sum + ch.charCodeAt(0) * 7, 0);
-  return 0.75 + (hash % 30) / 100;
+function median(values: number[]) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
 }
 
 function readFilters(url: URL): FunnelFilters {
   const p = url.searchParams;
   return {
-    month: p.get('month') || dayjs().format('YYYY-MM'),
+    month: p.get('month') || LAST_30_DAYS,
     channel: (p.get('channel') || undefined) as Channel | undefined,
     region: (p.get('region') || undefined) as Region | undefined,
   };
 }
 
+function inPeriod(entry: PipelineEntry, month: string) {
+  const started = dayjs(entry.startedAt);
+  return month === LAST_30_DAYS
+    ? started.isAfter(dayjs().subtract(30, 'day'))
+    : started.format('YYYY-MM') === month;
+}
+
+/** Everything is counted from the onboarding pipeline, so the report always matches the merchant list. */
 function buildReport({ month, channel, region }: FunnelFilters): FunnelReport {
-  const factor = monthFactor(month) * (region ? REGION_SHARE[region] : 1);
-  const scale = (n: number) => Math.round(n * factor);
+  const entries = db.pipeline.filter(
+    (e) => inPeriod(e, month) && (!channel || e.channel === channel) && (!region || e.region === region),
+  );
 
-  const channels = channel ? [channel] : (Object.keys(CHANNEL_STAGES) as Channel[]);
-  const totals = STAGES.map((_, i) => channels.reduce((sum, c) => sum + CHANNEL_STAGES[c][i], 0));
+  const stages = FUNNEL_STAGES.map((code, i) => {
+    const reached = entries.filter((e) => stageIndex(e) >= i);
+    return {
+      code,
+      count: reached.length,
+      medianHours: i ? median(reached.map((e) => e.stageHours[i] ?? 0)) : null,
+    };
+  });
 
-  const toRow = (
-    key: string,
-    rowChannel: Channel,
-    name: string | null,
-    stats: Stats,
-    k: number,
-  ): FunnelSourceRow => ({
+  const row = (key: string, rowChannel: Channel, name: string | null, group: PipelineEntry[]): FunnelSourceRow => ({
     key,
     channel: rowChannel,
     name,
-    drafts: Math.round(stats[0] * k),
-    signed: Math.round(stats[1] * k),
-    firstSale: Math.round(stats[2] * k),
-    stuck: stats[3] === null ? null : Math.round(stats[3] * k),
+    drafts: group.length,
+    signed: group.filter((e) => stageIndex(e) >= 2).length,
+    firstSale: group.filter((e) => e.reached === 'first_sale').length,
+    stuck: rowChannel === 'self' || rowChannel === 'landing' ? null : group.filter((e) => e.stuck).length,
   });
 
   const agentRows = db.agents
-    .filter((a) => AGENT_STATS[a.id] && (!region || a.region === region))
-    .map((a) => toRow(a.id, 'agent', a.name, AGENT_STATS[a.id], monthFactor(month)));
+    .map((a) => row(a.id, 'agent', a.name, entries.filter((e) => e.ownerId === a.id)))
+    .filter((r) => r.drafts > 0);
+  const channelRows = (['bank', 'self', 'landing'] as const)
+    .map((c) => row(c, c, null, entries.filter((e) => e.channel === c)))
+    .filter((r) => r.drafts > 0);
 
-  const channelRows = (Object.entries(CHANNEL_STATS) as [Channel, Stats][]).map(([c, stats]) =>
-    toRow(c, c, null, stats, factor),
-  );
+  const stuck: StuckMerchant[] = entries
+    .filter((e) => e.stuck)
+    .map((e) => ({
+      merchantId: e.merchantId,
+      merchantName: e.name,
+      reason: e.stuck!,
+      days: dayjs().diff(dayjs(e.startedAt), 'day'),
+    }))
+    .sort((a, b) => b.days - a.days);
 
-  const sources = [...agentRows, ...channelRows].filter((row) => !channel || row.channel === channel);
-
-  const stuck = db.stuck.filter((s) => {
-    const merchant = findMerchant(s.merchantId);
-    return (!channel || merchant?.binding.channel === channel) && (!region || merchant?.region === region);
-  });
-
-  return {
-    stages: STAGES.map((code, i) => ({ code, count: scale(totals[i]), medianHours: MEDIAN_HOURS[i] })),
-    sources,
-    stuck,
-  };
+  return { stages, sources: [...agentRows, ...channelRows], stuck };
 }
 
 function toCsv(report: FunnelReport) {
@@ -101,14 +94,7 @@ function toCsv(report: FunnelReport) {
     ]),
     [],
     ['source', 'channel', 'drafts', 'signed', 'first_sale', 'stuck'],
-    ...report.sources.map((r) => [
-      r.name ?? r.channel,
-      r.channel,
-      r.drafts,
-      r.signed,
-      r.firstSale,
-      r.stuck ?? '',
-    ]),
+    ...report.sources.map((r) => [r.name ?? r.channel, r.channel, r.drafts, r.signed, r.firstSale, r.stuck ?? '']),
   ];
   const excelBom = String.fromCharCode(0xfeff);
   return excelBom + lines.map((cells) => cells.join(';')).join('\r\n');

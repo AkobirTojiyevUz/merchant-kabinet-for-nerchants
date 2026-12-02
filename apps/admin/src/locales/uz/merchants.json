@@ -2,8 +2,6 @@
   "list": {
     "title": "Merchantlar",
     "search": "Nomi yoki STIR",
-    "allStatuses": "Barcha holatlar",
-    "allChannels": "Barcha kanallar",
     "columns": {
       "merchant": "Merchant",
       "channel": "Kanal",
@@ -13,11 +11,19 @@
       "status": "Holat"
     },
     "inn": "STIR {{inn}}",
-    "terminalsSummary": "{{active}} faol · {{error}} xato · {{rejected}} rad",
-    "terminalsAllActive": "{{total}} tadan {{active}} tasi faol",
     "offersUnsigned_one": "{{count}} ta imzolanmagan",
     "offersUnsigned_other": "{{count}} ta imzolanmagan",
-    "offersSigned": "Hammasi imzolangan"
+    "offersSigned": "Hammasi imzolangan",
+    "description": "Platformadagi barcha yuridik shaxslar: ulanish kanali, mahsulotlar, terminal va ofertalar holati.",
+    "filters": {
+      "status": "Barcha holatlar",
+      "channel": "Barcha kanallar",
+      "region": "Barcha hududlar"
+    },
+    "productShort": {
+      "uzcard": "UZCARD",
+      "islamic": "Islomiy"
+    }
   },
   "detail": {
     "back": "Merchantlar",
@@ -38,7 +44,7 @@
     "region": "Hudud",
     "registered": "Ro‘yxatdan o‘tgan",
     "offers": "Ofertalar",
-    "signed": "v{{version}} · {{date}} · ERI",
+    "signed": "{{date}} · ERI",
     "notSigned": "Imzolanmagan · {{date}} gacha",
     "products": "Mahsulotlar",
     "notConnected": "ulanmagan",
@@ -51,7 +57,8 @@
     },
     "legend": "Faol — muddatli to‘lovni qabul qiladi. Xato — whitelisting usuli javob bermadi, qayta urinish mumkin. Rad etilgan — MCC stop-ro‘yxatda. To‘xtatilgan — oferta muddatida imzolanmagan yoki bloklangan.",
     "retryDone": "Qayta urinish bajarildi · TID {{tid}} faol",
-    "history": "Biriktirish tarixi"
+    "history": "Biriktirish tarixi",
+    "connected": "Ulangan"
   },
   "reassign": {
     "title": "Kanal va biriktirishni o‘zgartirish",

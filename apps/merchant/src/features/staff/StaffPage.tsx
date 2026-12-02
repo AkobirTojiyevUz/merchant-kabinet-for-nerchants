@@ -7,8 +7,9 @@ import type { Member } from './api';
 import { MembersTab } from './components/MembersTab';
 import { OwnerTab } from './components/OwnerTab';
 import { RolesTab } from './components/RolesTab';
+import { StaffLog } from './components/StaffLog';
 
-const TABS = ['members', 'roles', 'owner'] as const;
+const TABS = ['members', 'roles', 'log', 'owner'] as const;
 type Tab = (typeof TABS)[number];
 const DEFAULTS = { tab: 'members' };
 
@@ -21,6 +22,7 @@ export function StaffPage() {
   const content: Record<Tab, ReactNode> = {
     members: <MembersTab drawer={drawer} setDrawer={setDrawer} />,
     roles: <RolesTab />,
+    log: <StaffLog />,
     owner: <OwnerTab />,
   };
 

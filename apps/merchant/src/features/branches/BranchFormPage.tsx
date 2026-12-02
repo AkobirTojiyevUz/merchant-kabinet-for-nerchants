@@ -1,5 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { feedback, PageHeader, QueryState, useAction } from '@uzcard/ui';
+import {
+  feedback,
+  normalizePhone,
+  PageHeader,
+  PhoneInput,
+  phoneInputMask,
+  QueryState,
+  useAction,
+} from '@uzcard/ui';
 import { Button, Card, Col, Flex, Form, Input, Row, Select, Skeleton, Typography } from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +27,7 @@ import { TerminalsField } from './components/TerminalsField';
 import { emptyHours, hoursValid } from './hours';
 import type { BranchInput, TerminalOption } from './types';
 import { CITIES, useBranchLabels } from './useBranchLabels';
+import styles from './BranchFormPage.module.css';
 
 function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return <Card title={title}>{children}</Card>;
@@ -103,6 +112,12 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
     ? [...branch.terminalIds, ...(watched.terminalIds ?? [])]
     : (watched.terminalIds ?? []);
 
+  const saveButton = (
+    <Button type="primary" htmlType="submit" block loading={save.isPending}>
+      {t('ui:actions.save')}
+    </Button>
+  );
+
   return (
     <>
       <PageHeader
@@ -169,8 +184,13 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={8}>
-                    <Form.Item name="phone" label={t('form.phone')}>
-                      <Input inputMode="tel" maxLength={20} />
+                    <Form.Item
+                      name="phone"
+                      label={t('form.phone')}
+                      normalize={(value: string) => (normalizePhone(value).length > 3 ? normalizePhone(value) : null)}
+                      getValueProps={(value: string | null) => ({ value: value ? phoneInputMask(value) : undefined })}
+                    >
+                      <PhoneInput />
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={16}>
@@ -212,37 +232,33 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                   {t('form.terminalsNote')}
                 </Typography.Paragraph>
               </Section>
-            </Flex>
-          </Col>
 
-          <Col xs={24} xl={8} style={{ position: 'sticky', top: 80 }}>
-            <Flex vertical gap={16}>
-              <Card>
-                <Flex vertical gap={16}>
-                  <PublicationChecklist
-                    hours={watched.hours ?? initial.hours}
-                    hasLocation={!!watched.location}
-                    terminalIds={currentTerminals}
-                    options={options}
-                    blocked={merchant?.status === 'blocked'}
-                    archived={!!branch?.archived}
-                  />
-                  <Button type="primary" htmlType="submit" block loading={save.isPending}>
-                    {t('ui:actions.save')}
-                  </Button>
-                </Flex>
-              </Card>
               {branch && !branch.archived && (
-                <Card title={t('archive.title')}>
-                  <ArchivePanel
-                    branch={branch}
-                    others={(siblings.data?.items ?? []).filter((b) => b.id !== branch.id && !b.archived)}
-                  />
-                </Card>
+                <ArchivePanel
+                  branch={branch}
+                  others={(siblings.data?.items ?? []).filter((b) => b.id !== branch.id && !b.archived)}
+                />
               )}
             </Flex>
           </Col>
+
+          <Col xs={24} xl={8} className={styles.aside}>
+            <Card>
+              <Flex vertical gap={16}>
+                <PublicationChecklist
+                  hours={watched.hours ?? initial.hours}
+                  hasLocation={!!watched.location}
+                  terminalIds={currentTerminals}
+                  options={options}
+                  blocked={merchant?.status === 'blocked'}
+                  archived={!!branch?.archived}
+                />
+                <div className={styles.asideSave}>{saveButton}</div>
+              </Flex>
+            </Card>
+          </Col>
         </Row>
+        <div className={styles.saveBar}>{saveButton}</div>
       </Form>
     </>
   );

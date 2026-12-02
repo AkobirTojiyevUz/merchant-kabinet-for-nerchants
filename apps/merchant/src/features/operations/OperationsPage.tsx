@@ -22,6 +22,7 @@ import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import { operationQueries, operationsApi } from './api';
 import { OperationsList } from './OperationsList';
 import { OpsUnavailable } from './OpsUnavailable';
+import styles from './OperationsPage.module.css';
 import {
   OPERATION_STATUSES,
   PERIOD_PRESETS,
@@ -125,16 +126,15 @@ export function OperationsPage() {
 
       <Card>
         <Flex gap={12} wrap align="end">
-          <Field label={t('filters.period')}>
+          <Field label={t('filters.period')} width={170}>
             <Select
               value={filters.period}
-              style={{ width: 170 }}
               onChange={(period) => setFilters({ period, from: '', to: '' })}
               options={PERIOD_PRESETS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
             />
           </Field>
           {filters.period === 'custom' && (
-            <Field label={t('filters.dates')}>
+            <Field label={t('filters.dates')} width={260}>
               <DatePicker.RangePicker
                 format="DD.MM.YYYY"
                 allowClear={false}
@@ -150,10 +150,9 @@ export function OperationsPage() {
             </Field>
           )}
           {!access.scoped && (
-            <Field label={t('filters.branch')}>
+            <Field label={t('filters.branch')} width={200}>
               <Select
                 value={raw.branchId}
-                style={{ width: 200 }}
                 onChange={(branchId) => setFilters({ branchId, tid: '' })}
                 options={[
                   { value: '', label: t('filters.allBranches') },
@@ -162,18 +161,16 @@ export function OperationsPage() {
               />
             </Field>
           )}
-          <Field label={t('filters.terminal')}>
+          <Field label={t('filters.terminal')} width={170}>
             <Select
               value={raw.tid}
-              style={{ width: 170 }}
               onChange={(tid) => setFilters({ tid })}
               options={[{ value: '', label: t('filters.allTerminals') }, ...terminalOptions]}
             />
           </Field>
-          <Field label={t('filters.product')}>
+          <Field label={t('filters.product')} width={210}>
             <Select
               value={raw.product}
-              style={{ width: 210 }}
               onChange={(product) => setFilters({ product })}
               options={[
                 { value: '', label: t('filters.allProducts') },
@@ -181,7 +178,7 @@ export function OperationsPage() {
               ]}
             />
           </Field>
-          <Field label={t('filters.rrn')}>
+          <Field label={t('filters.rrn')} width={170}>
             <Input
               prefix={<SearchOutlined />}
               inputMode="numeric"
@@ -190,7 +187,6 @@ export function OperationsPage() {
               value={rrnInput}
               onChange={(e) => setRrnInput(e.target.value.replace(/\D/g, ''))}
               allowClear
-              style={{ width: 170 }}
             />
           </Field>
         </Flex>
@@ -232,9 +228,9 @@ export function OperationsPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, width, children }: { label: string; width: number; children: ReactNode }) {
   return (
-    <Flex vertical gap={4}>
+    <Flex vertical gap={4} className={styles.field} style={{ width }}>
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
         {label}
       </Typography.Text>

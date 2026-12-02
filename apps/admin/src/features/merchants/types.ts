@@ -76,6 +76,7 @@ export interface MerchantFilters extends PageQuery {
   search?: string;
   status?: MerchantStatus;
   channel?: Channel;
+  region?: Region;
 }
 
 export type ReassignReason = 'agent_left' | 'binding_mistake' | 'channel_dispute';

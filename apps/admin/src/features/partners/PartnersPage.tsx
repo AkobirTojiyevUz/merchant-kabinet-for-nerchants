@@ -19,6 +19,7 @@ export function PartnersPage() {
     <div className="page">
       <PageHeader
         title={t('title')}
+        description={t('description')}
         extra={
           <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>
             {t(`${active}.create`)}
