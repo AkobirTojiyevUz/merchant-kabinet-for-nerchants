@@ -72,6 +72,22 @@
   display: none;
 }
 
+@media (max-width: 768px) {
+  .banner {
+    padding: 12px 16px 0;
+  }
+
+  /* On phones the banner action drops under the text instead of squeezing it. */
+  .banner :global(.ant-alert) {
+    flex-wrap: wrap;
+  }
+
+  .banner :global(.ant-alert-actions) {
+    flex-basis: 100%;
+    margin: 10px 0 0;
+  }
+}
+
 .counter :global(.ant-badge-count) {
   box-shadow: none;
   background: var(--color-counter);

@@ -164,7 +164,11 @@ const history = (events: HistorySeed[]) =>
     }))
     .sort((a, b) => b.at.localeCompare(a.at));
 
-const live = (days: number): TerminalProduct => ({ status: 'active', reason: null, updatedAt: ago(days, 'day') });
+const live = (days: number): TerminalProduct => ({
+  status: 'active',
+  reason: null,
+  updatedAt: ago(days, 'day'),
+});
 
 const conditions = (terms: InstallmentTerm[]): IslamicCondition[] =>
   [3, ...terms.filter((t) => t !== 3)].map((term) => ({
@@ -193,7 +197,10 @@ function terminal(merchantId: string, seed: TerminalSeed, branchName = ''): Stor
   const events: HistorySeed[] = [[uzcardDays + 12, 'synced']];
   if (seed.branchId) events.push([uzcardDays + 5, 'bound', { branch: branchName }, OWNER]);
   if (typeof seed.uzcard === 'number') {
-    events.push([seed.uzcard + 1, 'connect', { product: 'uzcard' }, OWNER], [seed.uzcard, 'applied', { product: 'uzcard' }]);
+    events.push(
+      [seed.uzcard + 1, 'connect', { product: 'uzcard' }, OWNER],
+      [seed.uzcard, 'applied', { product: 'uzcard' }],
+    );
   }
   if (seed.islamic) {
     events.push(
@@ -219,7 +226,9 @@ function terminal(merchantId: string, seed: TerminalSeed, branchName = ''): Stor
     branchId: seed.branchId,
     products: {
       uzcard,
-      islamic: seed.islamic ? { ...live(seed.islamic.days), conditions: conditions(seed.islamic.terms) } : null,
+      islamic: seed.islamic
+        ? { ...live(seed.islamic.days), conditions: conditions(seed.islamic.terms) }
+        : null,
     },
     history: history([...events, ...(seed.extraHistory ?? [])]),
   };
@@ -384,28 +393,60 @@ export function createCoreSeed() {
       hours: hours('10:00–21:00'),
       photos: photos('b1', 'oor'),
     }),
-    branch('e1', 'b2', 'Пример Савдо — Юнусабад', 'Амира Темура, 88', 'пр. Амира Темура, 88', [41.3402, 69.2851], {
-      phone: '998712001020',
-      hours: hours('09:00–20:00', '10:00–18:00', 'off'),
-      photos: photos('b2', 'oo'),
-    }),
+    branch(
+      'e1',
+      'b2',
+      'Пример Савдо — Юнусабад',
+      'Амира Темура, 88',
+      'пр. Амира Темура, 88',
+      [41.3402, 69.2851],
+      {
+        phone: '998712001020',
+        hours: hours('09:00–20:00', '10:00–18:00', 'off'),
+        photos: photos('b2', 'oo'),
+      },
+    ),
     branch('e1', 'b3', 'Savdo Market Sergeli', 'Янги Сергели, 3', 'ул. Янги Сергели, 3', [41.2252, 69.2215], {
       hours: hours(''),
       photos: photos('b3', 'x'),
     }),
-    branch('e1', 'b4', 'Пример Савдо — Мирзо Улугбек', 'Буюк Ипак Йули, 154', 'ул. Буюк Ипак Йули, 154', [41.3256, 69.3348], {
-      phone: '998712001040',
-      photos: photos('b4', 'ooor'),
-    }),
-    branch('e1', 'b5', 'Пример Савдо — Samarqand Darvoza', 'Samarqand Darvoza', 'ТРЦ Samarqand Darvoza, ул. Корасарой, 1', [41.3168, 69.2299], {
-      phone: '998712001050',
-      description: 'ТРЦ, 2 этаж, рядом с фуд-кортом.',
-      hours: hours('10:00–22:00'),
-      photos: photos('b5', 'oooooo'),
-    }),
-    branch('e1', 'b6', 'Пример Савдо — Яккасарай', 'Шота Руставели, 41', 'ул. Шота Руставели, 41', [41.2847, 69.2563], {
-      hours: hours('09:00–19:00', '09:00–17:00', 'off'),
-    }),
+    branch(
+      'e1',
+      'b4',
+      'Пример Савдо — Мирзо Улугбек',
+      'Буюк Ипак Йули, 154',
+      'ул. Буюк Ипак Йули, 154',
+      [41.3256, 69.3348],
+      {
+        phone: '998712001040',
+        photos: photos('b4', 'ooor'),
+      },
+    ),
+    branch(
+      'e1',
+      'b5',
+      'Пример Савдо — Samarqand Darvoza',
+      'Samarqand Darvoza',
+      'ТРЦ Samarqand Darvoza, ул. Корасарой, 1',
+      [41.3168, 69.2299],
+      {
+        phone: '998712001050',
+        description: 'ТРЦ, 2 этаж, рядом с фуд-кортом.',
+        hours: hours('10:00–22:00'),
+        photos: photos('b5', 'oooooo'),
+      },
+    ),
+    branch(
+      'e1',
+      'b6',
+      'Пример Савдо — Яккасарай',
+      'Шота Руставели, 41',
+      'ул. Шота Руставели, 41',
+      [41.2847, 69.2563],
+      {
+        hours: hours('09:00–19:00', '09:00–17:00', 'off'),
+      },
+    ),
     branch('e1', 'b7', 'Пример Савдо — Чорсу', 'Чорсу, 12', 'пл. Чорсу, 12', [41.3264, 69.2364], {
       photos: photos('b7', 'o'),
       archived: true,
@@ -417,10 +458,41 @@ export function createCoreSeed() {
   ];
 
   const e1Terminals: TerminalSeed[] = [
-    { tid: '10000101', model: PAX_A920, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 150, islamic: { days: 45, terms: [6] } },
-    { tid: '10000102', model: PAX_A920, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 150, islamic: { days: 45, terms: [6, 12] } },
-    { tid: '10000103', model: VERIFONE, bank: IPOTEKA, branchId: 'b1', address: 'ул. Бунёдкор, 5', uzcard: 70 },
-    { tid: '10000201', model: INGENICO, bank: KAPITAL, branchId: 'b2', address: 'пр. Амира Темура, 88', uzcard: 140, islamic: { days: 30, terms: [] } },
+    {
+      tid: '10000101',
+      model: PAX_A920,
+      bank: IPOTEKA,
+      branchId: 'b1',
+      address: 'ул. Бунёдкор, 5',
+      uzcard: 150,
+      islamic: { days: 45, terms: [6] },
+    },
+    {
+      tid: '10000102',
+      model: PAX_A920,
+      bank: IPOTEKA,
+      branchId: 'b1',
+      address: 'ул. Бунёдкор, 5',
+      uzcard: 150,
+      islamic: { days: 45, terms: [6, 12] },
+    },
+    {
+      tid: '10000103',
+      model: VERIFONE,
+      bank: IPOTEKA,
+      branchId: 'b1',
+      address: 'ул. Бунёдкор, 5',
+      uzcard: 70,
+    },
+    {
+      tid: '10000201',
+      model: INGENICO,
+      bank: KAPITAL,
+      branchId: 'b2',
+      address: 'пр. Амира Темура, 88',
+      uzcard: 140,
+      islamic: { days: 30, terms: [] },
+    },
     {
       tid: '10000202',
       model: INGENICO,
@@ -435,8 +507,22 @@ export function createCoreSeed() {
         [5, 'timeout', { product: 'uzcard' }],
       ],
     },
-    { tid: '10000203', model: PAX_S300, bank: KAPITAL, branchId: 'b2', address: 'пр. Амира Темура, 88', uzcard: 95 },
-    { tid: '10000301', model: PAX_S300, bank: IPOTEKA, branchId: 'b3', address: 'ул. Янги Сергели, 3', uzcard: 110 },
+    {
+      tid: '10000203',
+      model: PAX_S300,
+      bank: KAPITAL,
+      branchId: 'b2',
+      address: 'пр. Амира Темура, 88',
+      uzcard: 95,
+    },
+    {
+      tid: '10000301',
+      model: PAX_S300,
+      bank: IPOTEKA,
+      branchId: 'b3',
+      address: 'ул. Янги Сергели, 3',
+      uzcard: 110,
+    },
     {
       tid: '10000302',
       model: PAX_S300,
@@ -455,11 +541,48 @@ export function createCoreSeed() {
         [110, 'rejected', { product: 'uzcard', mcc: '7995' }],
       ],
     },
-    { tid: '10000401', model: PAX_A920, bank: HAMKOR, branchId: 'b4', address: 'ул. Буюк Ипак Йули, 154', uzcard: 85, islamic: { days: 20, terms: [12] } },
-    { tid: '10000403', model: VERIFONE, bank: HAMKOR, branchId: 'b4', address: 'ул. Буюк Ипак Йули, 154', uzcard: 85 },
-    { tid: '10000601', model: PAX_A920, bank: IPOTEKA, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 60, islamic: { days: 18, terms: [6] } },
-    { tid: '10000603', model: PAX_A920, bank: IPOTEKA, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 60 },
-    { tid: '10000605', model: INGENICO, bank: KAPITAL, branchId: 'b5', address: 'ул. Корасарой, 1', uzcard: 33 },
+    {
+      tid: '10000401',
+      model: PAX_A920,
+      bank: HAMKOR,
+      branchId: 'b4',
+      address: 'ул. Буюк Ипак Йули, 154',
+      uzcard: 85,
+      islamic: { days: 20, terms: [12] },
+    },
+    {
+      tid: '10000403',
+      model: VERIFONE,
+      bank: HAMKOR,
+      branchId: 'b4',
+      address: 'ул. Буюк Ипак Йули, 154',
+      uzcard: 85,
+    },
+    {
+      tid: '10000601',
+      model: PAX_A920,
+      bank: IPOTEKA,
+      branchId: 'b5',
+      address: 'ул. Корасарой, 1',
+      uzcard: 60,
+      islamic: { days: 18, terms: [6] },
+    },
+    {
+      tid: '10000603',
+      model: PAX_A920,
+      bank: IPOTEKA,
+      branchId: 'b5',
+      address: 'ул. Корасарой, 1',
+      uzcard: 60,
+    },
+    {
+      tid: '10000605',
+      model: INGENICO,
+      bank: KAPITAL,
+      branchId: 'b5',
+      address: 'ул. Корасарой, 1',
+      uzcard: 33,
+    },
     {
       tid: '10000701',
       model: PAX_S300,
@@ -484,8 +607,23 @@ export function createCoreSeed() {
     ].map((t) => terminal('e2', { ...t, branchId: null })),
     ...(
       [
-        { tid: '30000101', model: PAX_A920, bank: KAPITAL, branchId: 'b20', address: 'ул. Мукими, 64', uzcard: 200, islamic: { days: 150, terms: [6] } },
-        { tid: '30000103', model: PAX_S300, bank: KAPITAL, branchId: 'b20', address: 'ул. Мукими, 64', uzcard: 120 },
+        {
+          tid: '30000101',
+          model: PAX_A920,
+          bank: KAPITAL,
+          branchId: 'b20',
+          address: 'ул. Мукими, 64',
+          uzcard: 200,
+          islamic: { days: 150, terms: [6] },
+        },
+        {
+          tid: '30000103',
+          model: PAX_S300,
+          bank: KAPITAL,
+          branchId: 'b20',
+          address: 'ул. Мукими, 64',
+          uzcard: 120,
+        },
       ] satisfies TerminalSeed[]
     ).map((t) => terminal('e3', t, branchName(t.branchId))),
   ];
@@ -537,9 +675,24 @@ export function createCoreSeed() {
   ];
 
   const signatures = [
-    { merchantId: 'e1', offerId: 'of-platform-1.0', signedAt: dayAt(160, '11:42'), docNumber: 'MP-2506-004511' },
-    { merchantId: 'e1', offerId: 'of-uzcard-1.0', signedAt: dayAt(160, '11:42'), docNumber: 'MP-2506-004512' },
-    { merchantId: 'e1', offerId: 'of-islamic-1.0', signedAt: dayAt(46, '16:10'), docNumber: 'MP-1710-007733' },
+    {
+      merchantId: 'e1',
+      offerId: 'of-platform-1.0',
+      signedAt: dayAt(160, '11:42'),
+      docNumber: 'MP-2506-004511',
+    },
+    {
+      merchantId: 'e1',
+      offerId: 'of-uzcard-1.0',
+      signedAt: dayAt(160, '11:42'),
+      docNumber: 'MP-2506-004512',
+    },
+    {
+      merchantId: 'e1',
+      offerId: 'of-islamic-1.0',
+      signedAt: dayAt(46, '16:10'),
+      docNumber: 'MP-1710-007733',
+    },
     { merchantId: 'e2', offerId: 'of-platform-1.0', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009120' },
     { merchantId: 'e2', offerId: 'of-uzcard-1.1', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009121' },
     { merchantId: 'e3', offerId: 'of-platform-1.0', signedAt: ago(300, 'day'), docNumber: 'MP-0702-000877' },
@@ -556,7 +709,11 @@ export function createCoreSeed() {
       [86, '09:50', ['Подключение «Рассрочка UZCARD»: 10000401, 10000403']],
       [71, '14:20', ['Подключение «Рассрочка UZCARD»: 10000103']],
       [61, '11:05', ['Подключение «Рассрочка UZCARD»: 10000601, 10000603']],
-      [46, '16:10', ['Оферта «Исламская рассрочка» v1.0', 'Подключение «Исламская рассрочка»: 10000101, 10000102']],
+      [
+        46,
+        '16:10',
+        ['Оферта «Исламская рассрочка» v1.0', 'Подключение «Исламская рассрочка»: 10000101, 10000102'],
+      ],
       [31, '10:40', ['Подключение «Исламская рассрочка»: 10000201', 'Условие 12 мес.: 10000102']],
       [19, '13:25', ['Подключение «Исламская рассрочка»: 10000401, 10000601']],
       [0, '09:20', ['Подключение «Рассрочка UZCARD»: 10000701']],
@@ -574,7 +731,14 @@ export function createCoreSeed() {
       [
         ['n1', 'terminal_error', 5, { tid: '10000202' }, '/cabinet/terminals?tid=10000202', 'action'],
         ['n2', 'new_terminals', 2, { count: '2' }, '/cabinet/terminals?new=1', 'action'],
-        ['n3', 'offer_new_version', 21, { version: '1.1' }, '/cabinet/documents?offer=of-uzcard-1.1', 'action'],
+        [
+          'n3',
+          'offer_new_version',
+          21,
+          { version: '1.1' },
+          '/cabinet/documents?offer=of-uzcard-1.1',
+          'action',
+        ],
         ['n4', 'branch_unpublished', 9, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
         ['n5', 'photo_rejected', 12, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
         ['n6', 'terminal_active', 18, { tid: '10000601' }, '/cabinet/terminals?tid=10000601', 'read'],
@@ -588,7 +752,14 @@ export function createCoreSeed() {
         ['n14', 'terminal_active', 59, { tid: '10000603' }, '/cabinet/terminals?tid=10000603', 'read'],
       ] satisfies NotificationSeed[]
     ).map((n) => notification('e1', n)),
-    notification('e2', ['n20', 'new_terminals', 0, { count: '4' }, '/cabinet/branches/new?preselect=unbound', 'unread']),
+    notification('e2', [
+      'n20',
+      'new_terminals',
+      0,
+      { count: '4' },
+      '/cabinet/branches/new?preselect=unbound',
+      'unread',
+    ]),
     notification('e3', ['n30', 'terminal_active', 120, { tid: '30000103' }, null, 'read']),
   ];
 

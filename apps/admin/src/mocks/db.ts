@@ -30,7 +30,6 @@ export function openApproval(actor: StaffRef, draft: Omit<ApprovalRecord, 'id' |
   return strip(approval);
 }
 
-
 function setMerchantBlocked(merchantId: string, blocked: boolean) {
   const merchant = findMerchant(merchantId);
   if (!merchant) return;

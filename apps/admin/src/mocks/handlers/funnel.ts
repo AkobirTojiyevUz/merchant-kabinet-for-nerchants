@@ -1,11 +1,6 @@
 import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
-import type {
-  FunnelFilters,
-  FunnelReport,
-  FunnelSourceRow,
-  StuckMerchant,
-} from '@/features/funnel/types';
+import type { FunnelFilters, FunnelReport, FunnelSourceRow, StuckMerchant } from '@/features/funnel/types';
 import type { Channel, Region } from '@/shared/types/domain';
 import { db } from '../db';
 import { secured } from '../http';
@@ -53,7 +48,12 @@ function buildReport({ month, channel, region }: FunnelFilters): FunnelReport {
     };
   });
 
-  const row = (key: string, rowChannel: Channel, name: string | null, group: PipelineEntry[]): FunnelSourceRow => ({
+  const row = (
+    key: string,
+    rowChannel: Channel,
+    name: string | null,
+    group: PipelineEntry[],
+  ): FunnelSourceRow => ({
     key,
     channel: rowChannel,
     name,
@@ -64,10 +64,24 @@ function buildReport({ month, channel, region }: FunnelFilters): FunnelReport {
   });
 
   const agentRows = db.agents
-    .map((a) => row(a.id, 'agent', a.name, entries.filter((e) => e.ownerId === a.id)))
+    .map((a) =>
+      row(
+        a.id,
+        'agent',
+        a.name,
+        entries.filter((e) => e.ownerId === a.id),
+      ),
+    )
     .filter((r) => r.drafts > 0);
   const channelRows = (['bank', 'self', 'landing'] as const)
-    .map((c) => row(c, c, null, entries.filter((e) => e.channel === c)))
+    .map((c) =>
+      row(
+        c,
+        c,
+        null,
+        entries.filter((e) => e.channel === c),
+      ),
+    )
     .filter((r) => r.drafts > 0);
 
   const stuck: StuckMerchant[] = entries
@@ -94,7 +108,14 @@ function toCsv(report: FunnelReport) {
     ]),
     [],
     ['source', 'channel', 'drafts', 'signed', 'first_sale', 'stuck'],
-    ...report.sources.map((r) => [r.name ?? r.channel, r.channel, r.drafts, r.signed, r.firstSale, r.stuck ?? '']),
+    ...report.sources.map((r) => [
+      r.name ?? r.channel,
+      r.channel,
+      r.drafts,
+      r.signed,
+      r.firstSale,
+      r.stuck ?? '',
+    ]),
   ];
   const excelBom = String.fromCharCode(0xfeff);
   return excelBom + lines.map((cells) => cells.join(';')).join('\r\n');

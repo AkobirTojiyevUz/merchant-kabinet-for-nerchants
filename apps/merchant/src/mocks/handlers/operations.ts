@@ -70,7 +70,10 @@ function seedOperations() {
               : [3];
         const roll = rand();
         const status: OperationStatus = roll < 0.93 ? 'ok' : roll < 0.98 ? 'refund' : 'cancel';
-        const at = date.hour(pick(HOURS)).minute(Math.floor(rand() * 60)).second(Math.floor(rand() * 60));
+        const at = date
+          .hour(pick(HOURS))
+          .minute(Math.floor(rand() * 60))
+          .second(Math.floor(rand() * 60));
 
         operations.push({
           id: `op${merchant.id}-${day}-${i}`,

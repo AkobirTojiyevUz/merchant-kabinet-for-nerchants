@@ -217,7 +217,10 @@ export function SalesDashboard() {
                 bar: r.share,
               }))}
             />
-            <Typography.Paragraph type="secondary" style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12 }}>
+            <Typography.Paragraph
+              type="secondary"
+              style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12 }}
+            >
               {product === 'islamic' ? t('terms.islamicNote') : t('terms.cardNote')}
             </Typography.Paragraph>
           </Card>

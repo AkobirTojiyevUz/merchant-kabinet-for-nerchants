@@ -187,8 +187,12 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     <Form.Item
                       name="phone"
                       label={t('form.phone')}
-                      normalize={(value: string) => (normalizePhone(value).length > 3 ? normalizePhone(value) : null)}
-                      getValueProps={(value: string | null) => ({ value: value ? phoneInputMask(value) : undefined })}
+                      normalize={(value: string) =>
+                        normalizePhone(value).length > 3 ? normalizePhone(value) : null
+                      }
+                      getValueProps={(value: string | null) => ({
+                        value: value ? phoneInputMask(value) : undefined,
+                      })}
                     >
                       <PhoneInput />
                     </Form.Item>

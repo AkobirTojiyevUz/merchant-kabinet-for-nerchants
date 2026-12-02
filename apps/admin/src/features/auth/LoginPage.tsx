@@ -49,43 +49,43 @@ export function LoginPage() {
       </header>
 
       <main className={styles.main}>
-      <Card className={styles.card}>
-        <Typography.Title level={3} style={{ margin: 0 }}>
-          {t('title')}
-        </Typography.Title>
-        <Typography.Text type="secondary">{t('subtitle')}</Typography.Text>
+        <Card className={styles.card}>
+          <Typography.Title level={3} style={{ margin: 0 }}>
+            {t('title')}
+          </Typography.Title>
+          <Typography.Text type="secondary">{t('subtitle')}</Typography.Text>
 
-        {error && <Alert type="error" showIcon title={error} style={{ marginTop: 20 }} />}
+          {error && <Alert type="error" showIcon title={error} style={{ marginTop: 20 }} />}
 
-        <Form<LoginPayload>
-          layout="vertical"
-          requiredMark={false}
-          onFinish={(v) => void submit(v)}
-          style={{ marginTop: 20 }}
-        >
-          <Form.Item
-            name="login"
-            label={t('login')}
-            rules={[{ required: true, message: t('ui:form.required') }]}
+          <Form<LoginPayload>
+            layout="vertical"
+            requiredMark={false}
+            onFinish={(v) => void submit(v)}
+            style={{ marginTop: 20 }}
           >
-            <Input prefix={<UserOutlined />} autoComplete="username" autoFocus />
-          </Form.Item>
-          <Form.Item
-            name="password"
-            label={t('password')}
-            rules={[{ required: true, message: t('ui:form.required') }]}
-          >
-            <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" block loading={submitting}>
-            {t('submit')}
-          </Button>
-        </Form>
+            <Form.Item
+              name="login"
+              label={t('login')}
+              rules={[{ required: true, message: t('ui:form.required') }]}
+            >
+              <Input prefix={<UserOutlined />} autoComplete="username" autoFocus />
+            </Form.Item>
+            <Form.Item
+              name="password"
+              label={t('password')}
+              rules={[{ required: true, message: t('ui:form.required') }]}
+            >
+              <Input.Password prefix={<LockOutlined />} autoComplete="current-password" />
+            </Form.Item>
+            <Button type="primary" htmlType="submit" block loading={submitting}>
+              {t('submit')}
+            </Button>
+          </Form>
 
-        <Typography.Paragraph type="secondary" style={{ margin: '16px 0 0', fontSize: 12 }}>
-          {t('sessionHint')}
-        </Typography.Paragraph>
-      </Card>
+          <Typography.Paragraph type="secondary" style={{ margin: '16px 0 0', fontSize: 12 }}>
+            {t('sessionHint')}
+          </Typography.Paragraph>
+        </Card>
       </main>
     </div>
   );

@@ -31,16 +31,14 @@ const SEED_LOG: [hoursAgo: number, action: StaffAction, params: Record<string, s
 ];
 
 const local = createStore('uzcard-merchant.mock-staff.v2', () => ({
-  log: SEED_LOG.map(
-    ([hours, action, params], i): StaffLogEntry & { merchantId: string } => ({
-      merchantId: 'e1',
-      id: `staff-log-${i + 1}`,
-      at: dayjs().subtract(hours, 'hour').toISOString(),
-      actor: 'Каримов А. Б.',
-      action,
-      params,
-    }),
-  ),
+  log: SEED_LOG.map(([hours, action, params], i): StaffLogEntry & { merchantId: string } => ({
+    merchantId: 'e1',
+    id: `staff-log-${i + 1}`,
+    at: dayjs().subtract(hours, 'hour').toISOString(),
+    actor: 'Каримов А. Б.',
+    action,
+    params,
+  })),
 }));
 
 function writeLog(merchantId: string, actor: string, action: StaffAction, params: Record<string, string>) {

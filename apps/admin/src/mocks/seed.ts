@@ -173,21 +173,48 @@ const categoryOf = (tradeName: string) =>
   CATEGORY_NAMES.find(([, , , suffixes]) => suffixes.some((s) => tradeName.endsWith(s)))?.[0] ?? 'c1';
 
 const PREFIXES = [
-  'Baraka', 'Nur', 'Oltin', 'Yulduz', 'Zamon', 'Imkon', 'Sharq', 'Ipak', 'Grand', 'Smart', 'Mega',
-  'Orient', 'Navro‘z', 'Bahor', 'Shodlik', 'Saodat',
+  'Baraka',
+  'Nur',
+  'Oltin',
+  'Yulduz',
+  'Zamon',
+  'Imkon',
+  'Sharq',
+  'Ipak',
+  'Grand',
+  'Smart',
+  'Mega',
+  'Orient',
+  'Navro‘z',
+  'Bahor',
+  'Shodlik',
+  'Saodat',
 ];
 const SUFFIXES = CATEGORY_NAMES.flatMap(([, , , suffixes]) => suffixes);
 
 const TRADE_NAMES = [
   'Пример Савдо',
-  ...shuffled(PREFIXES.flatMap((p) => SUFFIXES.map((s) => `${p} ${s}`))).slice(0, 159),
+  ...shuffled(PREFIXES.flatMap((p) => SUFFIXES.map((s) => `${p} ${s}`))).slice(0, 119),
 ];
 
 const LEGAL_FORMS = ['ООО', 'ООО', 'ЧП', 'ИП', 'СП'] as const;
 const DIRECTORS = [
-  'Каримов А. Б.', 'Юсупов Ш. Р.', 'Рахимова Н. А.', 'Турсунов Б. К.', 'Алиева М. С.', 'Хайдаров Ж. Т.',
-  'Норматов У. Ф.', 'Исмаилова Г. Р.', 'Абдуллаев С. М.', 'Ташпулатова Д. И.', 'Зиядуллаев Ф. Х.',
-  'Мухамедова Л. Ш.', 'Ахмедов Р. О.', 'Сайфуллаева Н. Б.', 'Рустамов Э. А.', 'Кодиров Б. Ж.',
+  'Каримов А. Б.',
+  'Юсупов Ш. Р.',
+  'Рахимова Н. А.',
+  'Турсунов Б. К.',
+  'Алиева М. С.',
+  'Хайдаров Ж. Т.',
+  'Норматов У. Ф.',
+  'Исмаилова Г. Р.',
+  'Абдуллаев С. М.',
+  'Ташпулатова Д. И.',
+  'Зиядуллаев Ф. Х.',
+  'Мухамедова Л. Ш.',
+  'Ахмедов Р. О.',
+  'Сайфуллаева Н. Б.',
+  'Рустамов Э. А.',
+  'Кодиров Б. Ж.',
 ];
 const OPERATORS = ['90', '91', '93', '94', '97', '99', '88', '33'];
 
@@ -293,7 +320,9 @@ function terminalsFor(index: number, products: ProductCode[], live: boolean): Te
 }
 
 function offersFor(registeredAt: string, islamic: boolean): MerchantOffer[] {
-  const offers: MerchantOffer[] = [{ document: 'platform', version: '1.0', signedAt: registeredAt, signDeadline: null }];
+  const offers: MerchantOffer[] = [
+    { document: 'platform', version: '1.0', signedAt: registeredAt, signDeadline: null },
+  ];
   if (dayjs(registeredAt).isBefore(UZCARD_V11_FROM)) {
     offers.push({ document: 'uzcard', version: '1.0', signedAt: registeredAt, signDeadline: null });
     const signedNew = chance(0.72);
@@ -306,7 +335,8 @@ function offersFor(registeredAt: string, islamic: boolean): MerchantOffer[] {
   } else {
     offers.push({ document: 'uzcard', version: '1.1', signedAt: registeredAt, signDeadline: null });
   }
-  if (islamic) offers.push({ document: 'islamic', version: '1.0', signedAt: registeredAt, signDeadline: null });
+  if (islamic)
+    offers.push({ document: 'islamic', version: '1.0', signedAt: registeredAt, signDeadline: null });
   return offers;
 }
 
@@ -353,7 +383,7 @@ const merchantsWhere = (predicate: (m: MerchantDetails) => boolean) => merchants
 /* ───────────── terminal incidents ───────────── */
 
 function setTerminal(merchant: MerchantDetails, index: number, patch: Partial<Terminal>) {
-  const terminal = merchant.terminalList[Math.min(index, merchant.terminalList.length - 1)];
+  const terminal = merchant.terminalList[Math.max(0, Math.min(index, merchant.terminalList.length - 1))];
   Object.assign(terminal, patch);
   return terminal;
 }
@@ -361,18 +391,28 @@ function setTerminal(merchant: MerchantDetails, index: number, patch: Partial<Te
 /** The fixed demo merchant mirrors the merchant-cabinet fixture: one timeout, one MCC refusal. */
 setTerminal(byId('m1'), 5, { status: 'rejected', reason: 'mcc_stoplist', reasonParams: { mcc: '7995' } });
 
-const ERROR_REASONS: TerminalReason[] = ['whitelist_timeout', 'mid_closed', 'whitelist_timeout', 'product_api_down'];
+const ERROR_REASONS: TerminalReason[] = [
+  'whitelist_timeout',
+  'mid_closed',
+  'whitelist_timeout',
+  'product_api_down',
+];
 
 const terminalErrors: TerminalError[] = [
   byId('m1'),
   ...shuffled(merchantsWhere((m) => m.id !== 'm1' && m.terminalList.length > 1)).slice(0, 7),
 ].map((merchant, i) => {
   const islamicTerminal = merchant.terminalList.findIndex((t) => t.product === 'islamic');
-  const reason = islamicTerminal >= 0 && i % 3 === 2 ? 'product_api_down' : ERROR_REASONS[i % ERROR_REASONS.length];
-  const terminal = setTerminal(merchant, merchant.id === 'm1' ? 3 : reason === 'product_api_down' ? islamicTerminal : 0, {
-    status: 'error',
-    reason,
-  });
+  const planned = ERROR_REASONS[i % ERROR_REASONS.length];
+  // "product API down" only makes sense on a terminal that actually runs Islamic installment
+  const reason: TerminalReason =
+    islamicTerminal >= 0 && (i % 3 === 2 || planned === 'product_api_down')
+      ? 'product_api_down'
+      : planned === 'product_api_down'
+        ? 'whitelist_timeout'
+        : planned;
+  const position = merchant.id === 'm1' ? 3 : reason === 'product_api_down' ? islamicTerminal : 0;
+  const terminal = setTerminal(merchant, position, { status: 'error', reason });
   return {
     tid: terminal.tid,
     mid: terminal.mid,
@@ -396,7 +436,9 @@ for (const [merchant, mcc] of shuffled(merchantsWhere((m) => m.terminalList.leng
 }
 
 /* blocked merchants: their non-rejected terminals are suspended */
-const blocked = shuffled(merchantsWhere((m) => m.id !== 'm1' && !terminalErrors.some((e) => e.merchantId === m.id))).slice(0, 3);
+const blocked = shuffled(
+  merchantsWhere((m) => m.id !== 'm1' && !terminalErrors.some((e) => e.merchantId === m.id)),
+).slice(0, 3);
 for (const merchant of blocked) {
   merchant.status = 'blocked';
   merchant.terminalList = merchant.terminalList.map((t) =>
@@ -420,7 +462,9 @@ const reconciliation: ReconMismatch[] = shuffled(
   .slice(0, 5)
   .map((merchant, i) => {
     const terminal =
-      merchant.id === 'm1' ? merchant.terminalList[4] : merchant.terminalList.find((t) => t.status === 'active')!;
+      merchant.id === 'm1'
+        ? merchant.terminalList[4]
+        : merchant.terminalList.find((t) => t.status === 'active')!;
     const oursActive = i % 2 === 0;
     return {
       id: `r${i + 1}`,
@@ -437,9 +481,13 @@ const whitelist: WhitelistState = { enabled: true, rateLimitPerMinute: 120, curr
 /* ───────────── offers & dictionaries ───────────── */
 
 const signedCount = (document: OfferDocument, version: string) =>
-  merchants.filter((m) => m.offers.some((o) => o.document === document && o.version === version && o.signedAt)).length;
+  merchants.filter((m) =>
+    m.offers.some((o) => o.document === document && o.version === version && o.signedAt),
+  ).length;
 const unsignedCount = (document: OfferDocument, version: string) =>
-  merchants.filter((m) => m.offers.some((o) => o.document === document && o.version === version && !o.signedAt)).length;
+  merchants.filter((m) =>
+    m.offers.some((o) => o.document === document && o.version === version && !o.signedAt),
+  ).length;
 
 const offerVersions: OfferVersion[] = (
   [
@@ -463,8 +511,24 @@ const offerVersions: OfferVersion[] = (
 }));
 
 const products: Product[] = [
-  { code: 'uzcard', baseMonths: [3], extraMonths: [6, 12], ratePercent: 6, attachTo: 'terminal', offerVersion: '1.1', status: 'published' },
-  { code: 'islamic', baseMonths: [3], extraMonths: [6, 12], ratePercent: null, attachTo: 'terminal', offerVersion: '1.0', status: 'published' },
+  {
+    code: 'uzcard',
+    baseMonths: [3],
+    extraMonths: [6, 12],
+    ratePercent: 6,
+    attachTo: 'terminal',
+    offerVersion: '1.1',
+    status: 'published',
+  },
+  {
+    code: 'islamic',
+    baseMonths: [3],
+    extraMonths: [6, 12],
+    ratePercent: null,
+    attachTo: 'terminal',
+    offerVersion: '1.0',
+    status: 'published',
+  },
 ];
 
 const mcc: MccEntry[] = (
@@ -544,29 +608,36 @@ const templates: NotificationTemplate[] = [
 
 /* ───────────── moderation ───────────── */
 
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const slug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z]+/g, '-')
+    .replace(/^-|-$/g, '');
 const tradeOf = (merchant: MerchantDetails) => merchant.name.replace(/^.*«|»$/g, '');
 
-const moderation: ModerationCard[] = [byId('m1'), ...shuffled(merchants.filter((m) => m.id !== 'm1')).slice(0, 6)].map(
-  (merchant, i) => {
-    const trade = tradeOf(merchant);
-    return {
-      id: `mod${i + 1}`,
-      merchantId: merchant.id,
-      tradeName: trade,
-      legalName: merchant.name,
-      categoryId: categoryOf(trade),
-      website: merchant.id === 'm1' ? 'primer-savdo.uz' : chance(0.6) ? `${slug(trade)}.uz` : null,
-      logo: { url: null, format: pick(['PNG', 'PNG', 'SVG']), sizeKb: int(60, 900) },
-      submittedAt: ago(30 + i * int(40, 300), 'minute'),
-    };
-  },
-);
+const moderation: ModerationCard[] = [
+  byId('m1'),
+  ...shuffled(merchants.filter((m) => m.id !== 'm1')).slice(0, 6),
+].map((merchant, i) => {
+  const trade = tradeOf(merchant);
+  return {
+    id: `mod${i + 1}`,
+    merchantId: merchant.id,
+    tradeName: trade,
+    legalName: merchant.name,
+    categoryId: categoryOf(trade),
+    website: merchant.id === 'm1' ? 'primer-savdo.uz' : chance(0.6) ? `${slug(trade)}.uz` : null,
+    logo: { url: null, format: pick(['PNG', 'PNG', 'SVG']), sizeKb: int(60, 900) },
+    submittedAt: ago(30 + i * int(40, 300), 'minute'),
+  };
+});
 
 /* ───────────── approvals (four-eyes) ───────────── */
 
 const bankName = (merchant: MerchantDetails) =>
-  merchant.binding.channel === 'bank' ? (merchant.binding.owner?.name ?? 'Ипотека банк') : pick(activeBanks).name;
+  merchant.binding.channel === 'bank'
+    ? (merchant.binding.owner?.name ?? 'Ипотека банк')
+    : pick(activeBanks).name;
 
 let approvalSeq = 0;
 function approval(
@@ -577,8 +648,13 @@ function approval(
   return { ...draft, id: `a${++approvalSeq}`, createdBy: ref(creator), createdAt: ago(hoursAgo, 'hour') };
 }
 
-const blockTargets = [byId('m1'), ...shuffled(merchantsWhere((m) => m.status === 'active' && m.id !== 'm1')).slice(0, 2)];
-const reassignTargets = shuffled(merchantsWhere((m) => m.status === 'active' && !blockTargets.includes(m))).slice(0, 2);
+const blockTargets = [
+  byId('m1'),
+  ...shuffled(merchantsWhere((m) => m.status === 'active' && m.id !== 'm1')).slice(0, 2),
+];
+const reassignTargets = shuffled(
+  merchantsWhere((m) => m.status === 'active' && !blockTargets.includes(m)),
+).slice(0, 2);
 
 const approvals: ApprovalRecord[] = [
   ...blockTargets.map((merchant, i) =>
@@ -655,10 +731,13 @@ for (const record of approvals) {
 }
 
 /* partner counters derived from the data above */
-for (const agent of agents) agent.merchants = merchants.filter((m) => m.binding.owner?.id === agent.id).length;
+for (const agent of agents)
+  agent.merchants = merchants.filter((m) => m.binding.owner?.id === agent.id).length;
 for (const bank of banks) {
   bank.merchants = merchants.filter((m) => m.binding.owner?.id === bank.id).length;
-  bank.openRequests = approvals.filter((a) => a.kind === 'merchant_block' && a.reason.endsWith(bank.name)).length;
+  bank.openRequests = approvals.filter(
+    (a) => a.kind === 'merchant_block' && a.reason.endsWith(bank.name),
+  ).length;
 }
 
 /* ───────────── audit log ───────────── */
@@ -666,12 +745,20 @@ for (const bank of banks) {
 const AUDIT_PLAN: [AuditAction, string[], () => string][] = [
   ['terminal_retry', ['s2', 's5', 's6', 's7', 's4'], () => `TID ${pick(merchants).terminalList[0].tid}`],
   ['card_approved', ['s3'], () => tradeOf(pick(merchants))],
-  ['card_rejected', ['s3'], () => `${tradeOf(pick(merchants))} · ${pick(['Низкое качество', 'Чужой бренд'])}`],
+  [
+    'card_rejected',
+    ['s3'],
+    () => `${tradeOf(pick(merchants))} · ${pick(['Низкое качество', 'Чужой бренд'])}`,
+  ],
   ['approval_confirmed', ['s1', 's2', 's5', 's6'], () => `Блокировка · ${pick(merchants).name}`],
   ['approval_rejected', ['s1', 's5'], () => `Смена канала · ${pick(merchants).name}`],
   ['leads_transferred', ['s1', 's5'], () => pick(agents).name],
   ['mcc_added', ['s1'], () => `MCC ${pick(mcc).code}`],
-  ['template_updated', ['s1'], () => pick(['Терминал: ошибка подключения', 'Новая версия оферты', 'Напоминание о подписи'])],
+  [
+    'template_updated',
+    ['s1'],
+    () => pick(['Терминал: ошибка подключения', 'Новая версия оферты', 'Напоминание о подписи']),
+  ],
   ['agent_created', ['s1', 's5'], () => pick(agents).name],
   ['bank_created', ['s1'], () => 'Хамкорбанк'],
 ];
@@ -686,10 +773,28 @@ const audit: AuditEntry[] = [
   })),
   ...Array.from({ length: 26 }, (_, i) => {
     const [action, actors, target] = AUDIT_PLAN[i % AUDIT_PLAN.length];
-    return { id: `l${i + 1}`, at: ago(int(1, 20 * 24), 'hour'), actor: ref(pick(actors)), action, target: target() };
+    return {
+      id: `l${i + 1}`,
+      at: ago(int(1, 20 * 24), 'hour'),
+      actor: ref(pick(actors)),
+      action,
+      target: target(),
+    };
   }),
-  { id: 'l-wl', at: ago(9, 'day'), actor: ref('s2'), action: 'whitelist_paused' as const, target: 'Плановые работы процессинга' },
-  { id: 'l-wl2', at: ago(9, 'day'), actor: ref('s2'), action: 'whitelist_resumed' as const, target: 'Плановые работы процессинга' },
+  {
+    id: 'l-wl',
+    at: ago(9, 'day'),
+    actor: ref('s2'),
+    action: 'whitelist_paused' as const,
+    target: 'Плановые работы процессинга',
+  },
+  {
+    id: 'l-wl2',
+    at: ago(9, 'day'),
+    actor: ref('s2'),
+    action: 'whitelist_resumed' as const,
+    target: 'Плановые работы процессинга',
+  },
 ].sort((a, b) => b.at.localeCompare(a.at));
 
 export function createSeed() {

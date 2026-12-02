@@ -1,20 +1,24 @@
 import { CaretDownOutlined, CheckOutlined } from '@ant-design/icons';
 import { feedback, formatDate, formatInn } from '@uzcard/ui';
-import { Dropdown, Flex, Typography } from 'antd';
+import { Dropdown, Flex, Grid, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useSession } from '@/shared/session/useSession';
 import type { Membership } from '@/shared/types/domain';
 
+/** Name with its INN/branch underneath; on phones only the (truncated) name fits next to the header icons. */
 function EntityTitle({ name, caption }: { name: string; caption: string }) {
+  const screens = Grid.useBreakpoint();
   return (
-    <Flex vertical style={{ lineHeight: 1.3, minWidth: 0 }}>
-      <Typography.Text strong ellipsis style={{ fontSize: 15 }}>
+    <Flex vertical style={{ lineHeight: 1.3, minWidth: 0, maxWidth: screens.md ? 360 : 140 }}>
+      <Typography.Text strong ellipsis style={{ fontSize: screens.md ? 15 : 14 }}>
         {name}
       </Typography.Text>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {caption}
-      </Typography.Text>
+      {screens.md && (
+        <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
+          {caption}
+        </Typography.Text>
+      )}
     </Flex>
   );
 }

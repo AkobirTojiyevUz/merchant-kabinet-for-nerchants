@@ -76,7 +76,10 @@ export function MerchantsPage() {
       onChange={(value) => setFilters({ [key]: value })}
       style={{ width: 180 }}
       aria-label={t(`list.filters.${key}`)}
-      options={[{ value: '', label: t(`list.filters.${key}`) }, ...values.map((v) => ({ value: v, label: label(v) }))]}
+      options={[
+        { value: '', label: t(`list.filters.${key}`) },
+        ...values.map((v) => ({ value: v, label: label(v) })),
+      ]}
     />
   );
 
@@ -155,9 +158,7 @@ export function MerchantsPage() {
         title={t('list.title')}
         description={t('list.description')}
         meta={
-          query.data && (
-            <Typography.Text type="secondary">{formatNumber(query.data.total)}</Typography.Text>
-          )
+          query.data && <Typography.Text type="secondary">{formatNumber(query.data.total)}</Typography.Text>
         }
       />
 

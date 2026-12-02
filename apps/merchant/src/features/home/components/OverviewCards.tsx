@@ -48,7 +48,10 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       to: 'notifications',
       body: (
         <>
-          <div className={styles.kpiValue} style={blocked ? { color: 'var(--color-danger-text)' } : undefined}>
+          <div
+            className={styles.kpiValue}
+            style={blocked ? { color: 'var(--color-danger-text)' } : undefined}
+          >
             {issues}
           </div>
           {attention.length ? (

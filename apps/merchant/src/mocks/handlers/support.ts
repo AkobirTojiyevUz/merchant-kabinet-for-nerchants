@@ -4,9 +4,12 @@ import { HttpResponse } from 'msw';
 import type { ChatMessage, SendResult } from '@/features/support/types';
 import { secured } from '../core/db';
 
-const store = createStore('uzcard-merchant.mock-support.v2', (): { threads: Record<string, ChatMessage[]> } => ({
-  threads: {},
-}));
+const store = createStore(
+  'uzcard-merchant.mock-support.v2',
+  (): { threads: Record<string, ChatMessage[]> } => ({
+    threads: {},
+  }),
+);
 
 const GREETING = {
   ru: 'Здравствуйте! Поддержка UZCARD Merchant. Чем помочь?',
@@ -45,7 +48,11 @@ function threadOf(userId: string, request: Request) {
       id: nextId('msg'),
       fromMe,
       text: say(request, text),
-      at: dayjs().subtract(days, 'day').hour(11).minute(i * 7).toISOString(),
+      at: dayjs()
+        .subtract(days, 'day')
+        .hour(11)
+        .minute(i * 7)
+        .toISOString(),
     })),
     {
       id: nextId('msg'),
