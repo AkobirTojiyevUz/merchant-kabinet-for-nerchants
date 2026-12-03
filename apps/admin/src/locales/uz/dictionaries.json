@@ -16,7 +16,7 @@
       "status": "Holat",
       "file": "Hujjat"
     },
-    "signedWithPending": "{{signed}} / {{unsigned}} tasi imzolamagan",
+    "signedWithPending": "yana {{unsigned}} tasi imzolamagan",
     "rule": "Mahsulot ofertasi muddatida imzolanmasa — shu mahsulot to‘xtatiladi; platforma ofertasi imzolanmasa — merchantning barcha mahsulotlari. Imzolangandan keyin hammasi avtomatik tiklanadi.",
     "newTitle": "Yangi versiya · {{document}}",
     "version": "Versiya raqami",

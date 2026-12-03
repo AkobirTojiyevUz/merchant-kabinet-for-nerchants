@@ -15,8 +15,6 @@
   "sub": {
     "platform": "Yuridik shaxs uchun bir marta",
     "product": "Mahsulot shartlari",
-    "awaiting": "Imzo kutilmoqda",
-    "overdue": "Muddat o‘tdi — mahsulot to‘xtatilgan",
     "notConnected": "Mahsulot ulanganda imzolanadi"
   },
   "until": "{{date}} gacha",

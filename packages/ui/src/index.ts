@@ -44,5 +44,6 @@ export { PageHeader } from './components/PageHeader';
 export { PhoneInput } from './components/PhoneInput';
 export { QueryState } from './components/QueryState';
 export { ReasonModal } from './components/ReasonModal';
+export { RowActions, type RowAction } from './components/RowActions';
 export { initials, UserMenu } from './components/UserMenu';
 export { createStatusBadge, Pill, type StatusValue } from './components/StatusBadge';

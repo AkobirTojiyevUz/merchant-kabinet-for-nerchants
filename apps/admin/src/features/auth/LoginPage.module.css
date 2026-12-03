@@ -45,9 +45,10 @@
 .main {
   display: flex;
   flex: 1;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 72px 16px 48px;
+  /* extra bottom padding puts the card at the optical centre, a little above the middle */
+  padding: 32px 16px 96px;
 }
 
 .card {
@@ -63,6 +64,7 @@
   }
 
   .main {
-    padding-top: 32px;
+    align-items: flex-start;
+    padding: 32px 16px 48px;
   }
 }

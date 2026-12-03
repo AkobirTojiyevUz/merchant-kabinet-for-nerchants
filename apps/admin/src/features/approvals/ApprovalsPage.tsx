@@ -73,7 +73,7 @@ export function ApprovalsPage() {
       title: t('columns.author'),
       key: 'author',
       render: (_, a) => (
-        <Flex vertical>
+        <Flex vertical style={{ whiteSpace: 'nowrap' }}>
           {isOwn(a) ? t('you') : a.createdBy.name}
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
             {formatDate(a.createdAt, 'dateTime')}

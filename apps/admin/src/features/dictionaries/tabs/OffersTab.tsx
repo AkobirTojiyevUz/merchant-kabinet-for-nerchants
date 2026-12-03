@@ -142,12 +142,16 @@ export function OffersTab() {
       title: t('offers.columns.signed'),
       key: 'signed',
       render: (_, v) =>
-        v.unsigned === null
-          ? formatNumber(v.signed)
-          : t('offers.signedWithPending', {
-              signed: formatNumber(v.signed),
-              unsigned: formatNumber(v.unsigned),
-            }),
+        v.unsigned === null ? (
+          formatNumber(v.signed)
+        ) : (
+          <Flex vertical>
+            <span style={{ whiteSpace: 'nowrap' }}>{formatNumber(v.signed)}</span>
+            <Typography.Text type="warning" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+              {t('offers.signedWithPending', { unsigned: formatNumber(v.unsigned) })}
+            </Typography.Text>
+          </Flex>
+        ),
     },
     {
       title: t('offers.columns.status'),
@@ -171,7 +175,7 @@ export function OffersTab() {
       />
       <Alert type="info" showIcon title={t('offers.rule')} />
       <Row gutter={[16, 16]} align="top">
-        <Col xs={24} xl={can('offers.publish') ? 15 : 24}>
+        <Col xs={24} xxl={can('offers.publish') ? 16 : 24}>
           <Card styles={{ body: { padding: 0 } }}>
             <Table<OfferVersion>
               rowKey="id"
@@ -184,7 +188,7 @@ export function OffersTab() {
           </Card>
         </Col>
         {can('offers.publish') && (
-          <Col xs={24} xl={9}>
+          <Col xs={24} xxl={8}>
             {query.data && <NewVersionCard key={document} document={document} versions={query.data} />}
           </Col>
         )}

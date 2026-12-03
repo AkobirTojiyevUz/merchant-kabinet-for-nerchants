@@ -23,6 +23,8 @@ export interface ChannelBinding {
 export interface TerminalCounters {
   total: number;
   active: number;
+  /** Offer signed, whitelist command not confirmed yet. */
+  pending: number;
   error: number;
   rejected: number;
 }

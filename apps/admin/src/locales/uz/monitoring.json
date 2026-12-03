@@ -49,10 +49,10 @@
       "listed": "whitelistda bor",
       "absent": "whitelistda yo‘q"
     },
-    "retry": "Ulanishni qayta urinish",
-    "remove": "Bizda olib tashlash (ikkinchi xodim)",
+    "retry": "Qayta urinish",
+    "remove": "Olib tashlash",
     "removeTitle": "TID {{tid}} ni whitelistdan olib tashlash",
-    "removeDescription": "{{merchant}} merchantida terminal muddatli to‘lovni qabul qilishni to‘xtatadi.",
+    "removeDescription": "{{merchant}} merchantida terminal muddatli to‘lovni qabul qilishni to‘xtatadi. Olib tashlashni ikkinchi xodim tasdiqlaydi.",
     "retrySent": "Qayta ulanish yuborildi",
     "empty": "Farqlar yo‘q"
   }

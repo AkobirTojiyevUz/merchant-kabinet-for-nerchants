@@ -91,13 +91,13 @@ export const FUNNEL_STAGES: FunnelStageCode[] = [
   'first_sale',
 ];
 
-export const DEMO_PASSWORD = 'Uzcard-2026';
+export const DEMO_PASSWORD = 'Komron';
 
 /* ───────────── people & partners ───────────── */
 
 const staff: StaffRecord[] = (
   [
-    ['s1', 'Юлдашев Р.', 'r.yuldashev', 'admin', 3, 'hour', 'active'],
+    ['s1', 'Юлдашев Р.', 'komron', 'admin', 3, 'hour', 'active'],
     ['s2', 'Саидова Н.', 'n.saidova', 'operations', 2, 'hour', 'active'],
     ['s3', 'Мирзаев Д.', 'd.mirzaev', 'moderator', 1, 'day', 'active'],
     ['s4', 'Ким О.', 'o.kim', 'support', 4, 'day', 'session_closed'],
@@ -359,7 +359,7 @@ function buildMerchant(entry: PipelineEntry, index: number): MerchantDetails {
     status: 'active',
     binding,
     products,
-    terminals: { total: 0, active: 0, error: 0, rejected: 0 },
+    terminals: { total: 0, active: 0, pending: 0, error: 0, rejected: 0 },
     unsignedOffers: offers.filter((o) => !o.signedAt).length,
     director: index === 0 ? 'Каримов А. Б.' : pick(DIRECTORS),
     phone: index === 0 ? '998901234567' : `998${operator}${pad(int(1_000_000, 9_999_999), 7)}`,
@@ -391,26 +391,24 @@ function setTerminal(merchant: MerchantDetails, index: number, patch: Partial<Te
 /** The fixed demo merchant mirrors the merchant-cabinet fixture: one timeout, one MCC refusal. */
 setTerminal(byId('m1'), 5, { status: 'rejected', reason: 'mcc_stoplist', reasonParams: { mcc: '7995' } });
 
-const ERROR_REASONS: TerminalReason[] = [
-  'whitelist_timeout',
-  'mid_closed',
-  'whitelist_timeout',
-  'product_api_down',
+const hasIslamic = (m: MerchantDetails) => m.terminalList.some((t) => t.product === 'islamic');
+const errorCandidates = shuffled(merchantsWhere((m) => m.id !== 'm1' && m.terminalList.length > 1));
+
+/** A realistic mix: the product API outage hits Islamic terminals, the rest fail in processing. */
+const ERROR_PLAN: [MerchantDetails, TerminalReason][] = [
+  [byId('m1'), 'whitelist_timeout'],
+  ...errorCandidates
+    .filter(hasIslamic)
+    .slice(0, 3)
+    .map((m) => [m, 'product_api_down'] as [MerchantDetails, TerminalReason]),
+  ...errorCandidates
+    .filter((m) => !hasIslamic(m))
+    .slice(0, 4)
+    .map((m, i) => [m, i % 2 ? 'mid_closed' : 'whitelist_timeout'] as [MerchantDetails, TerminalReason]),
 ];
 
-const terminalErrors: TerminalError[] = [
-  byId('m1'),
-  ...shuffled(merchantsWhere((m) => m.id !== 'm1' && m.terminalList.length > 1)).slice(0, 7),
-].map((merchant, i) => {
+const terminalErrors: TerminalError[] = ERROR_PLAN.map(([merchant, reason], i) => {
   const islamicTerminal = merchant.terminalList.findIndex((t) => t.product === 'islamic');
-  const planned = ERROR_REASONS[i % ERROR_REASONS.length];
-  // "product API down" only makes sense on a terminal that actually runs Islamic installment
-  const reason: TerminalReason =
-    islamicTerminal >= 0 && (i % 3 === 2 || planned === 'product_api_down')
-      ? 'product_api_down'
-      : planned === 'product_api_down'
-        ? 'whitelist_timeout'
-        : planned;
   const position = merchant.id === 'm1' ? 3 : reason === 'product_api_down' ? islamicTerminal : 0;
   const terminal = setTerminal(merchant, position, { status: 'error', reason });
   return {
@@ -446,15 +444,19 @@ for (const merchant of blocked) {
   );
 }
 
-for (const merchant of merchants) {
-  const count = (status: TerminalStatus) => merchant.terminalList.filter((t) => t.status === status).length;
-  merchant.terminals = {
-    total: merchant.terminalList.length,
+/** List-row counters; the API recomputes them after every terminal change. */
+export function terminalCounts(list: Terminal[]): MerchantDetails['terminals'] {
+  const count = (status: TerminalStatus) => list.filter((t) => t.status === status).length;
+  return {
+    total: list.length,
     active: count('active'),
+    pending: count('pending'),
     error: count('error'),
     rejected: count('rejected'),
   };
 }
+
+for (const merchant of merchants) merchant.terminals = terminalCounts(merchant.terminalList);
 
 const reconciliation: ReconMismatch[] = shuffled(
   merchantsWhere((m) => m.status === 'active' && m.terminalList.some((t) => t.status === 'active')),

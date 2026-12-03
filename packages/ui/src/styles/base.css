@@ -16,6 +16,8 @@ body {
   gap: 16px;
   width: 100%;
   max-width: 1400px;
+  margin-inline: auto;
+  box-sizing: border-box;
   /* bottom space keeps the floating help button off the last row */
   padding: 24px 24px 96px;
 }

@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BranchPublication, Hours, Weekday } from '@/shared/types/entities';
-import { hoursSummary, WEEKDAYS } from './hours';
+import type { BranchPublication, Hours } from '@/shared/types/entities';
+import { hoursSummary, WEEKDAYS, type DayLabel } from './hours';
 
 /** City reference values as the backend stores them, with their translation keys. */
 export const CITIES = [
@@ -16,7 +16,9 @@ export function useBranchLabels() {
 
   const hours = useCallback(
     (value: Hours) => {
-      const labels = Object.fromEntries(WEEKDAYS.map((d) => [d, t(`days.${d}`)])) as Record<Weekday, string>;
+      const labels = Object.fromEntries(
+        [...WEEKDAYS, 'monSat', 'daily'].map((d) => [d, t(`days.${d as DayLabel}`)]),
+      ) as Record<DayLabel, string>;
       return hoursSummary(value, labels, t('days.off'));
     },
     [t],

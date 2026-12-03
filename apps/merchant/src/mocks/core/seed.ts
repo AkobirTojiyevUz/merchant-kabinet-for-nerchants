@@ -21,7 +21,7 @@ const dayAt = (days: number, time: string) => {
   return dayjs().subtract(days, 'day').hour(h).minute(m).second(0).millisecond(0).toISOString();
 };
 
-export const DEMO_PASSWORD = 'Merchant-2026';
+export const DEMO_PASSWORD = 'Komron';
 
 /** A user as the backend stores it: the public profile plus credentials and lockout state. */
 export type UserRecord = Omit<Me, 'memberships'> & {
@@ -263,12 +263,12 @@ const notification = (merchantId: string, [id, type, days, params, link, state]:
 
 export function createCoreSeed() {
   const users: UserRecord[] = [
-    user('u1', 'Каримов Алишер Бахромович', OWNER, '998901234567', 'a.karimov', {
+    user('u1', 'Каримов Алишер Бахромович', OWNER, '998901234567', 'komron', {
       email: 'a.karimov@primer.uz',
-      twoFactor: true,
     }),
     user('u2', 'Юсупова Дилноза Рустамовна', 'Юсупова Д.', '998935551234', 'd.yusupova', {
       email: 'buh@primer.uz',
+      twoFactor: true,
     }),
     user('u3', 'Рахимов Санжар Олимович', 'Рахимов С.', '998971112233', 's.rakhimov'),
     user('u4', 'Норова Мадина Шавкатовна', 'Норова М.', '998944445566', 'm.norova'),
@@ -742,14 +742,9 @@ export function createCoreSeed() {
         ['n4', 'branch_unpublished', 9, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
         ['n5', 'photo_rejected', 12, { branch: 'Savdo Market Sergeli' }, '/cabinet/branches/b3', 'unread'],
         ['n6', 'terminal_active', 18, { tid: '10000601' }, '/cabinet/terminals?tid=10000601', 'read'],
-        ['n7', 'terminal_active', 19, { tid: '10000401' }, '/cabinet/terminals?tid=10000401', 'read'],
         ['n8', 'terminal_active', 14, { tid: '10000403' }, '/cabinet/terminals?tid=10000403', 'unread'],
         ['n9', 'terminal_active', 30, { tid: '10000201' }, '/cabinet/terminals?tid=10000201', 'read'],
         ['n10', 'photo_rejected', 24, { branch: 'Пример Савдо — Чиланзар' }, '/cabinet/branches/b1', 'read'],
-        ['n11', 'terminal_active', 33, { tid: '10000605' }, '/cabinet/terminals?tid=10000605', 'read'],
-        ['n12', 'terminal_active', 70, { tid: '10000103' }, '/cabinet/terminals?tid=10000103', 'read'],
-        ['n13', 'terminal_active', 45, { tid: '10000102' }, '/cabinet/terminals?tid=10000102', 'read'],
-        ['n14', 'terminal_active', 59, { tid: '10000603' }, '/cabinet/terminals?tid=10000603', 'read'],
       ] satisfies NotificationSeed[]
     ).map((n) => notification('e1', n)),
     notification('e2', [

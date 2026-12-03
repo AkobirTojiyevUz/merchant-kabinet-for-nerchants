@@ -85,22 +85,18 @@ export function BranchesPage() {
         </Flex>
       ),
     },
+    // the branch name already opens it; only archived rows need an explicit action
     {
-      title: t('columns.actions'),
       key: 'actions',
       align: 'right',
       render: (_, b) =>
-        b.archived ? (
+        b.archived && (
           <Button
             size="small"
             loading={restore.isPending && restore.variables === b.id}
             onClick={() => restore.mutate(b.id, { onSuccess: () => void refreshContext() })}
           >
             {t('restore')}
-          </Button>
-        ) : (
-          <Button size="small" onClick={() => void navigate(b.id)}>
-            {t('open')}
           </Button>
         ),
     },

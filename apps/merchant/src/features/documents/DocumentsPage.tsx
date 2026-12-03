@@ -31,9 +31,8 @@ function OffersTable() {
   const signing = useOfferSigning();
 
   const subtitle = (o: OfferRecord) => {
+    // awaiting/overdue are already shown by the status pill in the «Подписан» column
     if (o.state === 'notConnected') return t('sub.notConnected');
-    if (o.state === 'awaiting') return t('sub.awaiting');
-    if (o.state === 'overdue') return t('sub.overdue');
     return o.document === 'platform' ? t('sub.platform') : t('sub.product');
   };
 

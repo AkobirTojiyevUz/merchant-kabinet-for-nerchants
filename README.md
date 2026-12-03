@@ -21,35 +21,35 @@ npm run dev:merchant     # merchant ilovasi
 npm run dev:admin        # admin panel
 ```
 
-| Buyruq | Vazifasi |
-|---|---|
-| `npm run build` | barcha ilovalarni type-check + production build |
-| `npm run typecheck` | faqat TypeScript |
-| `npm run lint` | ESLint (eskirgan API ishlatilsa ham xato) |
-| `npm run format` | Prettier |
+| Buyruq              | Vazifasi                                        |
+| ------------------- | ----------------------------------------------- |
+| `npm run build`     | barcha ilovalarni type-check + production build |
+| `npm run typecheck` | faqat TypeScript                                |
+| `npm run lint`      | ESLint (eskirgan API ishlatilsa ham xato)       |
+| `npm run format`    | Prettier                                        |
 
 Node.js 22+. Kutubxona versiyalari aniq belgilangan (pinned). TypeScript 6.0 da: `typescript-eslint` hozircha 7.x ni qo‘llab-quvvatlamaydi.
 
-| | Versiya |
-|---|---|
-| React | 19.3 |
-| Ant Design | 6.7 |
-| React Router | 8.5 |
-| TanStack Query | 5.108 |
+|                         | Versiya |
+| ----------------------- | ------- |
+| React                   | 19.3    |
+| Ant Design              | 6.7     |
+| React Router            | 8.5     |
+| TanStack Query          | 5.108   |
 | i18next / react-i18next | 27 / 18 |
-| Axios | 1.21 |
-| MSW | 3.0 |
-| Vite | 8.4 |
+| Axios                   | 1.21    |
+| MSW                     | 3.0     |
+| Vite                    | 8.4     |
 
 ## Ranglar va dizayn (design tokens)
 
 Hech bir komponentda rang qattiq yozilmaydi. Hammasi `packages/ui/src/tokens/` dan keladi:
 
-| Fayl | Nima |
-|---|---|
-| `palette.ts` | prototipdagi xom ranglar (ko‘k, navy, binafsha, kulrang, status ranglari) |
+| Fayl          | Nima                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| `palette.ts`  | prototipdagi xom ranglar (ko‘k, navy, binafsha, kulrang, status ranglari)       |
 | `semantic.ts` | vazifaviy rollar: matn, fon, chegara, status “pill” ranglari, radiuslar, shrift |
-| `brands.ts` | ilova brendlari: `merchant` (ko‘k #1652F0, navy sidebar) va `admin` (binafsha) |
+| `brands.ts`   | ilova brendlari: `merchant` (ko‘k #1652F0, navy sidebar) va `admin` (binafsha)  |
 
 Tokenlar ikki joyga tarqaladi:
 
@@ -83,6 +83,7 @@ src/
 ```
 
 Merchant ilovasida qo‘shimcha:
+
 - `shared/session` — foydalanuvchi, yuridik shaxslar (bir foydalanuvchi bir nechta STIR’da turli rolda), tanlangan shaxs, ruxsatlar (`access.ts`). Har bir kabinet so‘rovi `/merchants/{id}/…` ko‘rinishida tanlangan shaxsga bog‘langan.
 - `shared/eds` — E-IMZO (ERI) imzosi. `EdsClient` interfeysi: mock rejimida simulyator, productionda E-IMZO adapteri ulanadi (`registerEdsClient`). Har qanday imzolanadigan amal `useSignature().sign({ items })` orqali.
 
@@ -100,23 +101,23 @@ Mock handlerlar (`apps/*/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL,
 
 ## Demo akkauntlar (faqat mock rejimi)
 
-**Admin** — parol: `apps/admin/src/mocks/seed.ts` → `DEMO_PASSWORD`
+**Admin** — parol hamma uchun `Komron` (`apps/admin/src/mocks/seed.ts` → `DEMO_PASSWORD`)
 
-| Login | Rol |
-|---|---|
-| `r.yuldashev` | Administrator |
+| Login                    | Rol                                                           |
+| ------------------------ | ------------------------------------------------------------- |
+| `Komron`                 | Administrator                                                 |
 | `n.saidova`, `t.rasulov` | Operatsiyalar (ikkinchi xodim tasdig‘ini sinash uchun ikkita) |
-| `d.mirzaev` | Moderator |
-| `o.kim` | Qo‘llab-quvvatlash |
+| `d.mirzaev`              | Moderator                                                     |
+| `o.kim`                  | Qo‘llab-quvvatlash                                            |
 
-**Merchant** — parol: `apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`, SMS kodi — istalgan 6 raqam, ERI kaliti paroli — istalgan 4+ belgi.
+**Merchant** — parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam, ERI kaliti paroli — istalgan 4+ belgi.
 
-| Login / telefon | Kim |
-|---|---|
-| `a.karimov` / +998 90 123 45 67 | 3 ta yuridik shaxs: «Пример Савдо» (egasi, oferta muddati), «Пример Логистик» (egasi, birinchi kirish — filial yo‘q), «Karimov Trade» (buxgalter, merchant bloklangan). 2FA yoqilgan |
-| `d.yusupova` / +998 93 555 12 34 | buxgalter, faqat parol |
-| `s.rakhimov` | kassir, bitta filial |
-| `m.norova` | «Старший кассир» (maxsus rol), ikki filial |
+| Login / telefon                  | Kim                                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Komron` / +998 90 123 45 67     | 3 ta yuridik shaxs: «Пример Савдо» (egasi, oferta muddati), «Пример Логистик» (egasi, birinchi kirish — filial yo‘q), «Karimov Trade» (buxgalter, merchant bloklangan) |
+| `d.yusupova` / +998 93 555 12 34 | buxgalter, 2FA yoqilgan (SMS kodi)                                                                                                                                     |
+| `s.rakhimov`                     | kassir, bitta filial                                                                                                                                                   |
+| `m.norova`                       | «Старший кассир» (maxsus rol), ikki filial                                                                                                                             |
 
 ## Qoidalar
 

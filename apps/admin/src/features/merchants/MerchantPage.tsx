@@ -149,13 +149,20 @@ function TerminalsCard({ merchant }: { merchant: MerchantDetails }) {
     success: (_, tid) => t('detail.retryDone', { tid }),
   });
 
+  // with a single product every row would repeat it, so the column only appears for mixed fleets
+  const mixedProducts = new Set(merchant.terminalList.map((term) => term.product)).size > 1;
+
   const columns: TableProps<Terminal>['columns'] = [
     { title: t('detail.terminalColumns.tid'), dataIndex: 'tid', className: 'mono' },
-    {
-      title: t('detail.terminalColumns.product'),
-      dataIndex: 'product',
-      render: (p: ProductCode) => t(`common:product.${p}`),
-    },
+    ...(mixedProducts
+      ? [
+          {
+            title: t('detail.terminalColumns.product'),
+            dataIndex: 'product',
+            render: (p: ProductCode) => t(`common:product.${p}`),
+          },
+        ]
+      : []),
     {
       title: t('detail.terminalColumns.status'),
       key: 'status',
@@ -199,11 +206,8 @@ function TerminalsCard({ merchant }: { merchant: MerchantDetails }) {
         columns={columns}
         dataSource={merchant.terminalList}
         pagination={false}
-        scroll={{ x: 600 }}
+        scroll={{ x: 520 }}
       />
-      <Typography.Paragraph type="secondary" style={{ padding: '12px 16px', margin: 0, fontSize: 12 }}>
-        {t('detail.legend')}
-      </Typography.Paragraph>
     </Card>
   );
 }

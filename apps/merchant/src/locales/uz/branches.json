@@ -2,7 +2,6 @@
   "title": "Filiallar",
   "subtitle": "Filial to‘ldirilgan va kamida bitta terminali muddatli to‘lovni qabul qilsa, UZCARD ilovasida xaridorlarga ko‘rinadi",
   "create": "Yangi filial",
-  "open": "Ochish",
   "restore": "Tiklash",
   "search": "Nomi yoki manzil",
   "empty": "Filiallar topilmadi",
@@ -19,13 +18,14 @@
     "hours": "Ish vaqti",
     "terminals": "Terminallar",
     "photos": "Rasmlar",
-    "status": "Holat",
-    "actions": "Amallar"
+    "status": "Holat"
   },
   "days": {
     "weekdays": "Du–Ju",
     "saturday": "Sh",
     "sunday": "Ya",
+    "monSat": "Du–Sh",
+    "daily": "Har kuni",
     "off": "dam olish"
   },
   "reason": {

@@ -7,7 +7,7 @@ import { cabinetPath, type SectionKey } from '@/app/sections';
 import { useSession } from '@/shared/session/useSession';
 import { openSupportChat } from '@/features/support/events';
 
-const OFFER_PAGES: SectionKey[] = ['home', 'terminals', 'products', 'documents'];
+const OFFER_PAGES: SectionKey[] = ['home', 'terminals', 'products'];
 
 /**
  * One banner at a time, by priority: blocked > offer deadline > offer expired.

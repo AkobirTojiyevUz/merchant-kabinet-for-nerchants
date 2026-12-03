@@ -8,15 +8,15 @@
   "exported": "CSV yuklandi: {{count}} ta operatsiya",
   "stillUnavailable": "Operatsiyalar hali ham mavjud emas. Keyinroq urinib ko‘ring",
   "statusAll": "Hammasi",
-  "found_one": "{{count}} ta operatsiya topildi · ma’lumotlar {{date}} holatiga",
-  "found_other": "{{count}} ta operatsiya topildi · ma’lumotlar {{date}} holatiga",
+  "found_one": "{{count}} ta operatsiya topildi",
+  "found_other": "{{count}} ta operatsiya topildi",
   "turnover": "{{sales}} ta muvaffaqiyatli, jami {{amount}}",
   "empty": "Operatsiyalar topilmadi",
   "periods": {
-    "today": "Bugun",
     "7": "7 kun",
     "30": "30 kun",
     "90": "90 kun",
+    "today": "Bugun",
     "custom": "O‘z davrim"
   },
   "filters": {

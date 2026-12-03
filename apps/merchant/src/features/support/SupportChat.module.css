@@ -5,10 +5,11 @@
   z-index: 60;
 }
 
+/* compact, so it covers as little of the page underneath as possible */
 .fab :global(.ant-btn) {
-  height: 52px;
-  padding-inline: 22px;
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--brand-primary) 40%, transparent);
+  height: 44px;
+  padding-inline: 18px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-primary) 35%, transparent);
 }
 
 .panel {

@@ -1,7 +1,6 @@
-import { MoreOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatPhone, useAction } from '@uzcard/ui';
-import { App, Button, Card, Dropdown, Flex, Table, Typography, type TableProps } from 'antd';
+import { formatPhone, RowActions, useAction } from '@uzcard/ui';
+import { Card, Flex, Table, Typography, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -27,7 +26,6 @@ export function MembersTab({
   setDrawer: (value: Member | 'new' | null) => void;
 }) {
   const { t } = useTranslation(['staff', 'ui']);
-  const { modal } = App.useApp();
   const merchantId = useMerchantId();
   const roleName = useRoleName();
   const members = useQuery(staffQueries.members(merchantId));
@@ -48,19 +46,9 @@ export function MembersTab({
   const run = (action: RowAction, member: Member) => {
     if (action === 'edit') return setDrawer(member);
     const done = { onSettled: () => setBusyId(null) };
-    const execute = () => {
-      setBusyId(member.id);
-      if (action === 'resend') resend.mutate(member, done);
-      else setBlocked.mutate({ member, blocked: action === 'block' }, done);
-    };
-    if (action !== 'block') return execute();
-    modal.confirm({
-      title: t('confirmBlock', { name: member.name }),
-      okText: t('actions.block'),
-      okButtonProps: { danger: true },
-      cancelText: t('ui:actions.cancel'),
-      onOk: execute,
-    });
+    setBusyId(member.id);
+    if (action === 'resend') resend.mutate(member, done);
+    else setBlocked.mutate({ member, blocked: action === 'block' }, done);
   };
 
   const columns: TableProps<Member>['columns'] = [
@@ -112,24 +100,19 @@ export function MembersTab({
       width: 64,
       render: (_, m) =>
         !m.isOwner && (
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items: ACTIONS[m.status].map((action) => ({
-                key: action,
-                label: t(`actions.${action}`),
-                danger: action === 'block',
-              })),
-              onClick: ({ key }) => run(key as RowAction, m),
-            }}
-          >
-            <Button
-              type="text"
-              icon={<MoreOutlined />}
-              loading={busyId === m.id}
-              aria-label={t('columns.actions')}
-            />
-          </Dropdown>
+          <RowActions<RowAction>
+            loading={busyId === m.id}
+            actions={ACTIONS[m.status].map((action) => ({
+              key: action,
+              label: t(`actions.${action}`),
+              danger: action === 'block',
+              confirm:
+                action === 'block'
+                  ? { title: t('confirmBlock', { name: m.name }), okText: t('actions.block') }
+                  : undefined,
+            }))}
+            onSelect={(action) => run(action, m)}
+          />
         ),
     },
   ];

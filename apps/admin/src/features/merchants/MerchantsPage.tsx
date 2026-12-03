@@ -19,8 +19,9 @@ const secondary = { fontSize: 12 } as const;
 function TerminalsCell({ terminals }: { terminals: MerchantListItem['terminals'] }) {
   const { t } = useTranslation('common');
   const issues = [
-    ['error', terminals.error],
-    ['rejected', terminals.rejected],
+    ['pending', terminals.pending, 'info'],
+    ['error', terminals.error, 'error'],
+    ['rejected', terminals.rejected, 'danger'],
   ] as const;
 
   return (
@@ -33,8 +34,8 @@ function TerminalsCell({ terminals }: { terminals: MerchantListItem['terminals']
         <Flex gap={4} wrap justify="end">
           {issues
             .filter(([, count]) => count > 0)
-            .map(([status, count]) => (
-              <Pill key={status} tone={status === 'error' ? 'error' : 'danger'} plain>
+            .map(([status, count, tone]) => (
+              <Pill key={status} tone={tone} plain>
                 {`${t(`status.terminal.${status}`)} · ${count}`}
               </Pill>
             ))}
@@ -120,7 +121,7 @@ export function MerchantsPage() {
       render: (products: MerchantListItem['products']) => (
         <Flex gap={4} wrap>
           {products.map((p) => (
-            <Pill key={p} tone="info" plain>
+            <Pill key={p} tone={p === 'islamic' ? 'info' : 'neutral'} plain>
               {t(`list.productShort.${p}`)}
             </Pill>
           ))}
@@ -142,7 +143,10 @@ export function MerchantsPage() {
             {t('list.offersUnsigned', { count })}
           </Pill>
         ) : (
-          <Typography.Text type="secondary">{t('list.offersSigned')}</Typography.Text>
+          // only the exceptions are highlighted; a signed row stays quiet
+          <Typography.Text type="secondary" aria-label={t('list.offersSigned')}>
+            —
+          </Typography.Text>
         ),
     },
     {

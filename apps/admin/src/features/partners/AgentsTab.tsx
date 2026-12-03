@@ -6,7 +6,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { partnerKeys, partnerQueries, partnersApi } from './api';
 import { CreateDrawer, PhoneField } from './components/CreateDrawer';
 import type { Agent, NewAgent } from './types';
-import { ConfirmButton, formatNumber, formatPhone, normalizePhone, useAction } from '@uzcard/ui';
+import { formatNumber, formatPhone, normalizePhone, RowActions, useAction } from '@uzcard/ui';
 
 interface Props {
   creating: boolean;
@@ -65,31 +65,41 @@ export function AgentsTab({ creating, onCloseCreate }: Props) {
     {
       key: 'actions',
       align: 'right',
+      width: 64,
       render: (_, agent) => {
         const blocking = agent.status === 'active';
         return (
-          <Flex gap={8} justify="flex-end" wrap>
-            <ConfirmButton
-              size="small"
-              disabled={!agent.lead}
-              confirm={t('agents.transferConfirm', { name: agent.name })}
-              description={t('agents.transferHint')}
-              loading={transfer.isPending && transfer.variables.id === agent.id}
-              onConfirm={() => transfer.mutate(agent)}
-            >
-              {t('agents.transfer')}
-            </ConfirmButton>
-            <ConfirmButton
-              size="small"
-              danger={blocking}
-              confirm={t(blocking ? 'agents.blockConfirm' : 'agents.unblockConfirm', { name: agent.name })}
-              description={blocking ? t('agents.blockHint') : undefined}
-              loading={toggle.isPending && toggle.variables.id === agent.id}
-              onConfirm={() => toggle.mutate({ id: agent.id, status: blocking ? 'blocked' : 'active' })}
-            >
-              {t(blocking ? 'agents.block' : 'agents.unblock')}
-            </ConfirmButton>
-          </Flex>
+          <RowActions
+            loading={
+              (transfer.isPending && transfer.variables.id === agent.id) ||
+              (toggle.isPending && toggle.variables.id === agent.id)
+            }
+            actions={[
+              {
+                key: 'transfer',
+                label: t('agents.transfer'),
+                disabled: !agent.lead,
+                confirm: {
+                  title: t('agents.transferConfirm', { name: agent.name }),
+                  description: t('agents.transferHint'),
+                },
+              },
+              {
+                key: 'toggle',
+                label: t(blocking ? 'agents.block' : 'agents.unblock'),
+                danger: blocking,
+                confirm: {
+                  title: t(blocking ? 'agents.blockConfirm' : 'agents.unblockConfirm', { name: agent.name }),
+                  description: blocking ? t('agents.blockHint') : undefined,
+                },
+              },
+            ]}
+            onSelect={(key) =>
+              key === 'transfer'
+                ? transfer.mutate(agent)
+                : toggle.mutate({ id: agent.id, status: blocking ? 'blocked' : 'active' })
+            }
+          />
         );
       },
     },

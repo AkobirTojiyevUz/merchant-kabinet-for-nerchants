@@ -18,6 +18,8 @@
 .nav {
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 /* Long labels (e.g. «Мой профиль и безопасность») wrap instead of being cut off. */
@@ -64,8 +66,11 @@
 }
 
 .banner {
-  padding: 16px 24px 0;
+  width: 100%;
   max-width: 1400px;
+  margin-inline: auto;
+  padding: 16px 24px 0;
+  box-sizing: border-box;
 }
 
 .banner:empty {

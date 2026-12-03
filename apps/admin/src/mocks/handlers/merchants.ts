@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import type { MerchantDetails, MerchantListItem, ReassignPayload } from '@/features/merchants/types';
 import { db, findMerchant, openApproval, writeAudit } from '../db';
 import { fail, includesText, paginate, secured } from '../http';
+import { terminalCounts } from '../seed';
 
 type IdParams = { id: string };
 
@@ -24,18 +25,10 @@ const toListItem = (m: MerchantDetails): MerchantListItem => ({
   unsignedOffers: m.unsignedOffers,
 });
 
-function withCounters(merchant: MerchantDetails): MerchantDetails {
-  const count = (status: string) => merchant.terminalList.filter((t) => t.status === status).length;
-  return {
-    ...merchant,
-    terminals: {
-      total: merchant.terminalList.length,
-      active: count('active'),
-      error: count('error'),
-      rejected: count('rejected'),
-    },
-  };
-}
+const withCounters = (merchant: MerchantDetails): MerchantDetails => ({
+  ...merchant,
+  terminals: terminalCounts(merchant.terminalList),
+});
 
 const EXACT_FILTERS: [param: string, read: (m: MerchantDetails) => string][] = [
   ['status', (m) => m.status],

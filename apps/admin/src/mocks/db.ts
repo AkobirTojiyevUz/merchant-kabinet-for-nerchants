@@ -5,7 +5,7 @@ import { createSeed, strip, type ApprovalRecord } from './seed';
 
 export { nextId, now, strip };
 
-const store = createStore('uzcard-admin.mock-db.v2', createSeed);
+const store = createStore('uzcard-admin.mock-db.v3', createSeed);
 
 /** Mock backend state; survives reloads and re-logins as another employee (four-eyes checks). */
 export const db = store.data;

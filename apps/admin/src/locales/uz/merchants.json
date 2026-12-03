@@ -55,7 +55,6 @@
       "status": "Holat va sabab",
       "action": "Amal"
     },
-    "legend": "Faol — muddatli to‘lovni qabul qiladi. Xato — whitelisting usuli javob bermadi, qayta urinish mumkin. Rad etilgan — MCC stop-ro‘yxatda. To‘xtatilgan — oferta muddatida imzolanmagan yoki bloklangan.",
     "retryDone": "Qayta urinish bajarildi · TID {{tid}} faol",
     "history": "Biriktirish tarixi",
     "connected": "Ulangan"

@@ -14,7 +14,7 @@
       "status": "Holat"
     },
     "noLead": "Tayinlanmagan",
-    "transfer": "Lidlarni topshirish",
+    "transfer": "Lidlarni rahbarga topshirish",
     "transferConfirm": "{{name}} agentining lidlari rahbarga topshirilsinmi?",
     "transferHint": "Rahbar ularni jamoa agentlari o‘rtasida taqsimlaydi.",
     "transferred": "{{name}} agentining lidlari taqsimlash uchun rahbarga topshirildi",
