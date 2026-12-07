@@ -42,6 +42,8 @@ export interface RegistrationSession {
     email: string;
     login: string;
     logoLabel: string | null;
+    /** Subcategory suggested from the terminals' MCC in processing; empty when unknown. */
+    category: string;
   };
   agent: AgentPreparation | null;
   registeredAt: ISODate | null;
@@ -59,6 +61,7 @@ export interface Tariff {
 
 export interface RegistrationForm {
   name: string;
+  category: string;
   phone: string;
   email: string;
   login: string;
@@ -71,6 +74,7 @@ export interface RegistrationForm {
 
 export interface CompletePayload {
   name: string;
+  category: string;
   phone: string;
   email: string;
   login: string;

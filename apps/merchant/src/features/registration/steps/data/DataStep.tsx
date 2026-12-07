@@ -93,6 +93,7 @@ export function DataStep({ session, onRegistered }: Props) {
   const complete = useAction((v: RegistrationForm) =>
     registrationApi.complete(session.id, {
       name: v.name?.trim() ?? session.prefill.name,
+      category: v.category ?? session.prefill.category,
       phone: normalizePhone(v.phone ?? session.prefill.phone),
       email: v.email ?? '',
       login: v.login ?? defaultLogin(session.head),
@@ -117,6 +118,7 @@ export function DataStep({ session, onRegistered }: Props) {
       requiredMark={false}
       initialValues={{
         name: session.prefill.name,
+        category: session.prefill.category || undefined,
         phone: session.prefill.phone ? formatPhone(session.prefill.phone) : '+998 ',
         email: session.prefill.email,
         login: session.prefill.login || defaultLogin(session.head),

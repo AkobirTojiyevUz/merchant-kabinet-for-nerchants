@@ -19,7 +19,7 @@ import {
   type UserRecord,
 } from './seed';
 
-const store = createStore('uzcard-merchant.mock-core.v4', createCoreSeed);
+const store = createStore('uzcard-merchant.mock-core.v5', createCoreSeed);
 
 /** Shared mock backend state: users, entities, staff, branches, terminals, offers, notifications. */
 export const db = store.data;

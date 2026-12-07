@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { REGIONS, type Region } from '@/shared/types/domain';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { partnerKeys, partnerQueries, partnersApi } from './api';
-import { CreateDrawer, PhoneField } from './components/CreateDrawer';
+import { FormDrawer } from '@/shared/ui/FormDrawer';
+import { PhoneField } from './components/PhoneField';
 import type { Agent, NewAgent } from './types';
 import { formatNumber, formatPhone, normalizePhone, RowActions, useAction } from '@uzcard/ui';
 
@@ -125,7 +126,7 @@ export function AgentsTab({ creating, onCloseCreate }: Props) {
         />
       </Card>
 
-      <CreateDrawer<NewAgent>
+      <FormDrawer<NewAgent>
         open={creating}
         title={t('agents.create')}
         submitText={t('agents.submit')}
@@ -146,7 +147,7 @@ export function AgentsTab({ creating, onCloseCreate }: Props) {
         <Form.Item name="region" label={t('ui:form.region')} initialValue={REGIONS[0]}>
           <Select options={REGIONS.map((r) => ({ value: r, label: t(`common:region.${r}`) }))} />
         </Form.Item>
-      </CreateDrawer>
+      </FormDrawer>
     </>
   );
 }

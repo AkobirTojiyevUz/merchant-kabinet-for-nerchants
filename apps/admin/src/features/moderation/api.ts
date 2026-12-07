@@ -1,11 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { LocalizedText } from '@/features/dictionaries/types';
 import type { ModerationCard, RejectReason } from './types';
-import { unwrap } from '@uzcard/ui';
+import { unwrap, type LocalizedName } from '@uzcard/ui';
 import { http } from '@/shared/api';
 
-/** Queue entry as served by the API: the category is resolved server-side. */
-export type ModerationItem = ModerationCard & { category: LocalizedText };
+/** Queue entry as served by the API: the subcategory name is resolved server-side. */
+export type ModerationItem = ModerationCard & { categoryName: LocalizedName };
 
 export const moderationApi = {
   queue: () => unwrap(http.get<ModerationItem[]>('/moderation/queue')),

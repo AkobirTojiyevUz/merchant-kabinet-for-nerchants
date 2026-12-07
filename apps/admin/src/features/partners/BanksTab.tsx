@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { partnerKeys, partnerQueries, partnersApi } from './api';
-import { CreateDrawer, PhoneField } from './components/CreateDrawer';
+import { FormDrawer } from '@/shared/ui/FormDrawer';
+import { PhoneField } from './components/PhoneField';
 import type { Bank, NewBank } from './types';
 import { FileField, formatNumber, formatPhone, normalizePhone, useAction } from '@uzcard/ui';
 
@@ -73,7 +74,7 @@ export function BanksTab({ creating, onCloseCreate }: Props) {
         />
       </Card>
 
-      <CreateDrawer<NewBank>
+      <FormDrawer<NewBank>
         open={creating}
         title={t('banks.create')}
         submitText={t('banks.submit')}
@@ -108,7 +109,7 @@ export function BanksTab({ creating, onCloseCreate }: Props) {
           />
         </Form.Item>
         <PhoneField name="adminPhone" label={t('banks.adminPhone')} />
-      </CreateDrawer>
+      </FormDrawer>
     </>
   );
 }

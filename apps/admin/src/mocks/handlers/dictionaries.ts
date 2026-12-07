@@ -1,6 +1,20 @@
+import {
+  CATEGORY_ACCEPTANCE,
+  CATEGORY_INSTALLMENT,
+  CATEGORY_RISKS,
+  findSubcategory,
+  type MerchantSubcategory,
+} from '@uzcard/ui';
 import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
-import type { LocalizedText, MccEntry, NotificationEvent, OfferVersion } from '@/features/dictionaries/types';
+import type {
+  LocalizedText,
+  MccEntry,
+  NewSubcategory,
+  NotificationEvent,
+  OfferVersion,
+  SubcategoryInput,
+} from '@/features/dictionaries/types';
 import type { OfferDocument } from '@/shared/types/domain';
 import { db, nextId, now, openApproval, writeAudit } from '../db';
 import { textField } from '../http';
@@ -14,6 +28,26 @@ const DOCUMENT_TITLE: Record<OfferDocument, string> = {
 };
 
 const placeholdersIn = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+
+const SLUG = /^[a-z][a-z0-9_]*$/;
+const INVALID = { ru: 'Проверьте поля формы', uz: 'Forma maydonlarini tekshiring' };
+
+const usage = (key: string) => db.merchants.filter((m) => m.category === key).length;
+const withUsage = (subcategory: MerchantSubcategory) => ({
+  ...subcategory,
+  merchants: usage(subcategory.key),
+});
+
+function validSubcategory(input: SubcategoryInput) {
+  return (
+    !!input.name?.ru?.trim() &&
+    !!input.name?.uz?.trim() &&
+    /^\d{4}$/.test(input.mcc ?? '') &&
+    CATEGORY_RISKS.includes(input.risk) &&
+    CATEGORY_ACCEPTANCE.includes(input.acceptance) &&
+    CATEGORY_INSTALLMENT.includes(input.installment)
+  );
+}
 
 export const dictionaryHandlers = [
   secured.get<{ document: OfferDocument }>('/offers/:document/versions', 'dictionaries.view', ({ params }) =>
@@ -114,38 +148,68 @@ export const dictionaryHandlers = [
     },
   ),
 
-  secured.get('/merchant-categories', 'dictionaries.view', () => HttpResponse.json(db.categories)),
+  secured.get('/merchant-categories', 'dictionaries.view', () =>
+    HttpResponse.json(
+      db.categories.map((group) => ({ ...group, subcategories: group.subcategories.map(withUsage) })),
+    ),
+  ),
 
-  secured.post('/merchant-categories', 'dictionaries.manage', async ({ request }) => {
-    const { name } = (await request.json()) as { name: LocalizedText };
-    if (!name?.ru?.trim() || !name?.uz?.trim()) {
-      return fail(
-        422,
-        'validation',
-        say(request, { ru: 'Укажите оба названия', uz: 'Ikkala nomni ham kiriting' }),
-      );
+  secured.post('/merchant-categories', 'dictionaries.manage', async ({ request, user: { actor } }) => {
+    const { group: groupKey, slug, ...input } = (await request.json()) as NewSubcategory;
+    const group = db.categories.find((g) => g.key === groupKey);
+    const key = `${groupKey}.${slug}`;
+    if (!group || !SLUG.test(slug) || !validSubcategory(input)) {
+      return fail(422, 'validation', say(request, INVALID));
     }
-    const category = { id: nextId('c'), name: { ru: name.ru.trim(), uz: name.uz.trim() }, merchants: 0 };
-    db.categories.push(category);
-    return HttpResponse.json(category, { status: 201 });
-  }),
-
-  secured.delete<{ id: string }>('/merchant-categories/:id', 'dictionaries.manage', ({ params, request }) => {
-    const category = db.categories.find((c) => c.id === params.id);
-    if (!category) return fail(404, 'not_found', 'Category not found');
-    if (category.merchants > 0) {
+    if (findSubcategory(db.categories, key)) {
       return fail(
         409,
-        'category_in_use',
-        say(request, {
-          ru: 'В категории есть мерчанты — удалить нельзя',
-          uz: 'Toifada merchantlar bor — o‘chirib bo‘lmaydi',
-        }),
+        'key_exists',
+        say(request, { ru: 'Такой ключ уже есть', uz: 'Bunday kalit allaqachon bor' }),
       );
     }
-    db.categories = db.categories.filter((c) => c.id !== params.id);
-    return new HttpResponse(null, { status: 204 });
+    const last = Math.max(0, ...group.subcategories.map((s) => Number(s.code.split('.')[1])));
+    const subcategory = { ...input, key, code: `${group.code}.${String(last + 1).padStart(2, '0')}` };
+    group.subcategories.push(subcategory);
+    writeAudit(actor, 'category_added', `${subcategory.code} ${input.name.ru}`);
+    return HttpResponse.json(withUsage(subcategory), { status: 201 });
   }),
+
+  secured.put<{ key: string }>(
+    '/merchant-categories/:key',
+    'dictionaries.manage',
+    async ({ params, request, user: { actor } }) => {
+      const found = findSubcategory(db.categories, params.key);
+      if (!found) return fail(404, 'not_found', 'Subcategory not found');
+      const input = (await request.json()) as SubcategoryInput;
+      if (!validSubcategory(input)) return fail(422, 'validation', say(request, INVALID));
+      Object.assign(found.subcategory, input);
+      writeAudit(actor, 'category_updated', `${found.subcategory.code} ${input.name.ru}`);
+      return HttpResponse.json(withUsage(found.subcategory));
+    },
+  ),
+
+  secured.delete<{ key: string }>(
+    '/merchant-categories/:key',
+    'dictionaries.manage',
+    ({ params, request, user: { actor } }) => {
+      const found = findSubcategory(db.categories, params.key);
+      if (!found) return fail(404, 'not_found', 'Subcategory not found');
+      if (usage(params.key) > 0) {
+        return fail(
+          409,
+          'category_in_use',
+          say(request, {
+            ru: 'В подкатегории есть мерчанты — удалить нельзя',
+            uz: 'Subkategoriyada merchantlar bor — o‘chirib bo‘lmaydi',
+          }),
+        );
+      }
+      found.group.subcategories = found.group.subcategories.filter((s) => s.key !== params.key);
+      writeAudit(actor, 'category_removed', `${found.subcategory.code} ${found.subcategory.name.ru}`);
+      return new HttpResponse(null, { status: 204 });
+    },
+  ),
 
   secured.get('/notification-templates', 'dictionaries.view', () => HttpResponse.json(db.templates)),
 

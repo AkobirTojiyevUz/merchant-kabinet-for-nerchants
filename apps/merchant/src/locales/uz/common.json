@@ -151,5 +151,9 @@
     "notInstalled": "E-IMZO topilmadi. E-IMZO’ni o‘rnating va sahifani yangilang.",
     "noKey": "Tashkilot ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
     "onlyOwner": "Faqat egasi o‘z ERI kaliti bilan imzolaydi."
+  },
+  "categoryPicker": {
+    "placeholder": "Kategoriya va subkategoriyani tanlang",
+    "forbidden": "qabul taqiqlangan"
   }
 }

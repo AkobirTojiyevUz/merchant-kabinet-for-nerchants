@@ -4,7 +4,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { formatDate, initials, PageHeader, useAction, type LanguageCode as Language } from '@uzcard/ui';
+import { formatDate, initials, PageHeader, useAction, useLocalizedName } from '@uzcard/ui';
 import { moderationApi, moderationKeys, moderationQueries, type ModerationItem } from './api';
 import { REJECT_REASONS, type RejectReason } from './types';
 import styles from './ModerationPage.module.css';
@@ -21,7 +21,8 @@ function useWaitingTime() {
 }
 
 function ReviewCard({ item }: { item: ModerationItem }) {
-  const { t, i18n } = useTranslation('moderation');
+  const { t } = useTranslation('moderation');
+  const localized = useLocalizedName();
   const [reason, setReason] = useState<RejectReason>();
   const invalidate = [moderationKeys.all, ['navigation']] as const;
   const approve = useAction(moderationApi.approve, { invalidate, success: t('approved') });
@@ -40,7 +41,7 @@ function ReviewCard({ item }: { item: ModerationItem }) {
           </Typography.Title>
           <Typography.Text type="secondary">
             <Link to={`/merchants/${item.merchantId}`}>{item.legalName}</Link>
-            {` · ${item.category[i18n.resolvedLanguage as Language] ?? item.category.ru}`}
+            {` · ${localized(item.categoryName)}`}
           </Typography.Text>
         </Flex>
       </Flex>

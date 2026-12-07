@@ -1,17 +1,18 @@
-import { fail } from '@uzcard/mock-kit';
+import { fail, merchantCategoryCatalog } from '@uzcard/mock-kit';
+import { findSubcategory } from '@uzcard/ui';
 import { HttpResponse } from 'msw';
-import type { Category, Material, MerchantProfile, ProfileInput } from '@/features/profile/api';
-import { branchView, db, merchantRoute, secured } from '../core/db';
+import type { Material, MerchantProfile, ProfileInput } from '@/features/profile/api';
+import { branchView, db, merchantRoute, open, secured } from '../core/db';
 import type { MerchantRecord } from '../core/seed';
 import { pdfResponse } from './documents';
 
-const CATEGORIES: Category[] = [
-  { id: 'electronics', name: { ru: 'Электроника и техника', uz: 'Elektronika va texnika' } },
-  { id: 'clothing', name: { ru: 'Одежда и обувь', uz: 'Kiyim va poyabzal' } },
-  { id: 'furniture', name: { ru: 'Мебель', uz: 'Mebel' } },
-  { id: 'grocery', name: { ru: 'Продукты', uz: 'Oziq-ovqat' } },
-  { id: 'beauty', name: { ru: 'Красота и здоровье', uz: 'Go‘zallik va salomatlik' } },
-];
+const CATEGORIES = merchantCategoryCatalog();
+
+/** A merchant may pick any subcategory whose acceptance is not closed. */
+export function selectableCategory(key: string) {
+  const found = findSubcategory(CATEGORIES, key);
+  return !!found && found.subcategory.acceptance !== 'forbidden';
+}
 
 const MATERIALS: Material[] = [
   { id: 'entranceSticker', format: 'A5' },
@@ -44,7 +45,8 @@ export const profileHandlers = [
   merchantRoute('put', '/profile', { permission: 'profile' }, async ({ request, merchant }) => {
     const input = (await request.json()) as ProfileInput;
     if (!input.tradeName?.trim()) return fail(422, 'invalid', 'Trade name required');
-    if (!CATEGORIES.some((c) => c.id === input.category)) return fail(422, 'invalid', 'Unknown category');
+    if (!selectableCategory(input.category))
+      return fail(422, 'invalid_category', 'Unknown or closed category');
     Object.assign(merchant, {
       tradeName: input.tradeName.trim(),
       category: input.category,
@@ -64,7 +66,7 @@ export const profileHandlers = [
     return HttpResponse.json(merchant.logo);
   }),
 
-  secured.get('/categories', null, () => HttpResponse.json(CATEGORIES)),
+  open.get('/merchant-categories', () => HttpResponse.json(CATEGORIES)),
 
   secured.get('/materials', null, () => HttpResponse.json(MATERIALS)),
 

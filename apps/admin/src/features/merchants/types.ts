@@ -1,3 +1,4 @@
+import type { MerchantSubcategory } from '@uzcard/ui';
 import type { Approval } from '@/features/approvals/types';
 import type { Channel, ISODate, OfferDocument, PageQuery, ProductCode, Region } from '@/shared/types/domain';
 
@@ -65,6 +66,8 @@ export interface ChannelEvent {
 }
 
 export interface MerchantDetails extends MerchantListItem {
+  /** Subcategory key from «Категории мерчантов», e.g. `electronics.mobile_phones`. */
+  category: string;
   director: string;
   phone: string;
   registeredAt: ISODate;
@@ -73,6 +76,9 @@ export interface MerchantDetails extends MerchantListItem {
   channelHistory: ChannelEvent[];
   pendingApproval: Approval | null;
 }
+
+/** Detail as served: the stored subcategory key comes resolved to its catalogue entry. */
+export type MerchantWithCategory = MerchantDetails & { subcategory: MerchantSubcategory | null };
 
 export interface MerchantFilters extends PageQuery {
   search?: string;

@@ -13,7 +13,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { profileQueries } from '@/features/profile/api';
-import { useCategoryName } from '@/features/profile/useCategoryName';
+import { useSubcategory } from '@/shared/categories/api';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import type { Branch } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -70,7 +70,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   const [params] = useSearchParams();
   const { merchant, refreshContext } = useSession();
   const labels = useBranchLabels();
-  const categoryName = useCategoryName();
+  const subcategory = useSubcategory();
   const profile = useQuery(profileQueries.profile(merchantId));
   const siblings = useQuery(branchQueries.list(merchantId, { filter: 'all' }));
   const draft = useDraftDefaults(options);
@@ -163,7 +163,9 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                         disabled
                         value={
                           profile.data
-                            ? t('form.categoryFromCard', { category: categoryName(profile.data.category) })
+                            ? t('form.categoryFromCard', {
+                                category: subcategory(profile.data.category)?.name ?? '—',
+                              })
                             : ''
                         }
                       />

@@ -41,6 +41,7 @@
     "pendingBody": "Причина: «{{reason}}». Создал: {{author}}, {{date}}.",
     "profile": "Профиль",
     "inn": "ИНН",
+    "category": "Категория",
     "director": "Руководитель",
     "phone": "Телефон",
     "region": "Регион",

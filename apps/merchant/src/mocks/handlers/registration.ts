@@ -13,6 +13,7 @@ import type {
 import type { SystemRole } from '@/shared/types/domain';
 import { db, open } from '../core/db';
 import { DEMO_CERTIFICATES } from '../eds';
+import { selectableCategory } from './profile';
 
 const IPOTEKA = 'Ипотека банк';
 const KAPITAL = 'Капиталбанк';
@@ -26,9 +27,17 @@ const term = (tid: string, address: string, bank: string, eligible = true): Proc
 /** What processing and Uzcard already know about each demo INN. */
 const PROFILES: Record<
   string,
-  { tag?: KeyTag; terminals: ProcessingTerminal[]; agent?: AgentPreparation; email?: string }
+  {
+    tag?: KeyTag;
+    terminals: ProcessingTerminal[];
+    agent?: AgentPreparation;
+    email?: string;
+    /** Subcategory matching the MCC processing has for these terminals. */
+    category?: string;
+  }
 > = {
   '301234567': {
+    category: 'electronics.electronics',
     terminals: [
       term('10000101', 'Бунёдкор, 5', IPOTEKA),
       term('10000102', 'Бунёдкор, 5', IPOTEKA),
@@ -39,6 +48,7 @@ const PROFILES: Record<
     ],
   },
   '301234568': {
+    category: 'groceries.supermarkets',
     terminals: [
       term('60000101', 'Шайхантахур, 21', IPOTEKA),
       term('60000102', 'Шайхантахур, 21', IPOTEKA),
@@ -49,6 +59,7 @@ const PROFILES: Record<
   '305900114': {
     tag: 'agent',
     email: 'info@oilamebel.uz',
+    category: 'home_and_garden.furniture',
     terminals: [
       term('40000101', 'Мирабад, 12', IPOTEKA),
       term('40000102', 'Мирабад, 12', IPOTEKA),
@@ -67,6 +78,7 @@ const PROFILES: Record<
   },
   '306111222': {
     tag: 'islamic',
+    category: 'apparel.clothing',
     terminals: [
       term('50000101', 'Фергана, Мустакиллик, 4', KAPITAL),
       term('50000102', 'Фергана, Мустакиллик, 4', KAPITAL),
@@ -150,7 +162,7 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
     legalName: legal,
     inn: session.inn,
     tradeName: body.name,
-    category: 'electronics',
+    category: body.category,
     site: null,
     email: body.email || null,
     phone: body.phone,
@@ -291,6 +303,7 @@ export const registrationHandlers = [
         email: profile?.email ?? '',
         login: '',
         logoLabel: agent ? 'OM' : null,
+        category: profile?.category ?? '',
       },
       agent,
       registeredAt: null,
@@ -356,6 +369,8 @@ export const registrationHandlers = [
       if (nameTaken(body.name)) return fail(409, 'name_taken', 'Name is taken');
       if (loginTaken(body.login)) return fail(409, 'login_taken', 'Login is taken');
     }
+    if (!selectableCategory(body.category))
+      return fail(422, 'invalid_category', 'Unknown or closed category');
     if (!body.acceptedOffers.includes('platform'))
       return fail(422, 'offers_not_accepted', 'Offers must be accepted');
 

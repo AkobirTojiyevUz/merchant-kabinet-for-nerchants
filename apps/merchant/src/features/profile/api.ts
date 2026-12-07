@@ -2,19 +2,10 @@ import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
 import { http, merchantPath } from '@/shared/api';
 
-export interface LocalizedName {
-  ru: string;
-  uz: string;
-}
-
-export interface Category {
-  id: string;
-  name: LocalizedName;
-}
-
 export interface MerchantProfile {
   legalName: string;
   tradeName: string;
+  /** Subcategory key from «Категории мерчантов». */
   category: string;
   site: string | null;
   email: string | null;
@@ -40,7 +31,6 @@ export const profileApi = {
     form.append('file', file);
     return unwrap(http.post<MerchantProfile['logo']>(merchantPath(m, '/profile/logo'), form));
   },
-  categories: () => unwrap(http.get<Category[]>('/categories')),
   materials: () => unwrap(http.get<Material[]>('/materials')),
 };
 
@@ -51,8 +41,6 @@ export const profileKeys = {
 export const profileQueries = {
   profile: (m: string) =>
     queryOptions({ queryKey: profileKeys.profile(m), queryFn: () => profileApi.get(m) }),
-  categories: () =>
-    queryOptions({ queryKey: ['categories'], queryFn: profileApi.categories, staleTime: 30 * 60_000 }),
   materials: () =>
     queryOptions({ queryKey: ['materials'], queryFn: profileApi.materials, staleTime: 30 * 60_000 }),
 };

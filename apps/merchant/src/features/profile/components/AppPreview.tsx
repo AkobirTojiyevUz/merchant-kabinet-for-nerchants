@@ -3,13 +3,13 @@ import { Avatar, Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Pill } from '@/shared/ui/StatusBadge';
 import type { MerchantProfile } from '../api';
-import { useCategoryName } from '../useCategoryName';
+import { useSubcategory } from '@/shared/categories/api';
 import styles from './AppPreview.module.css';
 
 /** How the merchant card looks to buyers in the UZCARD app. */
 export function AppPreview({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation('profile');
-  const categoryName = useCategoryName();
+  const subcategory = useSubcategory();
   const logo = profile.logo.status === 'ok' ? profile.logo.url : null;
 
   return (
@@ -22,7 +22,7 @@ export function AppPreview({ profile }: { profile: MerchantProfile }) {
           <Flex vertical>
             <Typography.Text strong>{profile.tradeName}</Typography.Text>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {categoryName(profile.category)}
+              {subcategory(profile.category)?.name}
             </Typography.Text>
           </Flex>
         </Flex>

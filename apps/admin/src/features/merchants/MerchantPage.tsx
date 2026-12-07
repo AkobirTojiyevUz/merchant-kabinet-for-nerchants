@@ -8,8 +8,9 @@ import type { ProductCode } from '@/shared/types/domain';
 import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
 import { merchantKeys, merchantQueries, merchantsApi } from './api';
 import { useBindingLabel, useTerminalReason } from './labels';
-import type { MerchantDetails, Terminal } from './types';
+import type { MerchantDetails, MerchantWithCategory, Terminal } from './types';
 import {
+  CategoryPolicy,
   formatDate,
   formatInn,
   formatPhone,
@@ -17,6 +18,7 @@ import {
   QueryState,
   ReasonModal,
   useAction,
+  useLocalizedName,
 } from '@uzcard/ui';
 
 const ALL_PRODUCTS: ProductCode[] = ['uzcard', 'islamic'];
@@ -46,8 +48,10 @@ function PendingBanner({ merchant }: { merchant: MerchantDetails }) {
   );
 }
 
-function ProfileCard({ merchant }: { merchant: MerchantDetails }) {
+function ProfileCard({ merchant }: { merchant: MerchantWithCategory }) {
   const { t } = useTranslation(['merchants', 'common', 'ui']);
+  const localized = useLocalizedName();
+  const { subcategory } = merchant;
 
   return (
     <Card title={t('detail.profile')}>
@@ -59,6 +63,20 @@ function ProfileCard({ merchant }: { merchant: MerchantDetails }) {
             key: 'inn',
             label: t('detail.inn'),
             children: <span className="mono">{formatInn(merchant.inn)}</span>,
+          },
+          {
+            key: 'category',
+            label: t('detail.category'),
+            children: subcategory ? (
+              <Flex gap={6} wrap align="center">
+                <span>{`${localized(subcategory.name)} · MCC ${subcategory.mcc}`}</span>
+                {subcategory.acceptance !== 'allowed' && (
+                  <CategoryPolicy kind="acceptance" value={subcategory.acceptance} />
+                )}
+              </Flex>
+            ) : (
+              '—'
+            ),
           },
           { key: 'director', label: t('detail.director'), children: merchant.director },
           { key: 'phone', label: t('detail.phone'), children: formatPhone(merchant.phone) },
@@ -212,7 +230,7 @@ function TerminalsCard({ merchant }: { merchant: MerchantDetails }) {
   );
 }
 
-function MerchantView({ merchant }: { merchant: MerchantDetails }) {
+function MerchantView({ merchant }: { merchant: MerchantWithCategory }) {
   const { t } = useTranslation(['merchants', 'common', 'ui']);
   const { can } = useAuth();
   const navigate = useNavigate();

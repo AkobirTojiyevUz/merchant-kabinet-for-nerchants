@@ -7,6 +7,8 @@ import {
   type PathParams,
 } from 'msw';
 
+export { merchantCategoryCatalog } from './merchantCategories';
+
 export interface Paginated<T> {
   items: T[];
   total: number;

@@ -1,3 +1,4 @@
+import { findSubcategory } from '@uzcard/ui';
 import { HttpResponse } from 'msw';
 import { REJECT_REASONS, type RejectReason } from '@/features/moderation/types';
 import { db, writeAudit } from '../db';
@@ -6,6 +7,8 @@ import { fail, secured } from '../http';
 type IdParams = { id: string };
 
 const UNKNOWN_CATEGORY = { ru: '—', uz: '—' };
+const categoryName = (key: string) =>
+  findSubcategory(db.categories, key)?.subcategory.name ?? UNKNOWN_CATEGORY;
 
 function take(id: string) {
   const card = db.moderation.find((c) => c.id === id);
@@ -15,12 +18,7 @@ function take(id: string) {
 
 export const moderationHandlers = [
   secured.get('/moderation/queue', 'moderation.manage', () =>
-    HttpResponse.json(
-      db.moderation.map((card) => ({
-        ...card,
-        category: db.categories.find((c) => c.id === card.categoryId)?.name ?? UNKNOWN_CATEGORY,
-      })),
-    ),
+    HttpResponse.json(db.moderation.map((card) => ({ ...card, categoryName: categoryName(card.category) }))),
   ),
 
   secured.post<IdParams>('/moderation/:id/approve', 'moderation.manage', ({ params, user: { actor } }) => {

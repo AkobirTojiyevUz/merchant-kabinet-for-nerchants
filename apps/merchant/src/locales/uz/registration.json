@@ -167,10 +167,15 @@
       "wrongType": "PNG, JPG yoki SVG kerak",
       "tooBig": "Fayl 2 MB dan katta"
     },
-    "afterRegistration": "Filiallar, terminallarni ulash va xodimlar — ro‘yxatdan o‘tgandan keyin, kabinetdagi chek-list bo‘yicha."
+    "afterRegistration": "Filiallar, terminallarni ulash va xodimlar — ro‘yxatdan o‘tgandan keyin, kabinetdagi chek-list bo‘yicha.",
+    "category": {
+      "label": "Faoliyat turi",
+      "suggested": "Protsessing ma’lumotlari bo‘yicha tanladik — tekshiring"
+    }
   },
   "missing": {
     "name": "nom",
+    "category": "faoliyat turi",
     "phone": "telefon",
     "email": "e-mail",
     "credentials": "login va parol"

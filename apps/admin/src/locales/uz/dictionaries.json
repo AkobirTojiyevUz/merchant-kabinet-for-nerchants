@@ -65,17 +65,46 @@
     "removed": "MCC {{code}} stop-ro‘yxatdan o‘chirildi"
   },
   "categories": {
+    "search": "Nomi, MCC yoki kalit",
+    "allGroups": "Barcha kategoriyalar",
+    "acceptanceAll": "Hammasi",
+    "rule": "Merchant subkategoriyani tanlaydi — MCC avtomatik qo‘yiladi. «Tekshiruv talab qilinadi» — ulanishda litsenziya yoki biznes-model tavsifini so‘raymiz.",
+    "add": "Subkategoriya",
+    "edit": "O‘zgartirish",
+    "empty": "Hech narsa topilmadi",
     "columns": {
-      "ru": "Nomi (RU)",
-      "uz": "Nomi (O‘Z)",
+      "group": "Kategoriya",
+      "subcategory": "Subkategoriya",
+      "mcc": "MCC",
+      "risk": "Xavf",
+      "acceptance": "Qabul",
+      "installment": "Muddatli to‘lov",
       "merchants": "Merchantlar"
     },
-    "nameRu": "Ruscha nomi",
-    "nameUz": "O‘zbekcha nomi",
-    "added": "Toifa qo‘shildi",
-    "removeConfirm": "«{{name}}» toifasi o‘chirilsinmi?",
-    "inUse": "Toifada merchantlar bor — o‘chirib bo‘lmaydi",
-    "removed": "Toifa o‘chirildi"
+    "installmentHint": "12 oygacha — oddiy muddatli to‘lov. Qisqa — kichik xaridlar uchun 30 kunda 4 ta to‘lov. Mavjud emas — 294-son qaror taqiqi, majburiy va muntazam to‘lovlar.",
+    "form": {
+      "createTitle": "Yangi subkategoriya",
+      "editTitle": "{{code}} · {{name}}",
+      "group": "Kategoriya",
+      "slug": "Kalit (API)",
+      "slugHint": "Lotin harflari, raqamlar va «_». Yaratilgach o‘zgarmaydi.",
+      "slugInvalid": "Faqat lotin harflari, raqamlar va «_», harf bilan boshlansin",
+      "key": "Kalit (API)",
+      "nameRu": "Nomi (RU)",
+      "nameUz": "Nomi (O‘Z)",
+      "mcc": "MCC",
+      "mccInvalid": "Aynan 4 ta raqam",
+      "risk": "Xavf",
+      "acceptance": "Qabul holati",
+      "installment": "Muddatli to‘lov",
+      "examples": "Merchant misollari",
+      "forbiddenInUse": "Subkategoriyada merchantlar: {{count}}. Saqlangach, ular uchun yangi ulanishlar imkonsiz bo‘ladi."
+    },
+    "added": "Subkategoriya qo‘shildi",
+    "updated": "Subkategoriya saqlandi",
+    "removeConfirm": "«{{name}}» subkategoriyasini o‘chirasizmi?",
+    "inUse": "Merchantlar bor — o‘chirib bo‘lmaydi",
+    "removed": "Subkategoriya o‘chirildi"
   },
   "templates": {
     "events": {

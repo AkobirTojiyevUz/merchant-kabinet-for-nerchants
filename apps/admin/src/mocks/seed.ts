@@ -1,12 +1,7 @@
 import dayjs from 'dayjs';
 import type { Approval } from '@/features/approvals/types';
-import type {
-  MccEntry,
-  MerchantCategory,
-  NotificationTemplate,
-  OfferVersion,
-  Product,
-} from '@/features/dictionaries/types';
+import { merchantCategoryCatalog } from '@uzcard/mock-kit';
+import type { MccEntry, NotificationTemplate, OfferVersion, Product } from '@/features/dictionaries/types';
 import type { FunnelStageCode, StuckReason } from '@/features/funnel/types';
 import type {
   ChannelBinding,
@@ -155,22 +150,29 @@ const activeBanks = banks.filter((b) => b.status === 'active');
 
 /* ───────────── catalogue ───────────── */
 
-const CATEGORY_NAMES: [id: string, ru: string, uz: string, suffixes: string[]][] = [
-  ['c1', 'Электроника и техника', 'Elektronika va texnika', ['Electronics', 'Phone', 'Digital']],
-  ['c2', 'Одежда и обувь', 'Kiyim va poyabzal', ['Textile', 'Shoes', 'Style']],
-  ['c3', 'Мебель', 'Mebel', ['Mebel', 'Home']],
-  ['c4', 'Продукты', 'Oziq-ovqat', ['Market', 'Food']],
-  ['c5', 'Красота и здоровье', 'Go‘zallik va salomatlik', ['Beauty']],
-  ['c6', 'Оптика', 'Optika', ['Optika']],
-  ['c7', 'Автотовары', 'Avtotovarlar', ['Avto']],
-  ['c8', 'Аптеки', 'Dorixonalar', ['Farm']],
-  ['c9', 'Спорт и отдых', 'Sport va dam olish', ['Sport']],
-  ['c10', 'Строительство и ремонт', 'Qurilish va ta’mir', ['Stroy']],
-  ['c11', 'Детские товары', 'Bolalar tovarlari', ['Kids']],
+/** Trade-name endings of generated merchants and the subcategory each one implies. */
+const SUFFIX_CATEGORY: [suffix: string, subcategory: string][] = [
+  ['Electronics', 'electronics.electronics'],
+  ['Phone', 'electronics.mobile_phones'],
+  ['Digital', 'electronics.computers_and_software'],
+  ['Textile', 'apparel.clothing'],
+  ['Shoes', 'apparel.shoes'],
+  ['Style', 'apparel.bags_and_accessories'],
+  ['Mebel', 'home_and_garden.furniture'],
+  ['Home', 'home_and_garden.home_goods'],
+  ['Market', 'groceries.supermarkets'],
+  ['Food', 'fast_food.fast_food'],
+  ['Beauty', 'health_and_beauty.beauty_salons'],
+  ['Optika', 'health_and_beauty.optics'],
+  ['Avto', 'auto_and_transport.auto_parts'],
+  ['Farm', 'health_and_beauty.pharmacies'],
+  ['Sport', 'entertainment_and_sport.sporting_goods'],
+  ['Stroy', 'home_and_garden.building_materials'],
+  ['Kids', 'apparel.baby_goods'],
 ];
 
 const categoryOf = (tradeName: string) =>
-  CATEGORY_NAMES.find(([, , , suffixes]) => suffixes.some((s) => tradeName.endsWith(s)))?.[0] ?? 'c1';
+  SUFFIX_CATEGORY.find(([suffix]) => tradeName.endsWith(suffix))?.[1] ?? 'electronics.electronics';
 
 const PREFIXES = [
   'Baraka',
@@ -190,7 +192,7 @@ const PREFIXES = [
   'Shodlik',
   'Saodat',
 ];
-const SUFFIXES = CATEGORY_NAMES.flatMap(([, , , suffixes]) => suffixes);
+const SUFFIXES = SUFFIX_CATEGORY.map(([suffix]) => suffix);
 
 const TRADE_NAMES = [
   'Пример Савдо',
@@ -356,6 +358,7 @@ function buildMerchant(entry: PipelineEntry, index: number): MerchantDetails {
     name: `${legalForm} «${entry.name}»`,
     inn: String(index === 0 ? 301_234_567 : 302_000_000 + index * 104_729 + int(0, 99)),
     region: entry.region,
+    category: categoryOf(entry.name),
     status: 'active',
     binding,
     products,
@@ -545,11 +548,7 @@ const mcc: MccEntry[] = (
   ] as const
 ).map(([code, description, days]) => ({ code, description, addedAt: ago(days, 'day') }));
 
-const categories: MerchantCategory[] = CATEGORY_NAMES.map(([id, ru, uz]) => ({
-  id,
-  name: { ru, uz },
-  merchants: merchants.filter((m) => categoryOf(m.name.replace(/^.*«|»$/g, '')) === id).length,
-}));
+const categories = merchantCategoryCatalog();
 
 const templates: NotificationTemplate[] = [
   {
@@ -627,7 +626,7 @@ const moderation: ModerationCard[] = [
     merchantId: merchant.id,
     tradeName: trade,
     legalName: merchant.name,
-    categoryId: categoryOf(trade),
+    category: merchant.category,
     website: merchant.id === 'm1' ? 'primer-savdo.uz' : chance(0.6) ? `${slug(trade)}.uz` : null,
     logo: { url: null, format: pick(['PNG', 'PNG', 'SVG']), sizeKb: int(60, 900) },
     submittedAt: ago(30 + i * int(40, 300), 'minute'),

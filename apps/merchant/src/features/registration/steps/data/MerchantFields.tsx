@@ -3,6 +3,7 @@ import { feedback, initials, PasswordChecklist } from '@uzcard/ui';
 import { Button, Divider, Flex, Form, Input, Typography, Upload } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CategorySelect } from '@/shared/categories/CategorySelect';
 import { EMAIL_PATTERN, LOGIN_PATTERN } from '../../lib/names';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
@@ -96,7 +97,7 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
   );
 }
 
-/** «Данные мерчанта и директора» — name, phone with SMS, e-mail, login/password, logo. */
+/** «Данные мерчанта и директора» — name, line of business, phone with SMS, e-mail, login/password, logo. */
 export function MerchantFields({
   session,
   name,
@@ -122,6 +123,16 @@ export function MerchantFields({
         hasFeedback={!!nameFeedback.status}
       >
         <Input maxLength={60} autoComplete="organization" />
+      </Form.Item>
+
+      <Form.Item name="category" label={t('data.category.label')}>
+        <CategorySelect
+          suggestedNote={
+            values.category && values.category === session.prefill.category
+              ? t('data.category.suggested')
+              : undefined
+          }
+        />
       </Form.Item>
 
       <PhoneVerification sessionId={session.id} verified={phoneVerified} onVerified={onPhoneVerified} />

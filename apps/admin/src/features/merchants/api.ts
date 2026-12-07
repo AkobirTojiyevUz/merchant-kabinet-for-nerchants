@@ -3,9 +3,9 @@ import type { Approval } from '@/features/approvals/types';
 import type { Paginated } from '@/shared/types/domain';
 import type {
   ChannelOwnerOption,
-  MerchantDetails,
   MerchantFilters,
   MerchantListItem,
+  MerchantWithCategory,
   ReassignPayload,
 } from './types';
 import { unwrap } from '@uzcard/ui';
@@ -14,7 +14,7 @@ import { http } from '@/shared/api';
 export const merchantsApi = {
   list: (filters: MerchantFilters) =>
     unwrap(http.get<Paginated<MerchantListItem>>('/merchants', { params: filters })),
-  get: (id: string) => unwrap(http.get<MerchantDetails>(`/merchants/${id}`)),
+  get: (id: string) => unwrap(http.get<MerchantWithCategory>(`/merchants/${id}`)),
   block: (id: string, reason: string) => unwrap(http.post<Approval>(`/merchants/${id}/block`, { reason })),
   unblock: (id: string, reason: string) =>
     unwrap(http.post<Approval>(`/merchants/${id}/unblock`, { reason })),

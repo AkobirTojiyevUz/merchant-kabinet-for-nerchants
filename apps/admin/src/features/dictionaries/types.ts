@@ -1,3 +1,4 @@
+import type { MerchantCategoryGroup, MerchantSubcategory } from '@uzcard/ui';
 import type { ISODate, OfferDocument, ProductCode } from '@/shared/types/domain';
 
 export type OfferVersionStatus = 'signing' | 'current' | 'previous';
@@ -44,11 +45,24 @@ export interface LocalizedText {
   uz: string;
 }
 
-export interface MerchantCategory {
-  id: string;
-  name: LocalizedText;
-  merchants: number;
-}
+/** A subcategory row of «Категории мерчантов» with how many merchants use it. */
+export type CategoryRow = MerchantSubcategory & { merchants: number };
+
+export type CategoryGroupRow = Omit<MerchantCategoryGroup, 'subcategories'> & {
+  subcategories: CategoryRow[];
+};
+
+/** What an administrator may change; the key and catalogue number are fixed once issued. */
+export type SubcategoryInput = Pick<
+  MerchantSubcategory,
+  'name' | 'mcc' | 'risk' | 'acceptance' | 'installment' | 'examples'
+>;
+
+export type NewSubcategory = SubcategoryInput & {
+  group: string;
+  /** Second part of the key: `group.slug`. */
+  slug: string;
+};
 
 export type NotificationEvent =
   | 'terminal_connect_failed'

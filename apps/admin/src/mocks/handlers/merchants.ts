@@ -1,3 +1,4 @@
+import { findSubcategory } from '@uzcard/ui';
 import { HttpResponse } from 'msw';
 import type { MerchantDetails, MerchantListItem, ReassignPayload } from '@/features/merchants/types';
 import { db, findMerchant, openApproval, writeAudit } from '../db';
@@ -57,7 +58,10 @@ export const merchantHandlers = [
   secured.get<IdParams>('/merchants/:id', 'merchants.view', ({ params }) => {
     const merchant = findMerchant(params.id);
     return merchant
-      ? HttpResponse.json(withCounters(merchant))
+      ? HttpResponse.json({
+          ...withCounters(merchant),
+          subcategory: findSubcategory(db.categories, merchant.category)?.subcategory ?? null,
+        })
       : fail(404, 'not_found', 'Merchant not found');
   }),
 

@@ -64,6 +64,22 @@
     "forbidden": "Rolingizga bu bo‘limga kirish ruxsat etilmagan",
     "home": "Bosh sahifaga"
   },
+  "category": {
+    "risk": { "low": "Past", "medium": "O‘rta", "high": "Yuqori" },
+    "acceptance": {
+      "allowed": "Ruxsat etilgan",
+      "review": "Tekshiruv talab qilinadi",
+      "forbidden": "Taqiqlangan"
+    },
+    "installment": { "full": "12 oygacha", "short": "Qisqa", "none": "Mavjud emas" },
+    "hint": {
+      "review": "Ulanishda qo‘shimcha hujjatlarni tekshiramiz: litsenziya yoki biznes-model tavsifi.",
+      "forbidden": "Bu subkategoriya uchun to‘lov qabul qilish taqiqlangan.",
+      "full": "12 oygacha muddatli to‘lov.",
+      "short": "Qisqa muddatli to‘lov: 30 kunda 4 ta to‘lov — kichik xaridlar uchun.",
+      "none": "Bu subkategoriya uchun muddatli to‘lov berilmaydi."
+    }
+  },
   "password": {
     "minLength": "Kamida 10 ta belgi",
     "lettersDigits": "Harflar va raqamlar bor",

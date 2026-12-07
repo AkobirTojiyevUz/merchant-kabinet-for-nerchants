@@ -2,10 +2,13 @@ import { queryOptions } from '@tanstack/react-query';
 import type { Approval } from '@/features/approvals/types';
 import type { OfferDocument } from '@/shared/types/domain';
 import type {
+  CategoryGroupRow,
+  CategoryRow,
   LocalizedText,
   MccEntry,
-  MerchantCategory,
   NewOfferVersion,
+  NewSubcategory,
+  SubcategoryInput,
   NotificationEvent,
   NotificationTemplate,
   OfferVersion,
@@ -36,9 +39,11 @@ export const dictionariesApi = {
     unwrap(http.post<MccEntry>('/mcc-stoplist', entry)),
   removeMcc: (code: string) => unwrap(http.delete<void>(`/mcc-stoplist/${code}`)),
 
-  categories: () => unwrap(http.get<MerchantCategory[]>('/merchant-categories')),
-  addCategory: (name: LocalizedText) => unwrap(http.post<MerchantCategory>('/merchant-categories', { name })),
-  removeCategory: (id: string) => unwrap(http.delete<void>(`/merchant-categories/${id}`)),
+  categories: () => unwrap(http.get<CategoryGroupRow[]>('/merchant-categories')),
+  addCategory: (input: NewSubcategory) => unwrap(http.post<CategoryRow>('/merchant-categories', input)),
+  updateCategory: ({ key, input }: { key: string; input: SubcategoryInput }) =>
+    unwrap(http.put<CategoryRow>(`/merchant-categories/${key}`, input)),
+  removeCategory: (key: string) => unwrap(http.delete<void>(`/merchant-categories/${key}`)),
 
   templates: () => unwrap(http.get<NotificationTemplate[]>('/notification-templates')),
   updateTemplate: (event: NotificationEvent, text: LocalizedText) =>

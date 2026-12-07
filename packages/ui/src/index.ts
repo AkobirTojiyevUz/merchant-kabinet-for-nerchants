@@ -21,6 +21,7 @@ export {
   type LanguageConfig,
 } from './i18n/languages';
 export { createI18n, uiResources } from './i18n/createI18n';
+export { useLocalizedName } from './i18n/useLocalizedName';
 
 export { ApiError, createHttp, createTokenStore, unwrap, type TokenStore } from './api/http';
 export { createQueryClient, describeError } from './api/queryClient';
@@ -33,7 +34,21 @@ export { checkPassword, PASSWORD_RULES, type PasswordRule } from './lib/password
 export { useDebounced } from './lib/useDebounced';
 export { useUrlFilters } from './lib/useUrlFilters';
 
+export {
+  CATEGORY_ACCEPTANCE,
+  CATEGORY_INSTALLMENT,
+  CATEGORY_RISKS,
+  findSubcategory,
+  type CategoryAcceptance,
+  type CategoryInstallment,
+  type CategoryRisk,
+  type LocalizedName,
+  type MerchantCategoryGroup,
+  type MerchantSubcategory,
+} from './domain/merchantCategories';
+
 export { AppShell, BrandMark, type NavGroup, type NavItem } from './components/AppShell';
+export { CategoryPolicy, useCategoryHint } from './components/CategoryPolicy';
 export { Checklist, PasswordChecklist, type ChecklistItem } from './components/Checklist';
 export { ConfirmButton } from './components/ConfirmButton';
 export { EventTimeline, type TimelineEvent } from './components/EventTimeline';

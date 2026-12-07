@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader, QueryState, useAction } from '@uzcard/ui';
-import { Button, Card, Col, Flex, Form, Input, Row, Select, Typography } from 'antd';
+import { Button, Card, Col, Flex, Form, Input, Row, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { cabinetPath } from '@/app/sections';
+import { CategorySelect } from '@/shared/categories/CategorySelect';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { profileApi, profileKeys, profileQueries, type MerchantProfile, type ProfileInput } from './api';
 import { AppPreview } from './components/AppPreview';
 import { LogoField } from './components/LogoField';
 import { Materials } from './components/Materials';
-import { useLocalizedName } from './useCategoryName';
 
 const SITE = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/\S*)?$/i;
 
@@ -18,8 +18,6 @@ function CardForm({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation(['profile', 'ui']);
   const merchantId = useMerchantId();
   const { access } = useSession();
-  const localized = useLocalizedName();
-  const categories = useQuery(profileQueries.categories());
   const editable = access.has('profile');
 
   const save = useAction((input: ProfileInput) => profileApi.update(merchantId, input), {
@@ -53,10 +51,7 @@ function CardForm({ profile }: { profile: MerchantProfile }) {
           </Col>
           <Col xs={24} md={12}>
             <Form.Item name="category" label={t('card.category')}>
-              <Select
-                loading={categories.isPending}
-                options={categories.data?.map((c) => ({ value: c.id, label: localized(c.name) }))}
-              />
+              <CategorySelect />
             </Form.Item>
           </Col>
           <Col xs={24} md={12}>

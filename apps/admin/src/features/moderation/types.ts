@@ -9,7 +9,8 @@ export interface ModerationCard {
   merchantId: string;
   tradeName: string;
   legalName: string;
-  categoryId: string;
+  /** Subcategory key the merchant chose. */
+  category: string;
   website: string | null;
   logo: { url: string | null; format: string; sizeKb: number };
   submittedAt: ISODate;
