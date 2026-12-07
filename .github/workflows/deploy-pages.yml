@@ -41,7 +41,7 @@ jobs:
 
       - name: Assemble GitHub Pages artifact
         run: |
-          cp apps/merchant/dist/index.html apps/merchant/dist/404.html
+          cp .github/pages-404.html apps/merchant/dist/404.html
           mkdir -p apps/merchant/dist/admin
           cp -r apps/admin/dist/* apps/merchant/dist/admin/
 

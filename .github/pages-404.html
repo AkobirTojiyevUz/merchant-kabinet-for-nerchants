@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UZCARD Merchant</title>
+    <script>
+      // GitHub Pages serves this page for every unknown path. Both cabinets are single-page apps,
+      // so pass the path to the right one: /<repo>/admin/… goes to the admin, the rest to the merchant cabinet.
+      (function () {
+        var base = '/' + location.pathname.split('/')[1] + '/';
+        var app = location.pathname.indexOf(base + 'admin/') === 0 ? base + 'admin/' : base;
+        location.replace(app + '?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash));
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

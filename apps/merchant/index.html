@@ -11,6 +11,13 @@
       rel="stylesheet"
     />
     <title>UZCARD Merchant</title>
+    <script>
+      // GitHub Pages hands deep links over as ?redirect=<path> (see .github/pages-404.html)
+      (function () {
+        var target = new URLSearchParams(location.search).get('redirect');
+        if (target) history.replaceState(null, '', target);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
