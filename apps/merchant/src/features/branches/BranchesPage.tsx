@@ -147,7 +147,7 @@ export function BranchesPage() {
           dataSource={query.data?.items}
           loading={query.isFetching && !query.data}
           pagination={false}
-          scroll={{ x: 960 }}
+          scroll={{ x: 860 }}
           locale={{
             emptyText: (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('empty')}>

@@ -1,7 +1,8 @@
 {
   "header": {
     "callMe": "Menga qo‘ng‘iroq qiling",
-    "haveCabinet": "Kabinetingiz bormi? Kirish"
+    "haveCabinet": "Kabinetingiz bormi? Kirish",
+    "signIn": "Kirish"
   },
   "landing": {
     "badge": "Do‘konlar va servislar uchun",

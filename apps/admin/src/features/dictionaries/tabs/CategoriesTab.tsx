@@ -105,13 +105,11 @@ export function CategoriesTab() {
     {
       title: t('categories.columns.risk'),
       key: 'risk',
-      width: 110,
       render: (_, row) => <CategoryPolicy kind="risk" value={row.risk} quiet />,
     },
     {
       title: t('categories.columns.acceptance'),
       key: 'acceptance',
-      width: 160,
       render: (_, row) => <CategoryPolicy kind="acceptance" value={row.acceptance} quiet />,
     },
     {
@@ -123,7 +121,6 @@ export function CategoriesTab() {
         </Tooltip>
       ),
       key: 'installment',
-      width: 130,
       render: (_, row) => <CategoryPolicy kind="installment" value={row.installment} quiet />,
     },
     {
@@ -211,8 +208,8 @@ export function CategoriesTab() {
         dataSource={rows}
         loading={query.isFetching && !query.data}
         pagination={false}
-        sticky
-        scroll={{ x: 1040 }}
+        tableLayout="auto"
+        scroll={{ x: 900 }}
         locale={{ emptyText: t('categories.empty') }}
       />
 

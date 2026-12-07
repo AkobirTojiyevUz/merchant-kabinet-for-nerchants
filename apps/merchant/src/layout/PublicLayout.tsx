@@ -1,9 +1,7 @@
-import { LanguageSwitch } from '@uzcard/ui';
-import { Flex, Layout } from 'antd';
+import { PublicShell } from '@uzcard/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useMatches } from 'react-router';
-import styles from './PublicLayout.module.css';
 
 /** Routes declare their own header buttons via `handle: { headerActions: <Buttons /> }`. */
 export interface PublicRouteHandle {
@@ -22,25 +20,17 @@ function useHeaderActions(): ReactNode {
 /** Landing, registration and sign-in pages: light header, centred content. */
 export function PublicLayout() {
   const { t } = useTranslation('common');
-  const actions = useHeaderActions();
-
   return (
-    <Layout className={styles.root}>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          <span className={styles.logo} aria-hidden>
-            U
-          </span>
-          <span className={styles.brandName}>{t('app.name')}</span>
+    <PublicShell
+      title={t('app.name')}
+      renderBrand={(brand) => (
+        <Link to="/" style={{ color: 'inherit', minWidth: 0 }}>
+          {brand}
         </Link>
-        <Flex align="center" gap={8} wrap className={styles.actions}>
-          <LanguageSwitch />
-          {actions}
-        </Flex>
-      </header>
-      <main className={styles.main}>
-        <Outlet />
-      </main>
-    </Layout>
+      )}
+      actions={useHeaderActions()}
+    >
+      <Outlet />
+    </PublicShell>
   );
 }

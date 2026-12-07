@@ -144,7 +144,7 @@ export function OperationsList({ page, loading, error, onRetry, onPage }: Props)
         dataSource={page?.items}
         loading={loading}
         locale={{ emptyText: empty }}
-        scroll={{ x: 960 }}
+        scroll={{ x: 900 }}
         pagination={pagination}
       />
     </Card>

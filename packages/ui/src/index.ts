@@ -57,6 +57,7 @@ export { FileField } from './components/FileField';
 export { LanguageSwitch } from './components/LanguageSwitch';
 export { PageHeader } from './components/PageHeader';
 export { PhoneInput } from './components/PhoneInput';
+export { AuthPanel, PublicShell } from './components/PublicShell';
 export { QueryState } from './components/QueryState';
 export { ReasonModal } from './components/ReasonModal';
 export { RowActions, type RowAction } from './components/RowActions';

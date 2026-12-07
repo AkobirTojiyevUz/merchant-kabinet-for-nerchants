@@ -68,6 +68,7 @@ export function SupportChat() {
           shape="round"
           size="large"
           icon={<CustomerServiceOutlined />}
+          aria-label={t('fab')}
           onClick={() => setOpen(true)}
         >
           {t('fab')}

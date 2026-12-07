@@ -110,4 +110,14 @@
     right: 16px;
     bottom: 16px;
   }
+
+  /* on a phone the label would cover table rows: keep only the round icon */
+  .fab :global(.ant-btn) {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .fab :global(.ant-btn > span:not(.ant-btn-icon)) {
+    display: none;
+  }
 }

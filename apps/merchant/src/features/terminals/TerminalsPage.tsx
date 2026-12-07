@@ -244,7 +244,7 @@ export function TerminalsPage() {
             dataSource={rows}
             loading={query.isPending}
             pagination={rows.length > 20 ? { pageSize: 20 } : false}
-            scroll={{ x: 960 }}
+            scroll={{ x: 900 }}
             locale={{ emptyText: t('empty') }}
             rowSelection={
               bulk

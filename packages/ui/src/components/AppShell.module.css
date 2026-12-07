@@ -127,3 +127,30 @@
   color: var(--brand-chrome-muted);
   font-size: 12px;
 }
+
+.brandLight {
+  padding: 0;
+  min-width: 0;
+}
+
+.brandLight .logo {
+  width: 32px;
+  height: 32px;
+}
+
+.brandLight .brandTitle {
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.brandLight .brandSub {
+  color: var(--color-text-muted);
+}
+
+/* on a phone the header keeps only the logo, leaving room for the language and actions */
+@media (max-width: 600px) {
+  .brandLight .brandTitle,
+  .brandLight .brandSub {
+    display: none;
+  }
+}

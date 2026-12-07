@@ -19,9 +19,18 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export function BrandMark({ title, subtitle }: { title: ReactNode; subtitle?: ReactNode }) {
+/** Logo and product name: `chrome` sits on the dark sidebar, `light` in a page header. */
+export function BrandMark({
+  title,
+  subtitle,
+  variant = 'chrome',
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  variant?: 'chrome' | 'light';
+}) {
   return (
-    <div className={styles.brand}>
+    <div className={variant === 'light' ? `${styles.brand} ${styles.brandLight}` : styles.brand}>
       <span className={styles.logo} aria-hidden>
         U
       </span>

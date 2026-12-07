@@ -33,6 +33,17 @@ body {
   margin-bottom: 10px;
 }
 
+/* a filter row must never widen the page: on a narrow screen the segmented control scrolls by itself */
+.ant-segmented {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ant-segmented::-webkit-scrollbar {
+  display: none;
+}
+
 .muted {
   color: var(--color-text-muted);
 }

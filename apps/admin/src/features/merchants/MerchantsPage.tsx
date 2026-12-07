@@ -186,7 +186,7 @@ export function MerchantsPage() {
           columns={columns}
           dataSource={query.data?.items}
           loading={query.isFetching}
-          scroll={{ x: 980 }}
+          scroll={{ x: 900 }}
           pagination={{
             current: filters.page,
             pageSize: filters.pageSize,
