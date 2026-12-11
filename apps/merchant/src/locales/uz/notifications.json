@@ -16,7 +16,7 @@
       "cta": "Qayta urinish"
     },
     "offer_new_version": {
-      "title": "«UZCARD muddatli to‘lov» ofertasining yangi {{version}} versiyasi",
+      "title": "«UzCard BNPL» ofertasining yangi {{version}} versiyasi",
       "body": "{{date}} gacha imzolang, aks holda mahsulot to‘xtatiladi.",
       "bodyExpired": "Imzolash muddati tugadi — mahsulot to‘xtatildi. Imzolang, terminallar «Faol» holatiga qaytadi.",
       "cta": "Imzolash"

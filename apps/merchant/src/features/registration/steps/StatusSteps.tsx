@@ -1,4 +1,4 @@
-import { CheckCircleFilled, ShopOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, CheckOutlined, ShopOutlined } from '@ant-design/icons';
 import { formatDate, formatInn } from '@uzcard/ui';
 import { Button, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -119,8 +119,6 @@ export function DeclinedStep() {
   );
 }
 
-const SETUP = ['branch', 'terminals', 'connect', 'staff'] as const;
-
 export function SuccessStep({ session, token }: { session: RegistrationSession; token: string | null }) {
   const { t } = useTranslation(['registration', 'common']);
   const navigate = useNavigate();
@@ -128,6 +126,34 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
   const noTerminals = session.kind === 'noTerminals';
   const terminals = session.terminals?.filter((x) => x.eligible).length ?? 0;
   const date = formatDate(session.registeredAt, 'dateTime');
+  // an agent already added branches and attached terminals; the merchant only connects and invites
+  const prepared = !!session.agent;
+  const setup = [
+    {
+      key: 'branch',
+      done: prepared,
+      label: t(prepared ? 'success.prepared.branch' : 'success.checklist.branch'),
+      hint: t('success.checklistHint.branch'),
+    },
+    {
+      key: 'terminals',
+      done: prepared,
+      label: t(prepared ? 'success.prepared.terminals' : 'success.checklist.terminals'),
+      hint: t('success.checklistHint.terminals', { count: terminals }),
+    },
+    {
+      key: 'connect',
+      done: false,
+      label: t('success.checklist.connect'),
+      hint: t('success.checklistHint.connect'),
+    },
+    {
+      key: 'staff',
+      done: false,
+      label: t('success.checklist.staff'),
+      hint: t('success.checklistHint.staff'),
+    },
+  ];
 
   const goToCabinet = () => {
     if (!token) return void navigate('/login');
@@ -139,11 +165,7 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
     <StepCard
       icon={<CheckCircleFilled className={styles.ok} style={{ fontSize: 40 }} />}
       title={t('success.title')}
-      text={
-        noTerminals
-          ? t('success.textNoTerminals')
-          : `${t('success.text', { date })}${session.agent ? ` ${t('success.cashiersInvited')}` : ''}`
-      }
+      text={noTerminals ? t('success.textNoTerminals') : t('success.text', { date })}
       actions={
         <Button type="primary" size="large" icon={<ShopOutlined />} onClick={goToCabinet}>
           {token ? t('success.toCabinet') : t('exists.login')}
@@ -154,14 +176,14 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
         <div>
           <Typography.Text strong>{t('success.checklistTitle')}</Typography.Text>
           <ol className={styles.numbered} style={{ marginTop: 8 }}>
-            {SETUP.map((key, i) => (
-              <li key={key} style={{ display: 'contents' }}>
-                <span className={styles.num}>{i + 1}</span>
+            {setup.map((step, i) => (
+              <li key={step.key} style={{ display: 'contents' }}>
+                <span className={styles.num}>
+                  {step.done ? <CheckOutlined className={styles.ok} aria-label={t('success.done')} /> : i + 1}
+                </span>
                 <span>
-                  {t(`success.checklist.${key}`)}
-                  <span
-                    className={styles.hint}
-                  >{` · ${t(`success.checklistHint.${key}`, { count: terminals })}`}</span>
+                  {step.label}
+                  <span className={styles.hint}>{` · ${step.done ? t('success.done') : step.hint}`}</span>
                 </span>
               </li>
             ))}

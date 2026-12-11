@@ -8,7 +8,20 @@ import {
   QueryState,
   useAction,
 } from '@uzcard/ui';
-import { Button, Card, Col, Flex, Form, Input, Row, Select, Skeleton, Typography } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Flex,
+  Form,
+  Input,
+  Row,
+  Select,
+  Skeleton,
+  Switch,
+  Typography,
+  type FormItemProps,
+} from 'antd';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -26,42 +39,97 @@ import { PublicationChecklist } from './components/PublicationChecklist';
 import { TerminalsField } from './components/TerminalsField';
 import { emptyHours, hoursValid } from './hours';
 import type { BranchInput, TerminalOption } from './types';
-import { CITIES, useBranchLabels } from './useBranchLabels';
+import { CITIES, districtsOf, useBranchLabels } from './useBranchLabels';
 import styles from './BranchFormPage.module.css';
+
+/** «Отсутствует» switches are form-only: the server stores an absent phone or description as null. */
+type BranchFormValues = BranchInput & { noPhone: boolean; noDesc: boolean };
 
 function Section({ title, children }: { title: ReactNode; children: ReactNode }) {
   return <Card title={title}>{children}</Card>;
 }
 
-/** New-branch defaults from the query string: 2GIS suggestions and the first-run setup link here. */
-function useDraftDefaults(options: TerminalOption[]): BranchInput {
+/**
+ * New-branch defaults from the query string: the first-run setup link and the
+ * new-terminals flow (`tids`) open the form with terminals already ticked.
+ */
+function useDraftDefaults(options: TerminalOption[]): BranchFormValues {
   const [params] = useSearchParams();
   const { merchant } = useSession();
   const preselectUnbound = params.get('preselect') === 'unbound';
   const tids = params.get('tids')?.split(',').filter(Boolean) ?? [];
 
   return {
-    name: params.get('name') ?? (preselectUnbound ? (merchant?.tradeName ?? '') : ''),
+    name: preselectUnbound ? (merchant?.tradeName ?? '') : '',
     city: CITIES[0].value,
-    address: params.get('address') ?? '',
+    district: null,
+    address: '',
     phone: null,
     description: null,
     hours: emptyHours(),
     location: null,
     terminalIds: preselectUnbound ? options.filter((o) => !o.branchId).map((o) => o.tid) : tids,
+    noPhone: false,
+    noDesc: false,
   };
 }
 
-const toInput = (b: Branch): BranchInput => ({
+const toValues = (b: Branch): BranchFormValues => ({
   name: b.name,
   city: b.city,
+  district: b.district,
   address: b.address,
   phone: b.phone,
   description: b.description,
   hours: b.hours,
   location: b.location,
   terminalIds: [],
+  noPhone: !b.phone,
+  noDesc: !b.description,
 });
+
+interface ContactProps {
+  field: 'phone' | 'description';
+  absent: 'noPhone' | 'noDesc';
+  children: ReactNode;
+  itemProps?: Omit<FormItemProps<BranchFormValues>, 'name' | 'rules' | 'children'>;
+}
+
+/** Phone and description are required for publication unless the merchant marks them «Отсутствует». */
+function ContactField({ field, absent, children, itemProps }: ContactProps) {
+  const { t } = useTranslation('branches');
+  const form = Form.useFormInstance<BranchFormValues>();
+  const off = Form.useWatch(absent, form);
+
+  return (
+    <div>
+      <Flex justify="space-between" align="center" gap={8} style={{ marginBottom: 8 }}>
+        <Typography.Text>{t(`form.${field}`)}</Typography.Text>
+        <Flex gap={6} align="center">
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {t('form.absent')}
+          </Typography.Text>
+          <Form.Item name={absent} valuePropName="checked" noStyle>
+            <Switch
+              size="small"
+              aria-label={t(`form.${field}Absent`)}
+              onChange={(on) => on && form.setFieldValue(field, null)}
+            />
+          </Form.Item>
+        </Flex>
+      </Flex>
+      {!off && (
+        <Form.Item
+          name={field}
+          rules={[{ required: true, whitespace: true, message: t(`form.${field}Required`) }]}
+          {...itemProps}
+        >
+          {children}
+        </Form.Item>
+      )}
+    </div>
+  );
+}
 
 function BranchForm({ branch, options }: { branch: Branch | null; options: TerminalOption[] }) {
   const { t } = useTranslation(['branches', 'ui']);
@@ -74,11 +142,14 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   const profile = useQuery(profileQueries.profile(merchantId));
   const siblings = useQuery(branchQueries.list(merchantId, { filter: 'all' }));
   const draft = useDraftDefaults(options);
-  const [form] = Form.useForm<BranchInput>();
+  const [form] = Form.useForm<BranchFormValues>();
   const [pinMissing, setPinMissing] = useState(false);
-  const values = Form.useWatch([], form) as BranchInput | undefined;
-  const initial = branch ? toInput(branch) : draft;
+  const values = Form.useWatch([], form) as BranchFormValues | undefined;
+  const initial = branch ? toValues(branch) : draft;
   const firstRun = params.get('preselect') === 'unbound';
+  const category = profile.data ? subcategory(profile.data.category) : undefined;
+  const fromCard = (value: string | undefined) =>
+    profile.data ? t('form.fromCard', { value: value ?? t('form.notChosen') }) : '';
 
   const save = useAction(
     (input: BranchInput) =>
@@ -86,7 +157,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
     { invalidate: [branchKeys.all(merchantId)] },
   );
 
-  const submit = (input: BranchInput) => {
+  const submit = ({ noPhone: _phone, noDesc: _desc, ...input }: BranchFormValues) => {
     if (!input.location) {
       setPinMissing(true);
       feedback.error(t('form.pinRequired'));
@@ -135,74 +206,108 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
         }
       />
 
-      <Form<BranchInput>
+      <Form<BranchFormValues>
         form={form}
         layout="vertical"
         requiredMark={false}
         initialValues={initial}
         onFinish={submit}
-        onValuesChange={(changed) => 'location' in changed && setPinMissing(false)}
+        onFinishFailed={({ errorFields }) => {
+          const first = errorFields[0]?.errors[0];
+          if (first) feedback.error(first);
+        }}
+        onValuesChange={(changed: Partial<BranchFormValues>) => {
+          if ('location' in changed) setPinMissing(false);
+          if ('city' in changed) form.setFieldValue('district', null);
+        }}
       >
         <Row gutter={[16, 16]} align="top">
           <Col xs={24} xl={16}>
             <Flex vertical gap={16}>
               <Section title={t('form.main')}>
+                <Form.Item
+                  name="name"
+                  label={t('form.name')}
+                  rules={[{ required: true, whitespace: true, message: t('ui:form.required') }]}
+                >
+                  <Input maxLength={80} />
+                </Form.Item>
                 <Row gutter={16}>
                   <Col xs={24} md={12}>
-                    <Form.Item
-                      name="name"
-                      label={t('form.name')}
-                      rules={[{ required: true, whitespace: true, message: t('ui:form.required') }]}
-                    >
-                      <Input maxLength={80} />
+                    <Form.Item label={t('form.category')}>
+                      <Input disabled value={fromCard(category?.groupName)} />
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={12}>
-                    <Form.Item label={t('form.category')}>
-                      <Input
-                        disabled
-                        value={
-                          profile.data
-                            ? t('form.categoryFromCard', {
-                                category: subcategory(profile.data.category)?.name ?? '—',
-                              })
-                            : ''
-                        }
-                      />
+                    <Form.Item label={t('form.subcategory')}>
+                      <Input disabled value={fromCard(category?.name)} />
                     </Form.Item>
                   </Col>
-                  <Col xs={24} md={8}>
+                  <Col xs={24} md={12}>
                     <Form.Item name="city" label={t('form.city')}>
                       <Select options={CITIES.map((c) => ({ value: c.value, label: t(`city.${c.key}`) }))} />
                     </Form.Item>
                   </Col>
-                  <Col xs={24} md={16}>
-                    <Form.Item
-                      name="address"
-                      label={t('form.address')}
-                      rules={[{ required: true, whitespace: true, message: t('ui:form.required') }]}
-                    >
-                      <Input maxLength={160} />
+                  <Col xs={24} md={12}>
+                    <Form.Item name="district" label={t('form.district')}>
+                      <Select
+                        allowClear
+                        placeholder={t('form.districtPlaceholder')}
+                        options={districtsOf(watched.city).map((key) => ({
+                          value: key,
+                          label: labels.district(watched.city, key),
+                        }))}
+                      />
                     </Form.Item>
                   </Col>
-                  <Col xs={24} md={8}>
-                    <Form.Item
-                      name="phone"
-                      label={t('form.phone')}
-                      normalize={(value: string) =>
-                        normalizePhone(value).length > 3 ? normalizePhone(value) : null
-                      }
-                      getValueProps={(value: string | null) => ({
-                        value: value ? phoneInputMask(value) : undefined,
-                      })}
+                </Row>
+              </Section>
+
+              <Section title={t('form.location')}>
+                <Form.Item name="location" noStyle>
+                  <LocationField
+                    address={watched.address ?? ''}
+                    onAddress={(address) => form.setFieldsValue({ address })}
+                    invalid={pinMissing}
+                  />
+                </Form.Item>
+                <Form.Item
+                  name="address"
+                  label={t('form.address')}
+                  extra={t('form.addressHint')}
+                  rules={[{ required: true, whitespace: true, message: t('form.addressRequired') }]}
+                  style={{ margin: '16px 0 0' }}
+                >
+                  <Input maxLength={160} placeholder={t('form.addressPlaceholder')} />
+                </Form.Item>
+              </Section>
+
+              <Section title={t('form.contacts')}>
+                <Row gutter={16}>
+                  <Col xs={24} md={10}>
+                    <ContactField
+                      field="phone"
+                      absent="noPhone"
+                      itemProps={{
+                        normalize: (value: string) =>
+                          normalizePhone(value).length > 3 ? normalizePhone(value) : null,
+                        getValueProps: (value: string | null) => ({
+                          value: value ? phoneInputMask(value) : undefined,
+                        }),
+                      }}
                     >
                       <PhoneInput />
-                    </Form.Item>
+                    </ContactField>
                   </Col>
-                  <Col xs={24} md={16}>
-                    <Form.Item name="description" label={t('form.description')}>
-                      <Input.TextArea rows={2} maxLength={300} showCount />
-                    </Form.Item>
+                  <Col xs={24} md={14}>
+                    <ContactField field="description" absent="noDesc">
+                      <Input.TextArea
+                        rows={2}
+                        maxLength={300}
+                        showCount
+                        placeholder={t('form.descriptionPlaceholder')}
+                      />
+                    </ContactField>
                   </Col>
                 </Row>
               </Section>
@@ -210,15 +315,6 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
               <Section title={t('form.hours')}>
                 <Form.Item name="hours" noStyle>
                   <HoursField />
-                </Form.Item>
-              </Section>
-
-              <Section title={t('form.location')}>
-                <Form.Item name="location" noStyle>
-                  <LocationField
-                    address={[watched.city, watched.address].filter(Boolean).join(', ')}
-                    invalid={pinMissing}
-                  />
                 </Form.Item>
               </Section>
 

@@ -12,7 +12,13 @@ export interface LanguageConfig {
   name: string;
   antd: Locale;
   dayjs: string;
+  /** Intl locale for numbers: "5 000 000", "4,5" — the grouping used in Uzbekistan for both languages */
   intl: string;
+  /**
+   * Short-number units, largest first. Set when browsers lack the language's compact
+   * patterns (Chrome falls back to "503.9M" for Uzbek); otherwise Intl compact is used.
+   */
+  compactUnits?: readonly (readonly [size: number, unit: string])[];
 }
 
 /**
@@ -21,7 +27,19 @@ export interface LanguageConfig {
  */
 export const LANGUAGES = [
   { code: 'ru', label: 'RU', name: 'Русский', antd: ruRU, dayjs: 'ru', intl: 'ru-RU' },
-  { code: 'uz', label: 'O‘Z', name: 'O‘zbekcha', antd: uzUZ, dayjs: 'uz-latn', intl: 'uz-Latn-UZ' },
+  {
+    code: 'uz',
+    label: 'O‘Z',
+    name: 'O‘zbekcha',
+    antd: uzUZ,
+    dayjs: 'uz-latn',
+    intl: 'ru-RU',
+    compactUnits: [
+      [1e9, 'mlrd'],
+      [1e6, 'mln'],
+      [1e3, 'ming'],
+    ],
+  },
 ] as const satisfies readonly LanguageConfig[];
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code'];

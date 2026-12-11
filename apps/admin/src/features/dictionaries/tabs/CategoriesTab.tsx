@@ -24,6 +24,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/auth/useAuth';
+import { Pill } from '@/shared/ui/StatusBadge';
 import { dictionariesApi, dictionaryKeys, dictionaryQueries } from '../api';
 import type { CategoryGroupRow, CategoryRow } from '../types';
 import { CategoryDrawer, type CategoryDrawerState } from './CategoryDrawer';
@@ -61,6 +62,10 @@ export function CategoriesTab() {
     invalidate: [dictionaryKeys.categories()],
     success: t('categories.removed'),
   });
+  const visibility = useAction(dictionariesApi.setCategoryHidden, {
+    invalidate: [dictionaryKeys.categories()],
+    success: (row) => t(row.hidden ? 'categories.hidden' : 'categories.shown'),
+  });
 
   const all = groups.flatMap((g) => g.subcategories);
   const needle = search.trim().toLowerCase();
@@ -88,11 +93,18 @@ export function CategoriesTab() {
       title: t('categories.columns.subcategory'),
       key: 'subcategory',
       render: (_, row) => (
-        <Flex vertical>
+        <Flex vertical align="flex-start">
           <span>
             <span className="muted mono">{`${row.code} `}</span>
-            {localized(row.name)}
+            <span className={row.hidden ? 'muted' : undefined}>{localized(row.name)}</span>
           </span>
+          {row.hidden && (
+            <Tooltip title={t('categories.hiddenHint')}>
+              <span>
+                <Pill tone="neutral">{t('categories.hiddenBadge')}</Pill>
+              </span>
+            </Tooltip>
+          )}
           {row.examples && (
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
               {row.examples}
@@ -137,9 +149,22 @@ export function CategoriesTab() {
             width: 56,
             render: (_: unknown, row: Row) => (
               <RowActions
-                loading={remove.isPending && remove.variables === row.key}
+                loading={
+                  (remove.isPending && remove.variables === row.key) ||
+                  (visibility.isPending && visibility.variables.key === row.key)
+                }
                 actions={[
                   { key: 'edit', label: t('categories.edit') },
+                  {
+                    key: 'visibility',
+                    label: t(row.hidden ? 'categories.show' : 'categories.hide'),
+                    confirm: row.hidden
+                      ? undefined
+                      : {
+                          title: t('categories.hideConfirm', { name: localized(row.name) }),
+                          description: t('categories.hiddenHint'),
+                        },
+                  },
                   {
                     key: 'remove',
                     label: row.merchants ? t('categories.inUse') : t('ui:actions.delete'),
@@ -148,7 +173,11 @@ export function CategoriesTab() {
                     confirm: { title: t('categories.removeConfirm', { name: localized(row.name) }) },
                   },
                 ]}
-                onSelect={(action) => (action === 'edit' ? setDrawer(row) : remove.mutate(row.key))}
+                onSelect={(action) => {
+                  if (action === 'edit') setDrawer(row);
+                  else if (action === 'visibility') visibility.mutate({ key: row.key, hidden: !row.hidden });
+                  else remove.mutate(row.key);
+                }}
               />
             ),
           },

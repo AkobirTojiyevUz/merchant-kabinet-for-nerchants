@@ -1,6 +1,13 @@
 import { SearchOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatInn, formatNumber, PageHeader, useDebounced, useUrlFilters } from '@uzcard/ui';
+import {
+  formatInn,
+  formatNumber,
+  PageHeader,
+  useDebounced,
+  useLocalizedName,
+  useUrlFilters,
+} from '@uzcard/ui';
 import { Card, Flex, Input, Select, Table, Typography, type TableProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,17 +15,29 @@ import { Link } from 'react-router';
 import { REGIONS, type Channel, type Region } from '@/shared/types/domain';
 import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
 import { merchantQueries } from './api';
-import type { MerchantListItem, MerchantStatus } from './types';
+import { MERCHANT_STAGES, type MerchantRow, type MerchantStatus } from './types';
 
-const DEFAULT_FILTERS = { search: '', status: '', channel: '', region: '', page: 1, pageSize: 20 };
+const DEFAULT_FILTERS = {
+  search: '',
+  status: '',
+  channel: '',
+  region: '',
+  group: '',
+  category: '',
+  page: 1,
+  pageSize: 20,
+};
 const CHANNELS: Channel[] = ['agent', 'bank', 'self', 'landing'];
 const STATUSES: MerchantStatus[] = ['active', 'blocked'];
 
 const secondary = { fontSize: 12 } as const;
+const connected = (row: MerchantRow) =>
+  MERCHANT_STAGES.indexOf(row.stage) >= MERCHANT_STAGES.indexOf('connected');
 
-function TerminalsCell({ terminals }: { terminals: MerchantListItem['terminals'] }) {
+function TerminalsCell({ terminals }: { terminals: MerchantRow['terminals'] }) {
   const { t } = useTranslation('common');
   const issues = [
+    ['not_connected', terminals.notConnected, 'neutral'],
     ['pending', terminals.pending, 'info'],
     ['error', terminals.error, 'error'],
     ['rejected', terminals.rejected, 'danger'],
@@ -45,8 +64,55 @@ function TerminalsCell({ terminals }: { terminals: MerchantListItem['terminals']
   );
 }
 
+function CategoryFilters({
+  group,
+  category,
+  onChange,
+}: {
+  group: string;
+  category: string;
+  onChange: (patch: { group?: string; category?: string }) => void;
+}) {
+  const { t } = useTranslation('merchants');
+  const localized = useLocalizedName();
+  const { data: groups = [] } = useQuery(merchantQueries.categories());
+  const subcategories = groups.find((g) => g.key === group)?.subcategories ?? [];
+
+  return (
+    <>
+      <Select
+        value={group}
+        onChange={(value) => onChange({ group: value, category: '' })}
+        showSearch={{ optionFilterProp: 'label' }}
+        style={{ width: 220 }}
+        aria-label={t('list.filters.group')}
+        popupMatchSelectWidth={false}
+        options={[
+          { value: '', label: t('list.filters.group') },
+          ...groups.map((g) => ({ value: g.key, label: localized(g.name) })),
+        ]}
+      />
+      {group && (
+        <Select
+          value={category}
+          onChange={(value) => onChange({ category: value })}
+          showSearch={{ optionFilterProp: 'label' }}
+          style={{ width: 220 }}
+          aria-label={t('list.filters.category')}
+          popupMatchSelectWidth={false}
+          options={[
+            { value: '', label: t('list.filters.category') },
+            ...subcategories.map((s) => ({ value: s.key, label: localized(s.name) })),
+          ]}
+        />
+      )}
+    </>
+  );
+}
+
 export function MerchantsPage() {
   const { t } = useTranslation(['merchants', 'common', 'ui']);
+  const localized = useLocalizedName();
   const [filters, setFilters] = useUrlFilters(DEFAULT_FILTERS);
   const [searchInput, setSearchInput] = useState(filters.search);
   const search = useDebounced(searchInput);
@@ -61,6 +127,8 @@ export function MerchantsPage() {
       status: (filters.status || undefined) as MerchantStatus | undefined,
       channel: (filters.channel || undefined) as Channel | undefined,
       region: (filters.region || undefined) as Region | undefined,
+      group: filters.group || undefined,
+      category: filters.category || undefined,
       page: filters.page,
       pageSize: filters.pageSize,
     }),
@@ -75,7 +143,7 @@ export function MerchantsPage() {
     <Select
       value={filters[key]}
       onChange={(value) => setFilters({ [key]: value })}
-      style={{ width: 180 }}
+      style={{ width: 170 }}
       aria-label={t(`list.filters.${key}`)}
       options={[
         { value: '', label: t(`list.filters.${key}`) },
@@ -84,22 +152,37 @@ export function MerchantsPage() {
     />
   );
 
-  const columns: TableProps<MerchantListItem>['columns'] = [
+  const columns: TableProps<MerchantRow>['columns'] = [
     {
       title: t('list.columns.merchant'),
       key: 'merchant',
-      width: 280,
+      width: 260,
       render: (_, m) => (
         <Flex vertical>
           <Link to={`/merchants/${m.id}`} style={{ fontWeight: 600 }}>
             {m.name}
           </Link>
           <Typography.Text type="secondary" style={secondary}>
-            <span className="mono">{t('list.inn', { inn: formatInn(m.inn) })}</span>
-            {` · ${t(`common:region.${m.region}`)}`}
+            {t('list.brandInn', { brand: m.brand, inn: formatInn(m.inn) })}
           </Typography.Text>
         </Flex>
       ),
+    },
+    {
+      title: t('list.columns.category'),
+      key: 'category',
+      width: 220,
+      render: (_, m) =>
+        m.categoryName ? (
+          <Flex vertical>
+            <span>{localized(m.categoryName.group)}</span>
+            <Typography.Text type="secondary" style={secondary}>
+              {localized(m.categoryName.subcategory)}
+            </Typography.Text>
+          </Flex>
+        ) : (
+          '—'
+        ),
     },
     {
       title: t('list.columns.channel'),
@@ -116,36 +199,47 @@ export function MerchantsPage() {
       ),
     },
     {
-      title: t('list.columns.products'),
-      dataIndex: 'products',
-      render: (products: MerchantListItem['products']) => (
-        <Flex gap={4} wrap>
-          {products.map((p) => (
-            <Pill key={p} tone={p === 'islamic' ? 'info' : 'neutral'} plain>
-              {t(`list.productShort.${p}`)}
-            </Pill>
-          ))}
-        </Flex>
-      ),
+      title: t('list.columns.branches'),
+      key: 'branches',
+      align: 'right',
+      render: (_, m) =>
+        m.branches ? (
+          <Flex vertical align="end">
+            <span className="mono">{m.branches}</span>
+            {m.branchesByAgent && (
+              <Typography.Text type="secondary" style={secondary}>
+                {t('list.byAgent')}
+              </Typography.Text>
+            )}
+          </Flex>
+        ) : (
+          <Pill tone="warning" plain>
+            {t('list.noBranches')}
+          </Pill>
+        ),
     },
     {
       title: t('list.columns.terminals'),
       dataIndex: 'terminals',
       align: 'right',
-      render: (terminals: MerchantListItem['terminals']) => <TerminalsCell terminals={terminals} />,
+      render: (terminals: MerchantRow['terminals']) => <TerminalsCell terminals={terminals} />,
     },
     {
       title: t('list.columns.offers'),
-      dataIndex: 'unsignedOffers',
-      render: (count: number) =>
-        count ? (
+      key: 'offers',
+      render: (_, m) =>
+        m.unsignedOffers ? (
           <Pill tone="warning" plain>
-            {t('list.offersUnsigned', { count })}
+            {t('list.offersUnsigned', { count: m.unsignedOffers })}
           </Pill>
-        ) : (
-          // only the exceptions are highlighted; a signed row stays quiet
+        ) : connected(m) ? (
+          // only the exceptions are highlighted; a fully signed row stays quiet
           <Typography.Text type="secondary" aria-label={t('list.offersSigned')}>
             —
+          </Typography.Text>
+        ) : (
+          <Typography.Text type="secondary" style={secondary}>
+            {t('list.platformOnly')}
           </Typography.Text>
         ),
     },
@@ -173,20 +267,22 @@ export function MerchantsPage() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           allowClear
-          style={{ width: 280, maxWidth: '100%' }}
+          style={{ width: 260, maxWidth: '100%' }}
         />
+        <CategoryFilters group={filters.group} category={filters.category} onChange={setFilters} />
         {selectFilter('status', STATUSES, (s) => t(`common:status.merchant.${s}`))}
         {selectFilter('channel', CHANNELS, (c) => t(`common:channel.${c}`))}
         {selectFilter('region', REGIONS, (r) => t(`common:region.${r}`))}
       </Flex>
 
       <Card styles={{ body: { padding: 0 } }}>
-        <Table<MerchantListItem>
+        <Table<MerchantRow>
           rowKey="id"
           columns={columns}
           dataSource={query.data?.items}
           loading={query.isFetching}
-          scroll={{ x: 900 }}
+          scroll={{ x: 1100 }}
+          locale={{ emptyText: t('list.empty') }}
           pagination={{
             current: filters.page,
             pageSize: filters.pageSize,

@@ -54,6 +54,10 @@ export interface MemberRecord {
 /** Legal entity as stored: the profile card plus INN, status and lifecycle dates. */
 export type MerchantRecord = Omit<MerchantProfile, 'visibleBranches'> & {
   id: string;
+  /** «Наименование компании» from registration — unique across the platform, unlike the brand. */
+  companyName: string;
+  /** Uzcard agent who prepared the branches before registration, if any. */
+  preparedBy: string | null;
   inn: string;
   status: 'active' | 'blocked';
   block: { reason: string; since: ISODate } | null;
@@ -132,7 +136,7 @@ const branch = (
   id: string,
   name: string,
   shortName: string,
-  address: string,
+  [address, district]: [address: string, district: string],
   location: [number, number],
   extra: Partial<BranchSeed> = {},
 ): BranchSeed => ({
@@ -141,6 +145,7 @@ const branch = (
   name,
   shortName,
   city: 'Ташкент',
+  district,
   address,
   phone: null,
   description: null,
@@ -279,6 +284,8 @@ export function createCoreSeed() {
   const merchants: MerchantRecord[] = [
     {
       id: 'e1',
+      companyName: 'Пример Савдо',
+      preparedBy: null,
       legalName: 'ООО «Пример Савдо»',
       inn: '301234567',
       tradeName: 'Пример Савдо',
@@ -293,6 +300,8 @@ export function createCoreSeed() {
     },
     {
       id: 'e2',
+      companyName: 'Пример Логистик',
+      preparedBy: null,
       legalName: 'ООО «Пример Логистик»',
       inn: '304876543',
       tradeName: 'Пример Логистик',
@@ -307,6 +316,8 @@ export function createCoreSeed() {
     },
     {
       id: 'e3',
+      companyName: 'Karimov Trade',
+      preparedBy: null,
       legalName: 'ЧП «Karimov Trade»',
       inn: '309112233',
       tradeName: 'Karimov Trade',
@@ -387,18 +398,26 @@ export function createCoreSeed() {
   ];
 
   const branches: BranchSeed[] = [
-    branch('e1', 'b1', 'Пример Савдо — Чиланзар', 'Бунёдкор, 5', 'ул. Бунёдкор, 5', [41.2856, 69.2034], {
-      phone: '998712001010',
-      description: 'Электроника и бытовая техника. Вход с улицы, парковка у входа.',
-      hours: hours('10:00–21:00'),
-      photos: photos('b1', 'oor'),
-    }),
+    branch(
+      'e1',
+      'b1',
+      'Пример Савдо — Чиланзар',
+      'Бунёдкор, 5',
+      ['ул. Бунёдкор, 5', 'chilanzar'],
+      [41.2856, 69.2034],
+      {
+        phone: '998712001010',
+        description: 'Электроника и бытовая техника. Вход с улицы, парковка у входа.',
+        hours: hours('10:00–21:00'),
+        photos: photos('b1', 'oor'),
+      },
+    ),
     branch(
       'e1',
       'b2',
       'Пример Савдо — Юнусабад',
       'Амира Темура, 88',
-      'пр. Амира Темура, 88',
+      ['пр. Амира Темура, 88', 'yunusabad'],
       [41.3402, 69.2851],
       {
         phone: '998712001020',
@@ -406,16 +425,24 @@ export function createCoreSeed() {
         photos: photos('b2', 'oo'),
       },
     ),
-    branch('e1', 'b3', 'Savdo Market Sergeli', 'Янги Сергели, 3', 'ул. Янги Сергели, 3', [41.2252, 69.2215], {
-      hours: hours(''),
-      photos: photos('b3', 'x'),
-    }),
+    branch(
+      'e1',
+      'b3',
+      'Savdo Market Sergeli',
+      'Янги Сергели, 3',
+      ['ул. Янги Сергели, 3', 'sergeli'],
+      [41.2252, 69.2215],
+      {
+        hours: hours(''),
+        photos: photos('b3', 'x'),
+      },
+    ),
     branch(
       'e1',
       'b4',
       'Пример Савдо — Мирзо Улугбек',
       'Буюк Ипак Йули, 154',
-      'ул. Буюк Ипак Йули, 154',
+      ['ул. Буюк Ипак Йули, 154', 'mirzo_ulugbek'],
       [41.3256, 69.3348],
       {
         phone: '998712001040',
@@ -427,7 +454,7 @@ export function createCoreSeed() {
       'b5',
       'Пример Савдо — Samarqand Darvoza',
       'Samarqand Darvoza',
-      'ТРЦ Samarqand Darvoza, ул. Корасарой, 1',
+      ['ТРЦ Samarqand Darvoza, ул. Корасарой, 1', 'shaykhantakhur'],
       [41.3168, 69.2299],
       {
         phone: '998712001050',
@@ -441,20 +468,36 @@ export function createCoreSeed() {
       'b6',
       'Пример Савдо — Яккасарай',
       'Шота Руставели, 41',
-      'ул. Шота Руставели, 41',
+      ['ул. Шота Руставели, 41', 'yakkasaray'],
       [41.2847, 69.2563],
       {
         hours: hours('09:00–19:00', '09:00–17:00', 'off'),
       },
     ),
-    branch('e1', 'b7', 'Пример Савдо — Чорсу', 'Чорсу, 12', 'пл. Чорсу, 12', [41.3264, 69.2364], {
-      photos: photos('b7', 'o'),
-      archived: true,
-    }),
-    branch('e3', 'b20', 'Karimov Trade — Мебель', 'Мукими, 64', 'ул. Мукими, 64', [41.2911, 69.2411], {
-      hours: hours('09:00–19:00', '09:00–17:00', 'off'),
-      photos: photos('b20', 'oo'),
-    }),
+    branch(
+      'e1',
+      'b7',
+      'Пример Савдо — Чорсу',
+      'Чорсу, 12',
+      ['пл. Чорсу, 12', 'shaykhantakhur'],
+      [41.3264, 69.2364],
+      {
+        photos: photos('b7', 'o'),
+        archived: true,
+      },
+    ),
+    branch(
+      'e3',
+      'b20',
+      'Karimov Trade — Мебель',
+      'Мукими, 64',
+      ['ул. Мукими, 64', 'yakkasaray'],
+      [41.2911, 69.2411],
+      {
+        hours: hours('09:00–19:00', '09:00–17:00', 'off'),
+        photos: photos('b20', 'oo'),
+      },
+    ),
   ];
 
   const e1Terminals: TerminalSeed[] = [
@@ -693,8 +736,8 @@ export function createCoreSeed() {
       signedAt: dayAt(46, '16:10'),
       docNumber: 'MP-1710-007733',
     },
+    // e2 registered yesterday: only the platform offer — product offers are signed on first connection
     { merchantId: 'e2', offerId: 'of-platform-1.0', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009120' },
-    { merchantId: 'e2', offerId: 'of-uzcard-1.1', signedAt: ago(1, 'day'), docNumber: 'MP-0112-009121' },
     { merchantId: 'e3', offerId: 'of-platform-1.0', signedAt: ago(300, 'day'), docNumber: 'MP-0702-000877' },
     { merchantId: 'e3', offerId: 'of-uzcard-1.1', signedAt: ago(10, 'day'), docNumber: 'MP-2211-008800' },
     { merchantId: 'e3', offerId: 'of-islamic-1.0', signedAt: ago(150, 'day'), docNumber: 'MP-0507-003310' },
@@ -702,13 +745,13 @@ export function createCoreSeed() {
 
   const signLog: { id: string; merchantId: string; at: ISODate; items: string[]; signer: string }[] = (
     [
-      [160, '11:42', ['Оферта платформы v1.0', 'Оферта «Рассрочка UZCARD» v1.0']],
-      [151, '10:15', ['Подключение «Рассрочка UZCARD»: 10000101, 10000102']],
-      [141, '12:30', ['Подключение «Рассрочка UZCARD»: 10000201']],
-      [111, '15:05', ['Подключение «Рассрочка UZCARD»: 10000301, 10000302']],
-      [86, '09:50', ['Подключение «Рассрочка UZCARD»: 10000401, 10000403']],
-      [71, '14:20', ['Подключение «Рассрочка UZCARD»: 10000103']],
-      [61, '11:05', ['Подключение «Рассрочка UZCARD»: 10000601, 10000603']],
+      [160, '11:42', ['Оферта платформы v1.0', 'Оферта «UzCard BNPL» v1.0']],
+      [151, '10:15', ['Подключение «UzCard BNPL»: 10000101, 10000102']],
+      [141, '12:30', ['Подключение «UzCard BNPL»: 10000201']],
+      [111, '15:05', ['Подключение «UzCard BNPL»: 10000301, 10000302']],
+      [86, '09:50', ['Подключение «UzCard BNPL»: 10000401, 10000403']],
+      [71, '14:20', ['Подключение «UzCard BNPL»: 10000103']],
+      [61, '11:05', ['Подключение «UzCard BNPL»: 10000601, 10000603']],
       [
         46,
         '16:10',
@@ -716,7 +759,7 @@ export function createCoreSeed() {
       ],
       [31, '10:40', ['Подключение «Исламская рассрочка»: 10000201', 'Условие 12 мес.: 10000102']],
       [19, '13:25', ['Подключение «Исламская рассрочка»: 10000401, 10000601']],
-      [0, '09:20', ['Подключение «Рассрочка UZCARD»: 10000701']],
+      [0, '09:20', ['Подключение «UzCard BNPL»: 10000701']],
     ] satisfies [number, string, string[]][]
   ).map(([days, time, items], i) => ({
     id: `sl-seed-${i + 1}`,

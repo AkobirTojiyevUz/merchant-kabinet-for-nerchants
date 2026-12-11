@@ -63,8 +63,10 @@ export function formatMoney(value: number, currency: string) {
 
 /** 503 912 000 → "503,9 млн" style short numbers for KPI tiles. */
 export function formatCompact(value: number) {
-  return new Intl.NumberFormat(languageConfig(i18n.language).intl, {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(value);
+  const { intl, compactUnits } = languageConfig(i18n.language);
+  if (!compactUnits)
+    return new Intl.NumberFormat(intl, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  const [size, unit] = compactUnits.find(([size]) => Math.abs(value) >= size) ?? [1, ''];
+  const short = new Intl.NumberFormat(intl, { maximumFractionDigits: 1 }).format(value / size);
+  return unit ? `${short} ${unit}` : short;
 }

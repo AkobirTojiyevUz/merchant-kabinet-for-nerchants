@@ -1,6 +1,6 @@
 {
   "title": "Xatolar va solishtirish",
-  "description": "«Xato» holatidagi terminallar, protsessing bilan kunlik solishtirishdagi farqlar va tugallanmagan ro‘yxatdan o‘tishlar.",
+  "description": "«Xato» holatidagi terminallar va protsessing bilan kunlik solishtirishdagi farqlar.",
   "whitelist": {
     "enabled": "Whitelistga ulanishlar: yoqilgan",
     "paused": "Whitelistga ulanishlar: to‘xtatilgan",

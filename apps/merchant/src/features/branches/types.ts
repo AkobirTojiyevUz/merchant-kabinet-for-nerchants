@@ -1,5 +1,5 @@
 import type { ProductStatus } from '@/shared/types/domain';
-import type { Branch, Hours } from '@/shared/types/entities';
+import type { Branch } from '@/shared/types/entities';
 
 export type BranchFilter = 'all' | 'visible' | 'unpublished' | 'archived';
 export const BRANCH_FILTERS: readonly BranchFilter[] = ['all', 'visible', 'unpublished', 'archived'];
@@ -12,7 +12,7 @@ export interface BranchList {
 /** What the branch form sends: the editable part of a branch. */
 export type BranchInput = Pick<
   Branch,
-  'name' | 'city' | 'address' | 'phone' | 'description' | 'hours' | 'location' | 'terminalIds'
+  'name' | 'city' | 'district' | 'address' | 'phone' | 'description' | 'hours' | 'location' | 'terminalIds'
 >;
 
 export interface TerminalOption {
@@ -22,17 +22,6 @@ export interface TerminalOption {
   branchId: string | null;
   branchName: string | null;
   uzcard: ProductStatus | null;
-}
-
-export interface BranchSuggestion {
-  key: string;
-  address: string;
-  terminalIds: string[];
-  /** `existing` — an own branch already has this address; `directory` — match from the 2GIS directory. */
-  match: 'existing' | 'directory';
-  branchId: string | null;
-  name: string;
-  hours: Hours | null;
 }
 
 export interface ImportReport {
@@ -45,8 +34,7 @@ export interface ImportReport {
   uploadedAt: string;
 }
 
-export interface GeocodeResult {
-  lat: number;
-  lng: number;
+/** Street address nearest to a map point. */
+export interface ReverseGeocode {
   address: string;
 }

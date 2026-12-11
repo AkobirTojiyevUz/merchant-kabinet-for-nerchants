@@ -69,21 +69,32 @@ const KPIS: { key: keyof MonitoringSummary; label: 'kpi.errors' | 'kpi.mismatche
 
 function KpiRow() {
   const { t } = useTranslation(['monitoring', 'ui']);
+  const { can } = useAuth();
   const { data, isPending } = useQuery(monitoringQueries.summary());
 
   return (
     <Row gutter={[12, 12]}>
-      {KPIS.map(({ key, label }) => (
-        <Col key={key} xs={24} md={8}>
-          <Card>
+      {KPIS.map(({ key, label }) => {
+        const card = (
+          <Card hoverable={key === 'unfinishedRegistrations'}>
             <Statistic
-              title={t(label)}
+              title={key === 'unfinishedRegistrations' ? `${t(label)} →` : t(label)}
               value={data ? formatNumber(data[key]) : undefined}
               loading={isPending}
             />
           </Card>
-        </Col>
-      ))}
+        );
+        return (
+          <Col key={key} xs={24} md={8}>
+            {/* unfinished registrations are worked on their own page */}
+            {key === 'unfinishedRegistrations' && can('registrations.view') ? (
+              <Link to="/registrations">{card}</Link>
+            ) : (
+              card
+            )}
+          </Col>
+        );
+      })}
     </Row>
   );
 }

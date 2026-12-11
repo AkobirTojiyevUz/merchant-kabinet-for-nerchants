@@ -1,9 +1,20 @@
 {
-  "title": "Модерация карточек",
-  "description": "Первый логотип и карточка мерчанта проверяются перед показом в приложении UZCARD.",
+  "title": "Модерация",
+  "description": "Всё, что увидят покупатели в приложении UZCARD.",
+  "tabs": {
+    "cards": "Логотипы и карточки · {{count}}",
+    "photos": "Фото филиалов · {{count}}"
+  },
+  "category": "Категория",
+  "subcategory": "Подкатегория",
   "logo": "Логотип",
   "logoMeta": "{{format}} · {{size}} КБ",
-  "website": "Сайт",
+  "sourceLabel": "Источник",
+  "source": {
+    "registration": "регистрация, {{date}}",
+    "agent_draft": "черновик агента {{name}}",
+    "logo_change": "смена логотипа в профиле, {{date}}"
+  },
   "submitted": "Отправлена",
   "rejectReason": "Причина отказа (если отклоняете)",
   "reasons": {
@@ -17,6 +28,23 @@
   "rejected": "Отклонено. Мерчант увидит причину",
   "queue": "Очередь · {{count}}",
   "empty": "Очередь пуста",
+  "photos": {
+    "count_one": "{{count}} фото",
+    "count_few": "{{count}} фото",
+    "count_many": "{{count}} фото",
+    "count_other": "{{count}} фото",
+    "uploaded": "загрузил {{name}}",
+    "byAgent": "агент {{name}}",
+    "cover": "Обложка",
+    "photo": "Фото {{n}}",
+    "approveAll": "Одобрить все",
+    "reject": {
+      "not_branch": "Отклонить: на фото не филиал",
+      "low_quality": "Отклонить: низкое качество"
+    },
+    "approved": "Фото опубликованы в карточке филиала",
+    "empty": "Новых фото филиалов нет"
+  },
   "waiting": {
     "minutes_one": "{{count}} мин",
     "minutes_few": "{{count}} мин",

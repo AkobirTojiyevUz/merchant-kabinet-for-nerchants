@@ -6,6 +6,8 @@
   "nav": {
     "funnel": "Воронка",
     "merchants": "Мерчанты",
+    "registrations": "Регистрации",
+    "support": "Обращения",
     "monitoring": "Ошибки и сверка",
     "dictionaries": "Оферта и справочники",
     "partners": "Агенты и банки",
@@ -26,7 +28,8 @@
       "error": "Ошибка",
       "rejected": "Отказ",
       "suspended": "Приостановлен",
-      "disabled": "Отключён"
+      "disabled": "Отключён",
+      "not_connected": "Не подключён"
     },
     "merchant": {
       "active": "Активен",
@@ -35,12 +38,14 @@
     "offer": {
       "signing": "Подписывают",
       "current": "Действует",
-      "previous": "Предыдущая"
+      "previous": "Предыдущая",
+      "withdrawn": "Отозвана"
     },
     "staff": {
       "active": "Активен",
       "session_closed": "Сессия закрыта",
-      "blocked": "Заблокирован"
+      "blocked": "Заблокирован",
+      "invited": "Приглашён"
     },
     "agent": {
       "active": "Активен",
@@ -48,20 +53,21 @@
     },
     "bank": {
       "active": "Подключён",
-      "invited": "Приглашение отправлено"
+      "invited": "Приглашение отправлено",
+      "blocked": "Заблокирован"
     },
     "product": {
-      "published": "Опубликован",
-      "draft": "Черновик"
+      "published": "На витрине",
+      "hidden": "Снят с витрины"
     }
   },
   "product": {
-    "uzcard": "Рассрочка UZCARD",
+    "uzcard": "UzCard BNPL",
     "islamic": "Исламская рассрочка"
   },
   "offerDocument": {
     "platform": "Оферта платформы",
-    "uzcard": "Оферта «Рассрочка UZCARD»",
+    "uzcard": "Оферта «UzCard BNPL»",
     "islamic": "Оферта «Исламская рассрочка»"
   },
   "channel": {
@@ -82,7 +88,8 @@
     "admin": "Администратор",
     "operations": "Операции",
     "moderator": "Модератор",
-    "support": "Поддержка"
+    "support": "Поддержка",
+    "marketing": "Маркетинг"
   },
   "terminalReason": {
     "whitelist_timeout": "Метод whitelisting не ответил после 3 попыток",
@@ -90,6 +97,7 @@
     "merchant_blocked": "Мерчант заблокирован",
     "offer_expired": "Оферта не подписана в срок",
     "mid_closed": "Отказ процессинга: MID закрыт в банке",
-    "product_api_down": "Метод команды продукта недоступен"
+    "product_api_down": "Метод команды продукта недоступен",
+    "admin_suspended": "Приостановлен администратором"
   }
 }

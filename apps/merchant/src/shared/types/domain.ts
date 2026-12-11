@@ -60,8 +60,16 @@ export interface MerchantContext {
   status: 'active' | 'blocked';
   block: { reason: string; since: ISODate } | null;
   pendingOffer: { document: OfferDocument; version: string; deadline: ISODate; state: OfferState } | null;
-  /** No live branch with a terminal yet — owner is guided through setup. */
-  needsSetup: { branches: number; unboundTerminals: number } | null;
+  /**
+   * First-run guide for the owner: `branch` — no live branch with a terminal yet;
+   * `connect` — an Uzcard agent prepared branches and terminals, nothing is connected to a product.
+   */
+  needsSetup: {
+    stage: 'branch' | 'connect';
+    branches: number;
+    unboundTerminals: number;
+    preparedBy: string | null;
+  } | null;
   counters: { notifications: number; terminalsAttention: number };
   support: { phone: string; hours: string; telegram: string };
 }

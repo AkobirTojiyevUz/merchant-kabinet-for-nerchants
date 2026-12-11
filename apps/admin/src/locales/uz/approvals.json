@@ -4,7 +4,14 @@
     "merchant_unblock": "Merchantni blokdan chiqarish",
     "channel_reassign": "Kanalni o‘zgartirish",
     "whitelist_remove": "Whitelistdan chiqarish",
-    "offer_publish": "Ofertani e’lon qilish"
+    "offer_publish": "Ofertani e’lon qilish",
+    "offer_withdraw": "Oferta versiyasini qaytarib olish",
+    "product_hide": "Mahsulotni vitrinadan olish",
+    "product_show": "Mahsulotni vitrinaga qaytarish",
+    "bank_block": "Bankni bloklash",
+    "bank_unblock": "Bankni blokdan chiqarish",
+    "terminal_suspend": "Terminalni to‘xtatib qo‘yish",
+    "merchant_2fa_reset": "Ikki bosqichli autentifikatsiyani bekor qilish"
   },
   "title": "Ikkinchi xodimni kutmoqda",
   "description": "Xavfli amallar faqat boshqa xodim tasdiqlagandan keyin bajariladi. O‘z amalingizni tasdiqlay olmaysiz.",

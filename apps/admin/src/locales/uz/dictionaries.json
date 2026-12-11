@@ -4,7 +4,8 @@
     "offers": "Oferta versiyalari",
     "products": "Mahsulotlar",
     "mcc": "MCC stop-ro‘yxati",
-    "categories": "Merchant toifalari",
+    "inn": "STIR stop-ro‘yxati",
+    "categories": "Kategoriya va subkategoriyalar",
     "templates": "Bildirishnoma shablonlari"
   },
   "offers": {
@@ -17,7 +18,11 @@
       "file": "Hujjat"
     },
     "signedWithPending": "yana {{unsigned}} tasi imzolamagan",
-    "rule": "Mahsulot ofertasi muddatida imzolanmasa — shu mahsulot to‘xtatiladi; platforma ofertasi imzolanmasa — merchantning barcha mahsulotlari. Imzolangandan keyin hammasi avtomatik tiklanadi.",
+    "rule": "Mahsulot ofertasi muddatida imzolanmasa — shu mahsulot to‘xtatiladi; platforma ofertasi imzolanmasa — merchantning barcha mahsulotlari. Imzolangandan keyin hammasi avtomatik tiklanadi. Qaytarib olingan versiya kabinetlardan yo‘qoladi, merchantlar oldingisi bo‘yicha ishlashda davom etadi.",
+    "withdraw": "Versiyani qaytarib olish",
+    "withdrawConfirm": "{{version}} versiyasi qaytarib olinsinmi?",
+    "withdrawHint": "Ikkinchi xodim tasdiqlagach qaytarib olinadi.",
+    "withdrawPending": "Qaytarib olish tasdiqni kutmoqda",
     "newTitle": "Yangi versiya · {{document}}",
     "version": "Versiya raqami",
     "versionInvalid": "Versiya formati: 1.2",
@@ -46,14 +51,27 @@
     "attachTo": {
       "terminal": "Terminal"
     },
-    "note": "Yangi mahsulot ma’lumotnoma sozlamasi orqali qo‘shiladi va darhol merchant vitrinasida paydo bo‘ladi."
+    "note": "Vitrinadan olingan mahsulotni yangi terminallarga ulab bo‘lmaydi; ulangan terminallar ishlashda davom etadi. Mahsulotni olish va qaytarish faqat ikkinchi xodim tasdiqlagandan keyin bajariladi.",
+    "pending": "Tasdiqni kutmoqda",
+    "hide": "Vitrinadan olish",
+    "show": "Vitrinaga qaytarish",
+    "hideConfirm": "«{{name}}» vitrinadan olinsinmi?",
+    "showConfirm": "«{{name}}» vitrinaga qaytarilsinmi?",
+    "approvalHint": "O‘zgarish ikkinchi xodim tasdiqlagach kuchga kiradi."
   },
   "mcc": {
     "columns": {
       "code": "MCC",
       "description": "Tavsif",
-      "addedAt": "Qo‘shilgan"
+      "addedAt": "Qo‘shilgan",
+      "status": "Holat"
     },
+    "active": "Amalda",
+    "inactive": "O‘chirilgan",
+    "disable": "O‘chirish",
+    "enable": "Yoqish",
+    "disabledToast": "MCC {{code}} endi ulanishlarni to‘smaydi",
+    "enabledToast": "MCC {{code}} yana stop-ro‘yxatda",
     "addTitle": "MCC qo‘shish",
     "code": "MCC, 4 ta raqam",
     "codeInvalid": "Aynan 4 ta raqam",
@@ -63,6 +81,27 @@
     "removeConfirm": "MCC {{code}} stop-ro‘yxatdan o‘chirilsinmi?",
     "removeHint": "Bu MCC bilan yangi ulanishlar yana mumkin bo‘ladi.",
     "removed": "MCC {{code}} stop-ro‘yxatdan o‘chirildi"
+  },
+  "inn": {
+    "columns": {
+      "inn": "STIR",
+      "reason": "Sabab · faqat xodimlarga ko‘rinadi",
+      "addedAt": "Qo‘shilgan"
+    },
+    "empty": "Stop-ro‘yxat bo‘sh",
+    "addTitle": "STIR qo‘shish",
+    "inn": "STIR",
+    "innPlaceholder": "9 ta raqam",
+    "innInvalid": "STIR — aynan 9 ta raqam",
+    "duplicate": "STIR allaqachon stop-ro‘yxatda",
+    "reason": "Sabab",
+    "reasonHint": "Merchant va agent uni ko‘rmaydi.",
+    "added": "STIR stop-ro‘yxatga qo‘shildi",
+    "remove": "Olib tashlash",
+    "removeConfirm": "STIR {{inn}} stop-ro‘yxatdan olib tashlansinmi?",
+    "removeHint": "Bu STIR bilan yana ro‘yxatdan o‘tish mumkin bo‘ladi.",
+    "removed": "STIR stop-ro‘yxatdan olib tashlandi",
+    "note": "Stop-ro‘yxatdagi STIR bilan ro‘yxatdan o‘tib ham, agent qoralamasini yaratib ham bo‘lmaydi. Merchant va agent sababsiz «Ulanish mavjud emas» xabarini ko‘radi."
   },
   "categories": {
     "search": "Nomi, MCC yoki kalit",
@@ -104,17 +143,47 @@
     "updated": "Subkategoriya saqlandi",
     "removeConfirm": "«{{name}}» subkategoriyasini o‘chirasizmi?",
     "inUse": "Merchantlar bor — o‘chirib bo‘lmaydi",
-    "removed": "Subkategoriya o‘chirildi"
+    "removed": "Subkategoriya o‘chirildi",
+    "hide": "Yashirish",
+    "show": "Qaytarish",
+    "hideConfirm": "«{{name}}» subkategoriyasi yashirilsinmi?",
+    "hiddenHint": "Yangi merchant va filiallarga taklif qilinmaydi; mavjudlarida qoladi.",
+    "hiddenBadge": "Yashirilgan",
+    "hidden": "Subkategoriya yangi merchant va filiallar uchun yashirildi",
+    "shown": "Subkategoriya yana ochiq"
   },
   "templates": {
     "events": {
+      "registration_agent_link": "Ro‘yxatdan o‘tish: agent havolasi",
+      "registration_reminder": "Ro‘yxatdan o‘tish: eslatma",
+      "otp": "Tasdiqlash kodi (OTP)",
+      "password_reset": "Parolni tiklash",
+      "staff_invite": "Xodimni taklif qilish",
+      "first_login_branch": "Birinchi kirish: filial qo‘shing",
       "terminal_connect_failed": "Terminal: ulanish xatosi",
       "offer_new_version": "Ofertaning yangi versiyasi",
       "terminal_live": "Terminal muddatli to‘lovni qabul qilmoqda",
+      "branch_photo_rejected": "Filial surati rad etildi",
       "branch_unpublished": "Filial e’lon qilinmagan",
       "offer_reminder": "Ofertani imzolash eslatmasi",
       "merchant_blocked": "Merchant bloklandi"
     },
+    "columns": {
+      "event": "Hodisa",
+      "status": "Holat"
+    },
+    "channels": {
+      "sms": "SMS",
+      "cabinet": "Kabinetda"
+    },
+    "mandatory": "majburiy — o‘chirib bo‘lmaydi",
+    "on": "Yoqilgan",
+    "off": "O‘chirilgan",
+    "turnOff": "O‘chirish",
+    "turnOn": "Yoqish",
+    "enabledToast": "Bildirishnoma yoqildi",
+    "disabledToast": "Bildirishnoma o‘chirildi",
+    "channelsSaved": "Bildirishnoma kanallari saqlandi",
     "updatedAt": "{{date}} da o‘zgartirilgan",
     "textRu": "RU matni",
     "textUz": "O‘Z matni",

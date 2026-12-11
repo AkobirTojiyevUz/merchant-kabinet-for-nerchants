@@ -43,7 +43,7 @@
   },
   "key": {
     "badge": "Onlayn ulanish · bankka bormasdan",
-    "title": "UZCARD muddatli to‘lovini 5 daqiqada ulang",
+    "title": "UzCard BNPL’ni 5 daqiqada ulang",
     "eimzoReady": "E-IMZO o‘rnatilgan",
     "ready": "Tayyor",
     "choose": "Tashkilotning ERI kalitini tanlang",
@@ -66,7 +66,7 @@
     "needsTitle": "Nima kerak bo‘ladi",
     "needs": {
       "key": "Shu kompyuterda tashkilotning ERI kaliti (E-IMZO)",
-      "contacts": "Direktor telefoni va e-mail, logotip — ixtiyoriy",
+      "contacts": "Rahbar telefoni va e-mail, logotip — ixtiyoriy",
       "requisites": "Rekvizitlarni ERI sertifikatidan, terminallarni STIR bo‘yicha protsessingdan olamiz"
     },
     "troubleTitle": "Nimadir chiqmadimi?",
@@ -128,28 +128,34 @@
     "text": "ERI imzosi tekshirildi. Rekvizitlar va terminallarni kalit va protsessingdan oldik — ma’lumotlarni to‘ldiring va «Ro‘yxatdan o‘tish» tugmasini bosing.",
     "orgCaption": "Tashkilot · ERI sertifikatidan",
     "verified": "Tekshirildi",
-    "formTitle": "Merchant va direktor ma’lumotlari",
-    "formSubtitle": "Nomni xaridorlar UZCARD ilovasida ko‘radi",
+    "formTitle": "Merchant va rahbar ma’lumotlari",
+    "formSubtitle": "Brend va toifani xaridorlar UZCARD ilovasida ko‘radi",
     "formSubtitleAgent": "Menejer to‘ldirgan — tekshiring, kerak bo‘lsa tuzating",
     "filled": "To‘ldirilgan",
     "left": "Qoldi: {{list}}",
     "checking": "Tekshirilmoqda…",
     "name": {
-      "label": "Merchant nomi",
-      "empty": "Nomni kiriting",
+      "label": "Kompaniya nomi",
+      "empty": "Kompaniya nomini kiriting",
       "short": "Kamida 2 ta belgi",
       "taken": "«{{name}}» nomi boshqa merchantda band — shahar yoki aniqlik qo‘shing",
-      "free": "Nom bo‘sh. Birinchi filial ham shunday nomlanadi"
+      "free": "Nom bo‘sh"
     },
-    "phone": "Merchant va direktor telefoni",
+    "brand": {
+      "label": "Savdo nomi (brend)",
+      "empty": "Savdo nomini kiriting",
+      "same": "Kompaniya nomi bilan bir xil — xaridorlar sizni boshqa nom bilan bilsa, o‘zgartiring. Birinchi filial ham shunday nomlanadi",
+      "own": "Xaridorlar sizni UZCARD ilovasida shu nom bilan ko‘radi. Birinchi filial ham shunday nomlanadi"
+    },
+    "phone": "Merchant va rahbar telefoni",
     "getCode": "Kodni olish",
     "codeSent": "Kod {{phone}} raqamiga yuborildi",
     "codeResent": "Kod qayta yuborildi",
     "resend": "Kod kelmadimi? Qayta yuborish",
     "phoneVerified": "Telefon tasdiqlandi",
-    "email": "Merchant va direktor e-maili",
-    "emailHint": "Imzolangan ofertalar va parolni tiklash shu yerga keladi",
-    "credentialsIntro": "Direktorning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
+    "email": "Merchant va rahbar e-maili",
+    "emailHint": "Oferta nusxasi va parolni tiklash shu yerga keladi",
+    "credentialsIntro": "Rahbarning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
     "login": {
       "label": "Login",
       "rule": "Lotin harflari, raqamlar, nuqta yoki chiziqcha, 4–32 belgi",
@@ -168,49 +174,37 @@
       "wrongType": "PNG, JPG yoki SVG kerak",
       "tooBig": "Fayl 2 MB dan katta"
     },
-    "afterRegistration": "Filiallar, terminallarni ulash va xodimlar — ro‘yxatdan o‘tgandan keyin, kabinetdagi chek-list bo‘yicha.",
     "category": {
       "label": "Faoliyat turi",
       "suggested": "Protsessing ma’lumotlari bo‘yicha tanladik — tekshiring"
     }
   },
   "missing": {
-    "name": "nom",
+    "name": "kompaniya nomi",
+    "brand": "brend",
     "category": "faoliyat turi",
     "phone": "telefon",
     "email": "e-mail",
     "credentials": "login va parol"
   },
   "products": {
-    "title": "Mahsulotlar · har bir tanlanganining ofertasini qabul qilasiz",
-    "main": "Asosiy",
-    "ownOffer": "+ alohida oferta",
-    "alreadyOn": "allaqachon ulangan",
-    "uzcardText": "Xariddan {{rate}}% · ekvayer ertasi kuni to‘laydi · kassada {{pos}} oy, QR orqali {{qr}}",
-    "islamicText": "Standart shartlar: 3 oy · qolganlarini kabinetda qo‘shish mumkin",
+    "title": "Terminallar va mahsulotlar",
     "terminalsFound_one": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
     "terminalsFound_other": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
-    "terminalsLater": "Hozir ular ulanmaydi. Kabinetga kirgach filial qo‘shing, unga terminallarni biriktiring va mahsulotga ulang."
+    "terminalsLater": "Hozir ular ulanmaydi. Ro‘yxatdan o‘tgach kabinetda filial qo‘shing, unga terminallarni biriktiring va ularni «UzCard BNPL» yoki «Islomiy muddatli to‘lov»ga ulang. Mahsulot ofertasini ulash vaqtida ERI bilan imzolaysiz."
   },
   "offers": {
-    "conditions": "Shartlar",
-    "title": "Ofertalar",
+    "title": "Oferta",
     "read": "O‘qish",
     "hide": "Yashirish",
     "textPlaceholder": "[OFERTA MATNI — yuristlardan]",
-    "summary": {
-      "platform": "Kabinet, ma’lumotlar, topshiriq · v1.0",
-      "uzcard": "Stavka, to‘lov, terminallar · v1.1",
-      "islamic": "Terminallardagi shartlar · v1.0"
-    },
-    "accept_one": "Ofertani o‘qib chiqdim va qabul qilaman",
-    "accept_other": "Paketdagi barcha ofertalarni o‘qib chiqdim va qabul qilaman"
+    "summary": "Kabinet, ma’lumotlar, topshiriq · v1.0",
+    "accept": "Platforma ofertasini o‘qib chiqdim va qabul qilaman"
   },
   "hint": {
-    "products": "Kamida bitta mahsulotni tanlang",
     "missing": "To‘ldiring: {{list}}",
     "phone": "Telefonni SMS-kod bilan tasdiqlang",
-    "offers": "Oferta shartlarini qabul qiling"
+    "offers": "Platforma ofertasini qabul qiling"
   },
   "submit": "Ro‘yxatdan o‘tish",
   "submitBusy": "Ro‘yxatdan o‘tkazilmoqda…",
@@ -219,14 +213,9 @@
     "title": "{{name}}, Uzcard menejeri, hammasini tayyorladi",
     "text": "Ma’lumotlarni tekshiring, parol qo‘ying va «Ro‘yxatdan o‘tish» tugmasini bosing — 2 daqiqa vaqt oladi. Havola {{date}} gacha amal qiladi.",
     "call": "Menejerga qo‘ng‘iroq qilish",
-    "branches_one": "Xaritada {{count}} ta filial",
-    "branches_other": "Xaritada {{count}} ta filial",
-    "branchesHint": "Ish vaqti va xaritadagi nuqtalarni menejer to‘ldirgan — ro‘yxatdan o‘tgach tuzatish mumkin",
-    "cashiers_one": "{{count}} ta xodim taklif oladi",
-    "cashiers_other": "{{count}} ta xodim taklif oladi",
-    "cashiersList": "Kassirlar: {{list}}",
-    "invite": "Taklif qilish",
-    "footer": "ERI bilan faqat merchantning o‘zi imzolaydi va parol qo‘yadi."
+    "branches_one": "Menejer {{count}} ta filial qo‘shdi",
+    "branches_other": "Menejer {{count}} ta filial qo‘shdi",
+    "branchesHint": "Manzillar, ish vaqti, xaritadagi nuqtalar va terminallar — ro‘yxatdan o‘tgach tuzatish mumkin"
   },
   "islamic": {
     "title": "Siz UZCARD bilan allaqachon ishlaysiz",
@@ -252,16 +241,20 @@
   },
   "success": {
     "title": "Tayyor — kabinet ochildi",
-    "text": "Ro‘yxatdan o‘tish {{date}} da yakunlandi. Ofertalar qabul qilindi — nusxalari «Hujjatlar» bo‘limida.",
-    "cashiersInvited": "Kassirlar SMS orqali taklif olishdi.",
+    "text": "Ro‘yxatdan o‘tish {{date}} da yakunlandi. Platforma ofertasi qabul qilindi — nusxasi «Hujjatlar» bo‘limida.",
     "textNoTerminals": "Ro‘yxatdan o‘tish yakunlandi, platforma ofertasi qabul qilindi. Bank STIR’ingizga terminallarni ro‘yxatdan o‘tkazishi bilan SMS yuboramiz — ularni bitta imzo bilan ulaysiz.",
     "toCabinet": "Kabinetga o‘tish",
     "checklistTitle": "Muddatli to‘lov bilan sotishni boshlash uchun",
+    "done": "tayyor",
     "checklist": {
-      "branch": "Filial qo‘shing — manzil va xaritadagi nuqta",
+      "branch": "Filial qo‘shing — manzil, tuman va xaritadagi nuqta",
       "terminals": "Filialga terminallarni biriktiring",
-      "connect": "Terminallarni mahsulotga ulang — bitta ERI imzosi bilan",
+      "connect": "Terminallarni mahsulotga ulang — mahsulot ofertasini ERI bilan imzolang",
       "staff": "Kassirlarni taklif qiling va nuqta uchun stikerlarni yuklab oling"
+    },
+    "prepared": {
+      "branch": "Filiallarni menejer qo‘shgan — manzil va nuqtalarni tekshiring",
+      "terminals": "Terminallar filiallarga biriktirilgan"
     },
     "checklistHint": {
       "branch": "2 daqiqa",

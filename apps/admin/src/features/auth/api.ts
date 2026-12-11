@@ -1,3 +1,4 @@
+import type { Permission } from '@/shared/auth/permissions';
 import type { StaffRole } from '@/shared/types/domain';
 import { unwrap } from '@uzcard/ui';
 import { http } from '@/shared/api';
@@ -7,6 +8,8 @@ export interface CurrentUser {
   name: string;
   login: string;
   role: StaffRole;
+  /** Rights of the role at sign-in; a changed role model applies from the next login. */
+  permissions: Permission[];
 }
 
 export interface LoginPayload {

@@ -10,7 +10,6 @@ import type { Branch } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { branchesApi, branchKeys, branchQueries } from './api';
 import { ImportModal } from './components/ImportModal';
-import { SuggestionsCard } from './components/SuggestionsCard';
 import { BRANCH_FILTERS, type BranchFilter } from './types';
 import { useBranchLabels } from './useBranchLabels';
 
@@ -58,7 +57,7 @@ export function BranchesPage() {
         </Flex>
       ),
     },
-    { title: t('columns.city'), dataIndex: 'city', render: labels.city },
+    { title: t('columns.city'), key: 'place', render: (_, b) => labels.place(b) },
     { title: t('columns.hours'), key: 'hours', render: (_, b) => labels.hours(b.hours) ?? '—' },
     {
       title: t('columns.terminals'),
@@ -118,8 +117,6 @@ export function BranchesPage() {
           </>
         }
       />
-
-      <SuggestionsCard />
 
       <Flex gap={12} wrap align="center">
         <Input

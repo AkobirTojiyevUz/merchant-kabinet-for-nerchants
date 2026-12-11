@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Col, Form, Input, Row, Table, type TableProps } from 'antd';
+import { Button, Card, Col, Flex, Form, Input, Row, Table, type TableProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/auth/useAuth';
+import { Pill } from '@/shared/ui/StatusBadge';
 import { dictionariesApi, dictionaryKeys, dictionaryQueries } from '../api';
 import type { MccEntry } from '../types';
 import { ConfirmButton, formatDate, useAction } from '@uzcard/ui';
@@ -23,6 +24,10 @@ export function MccTab() {
     invalidate: [dictionaryKeys.mcc()],
     success: (_, code) => t('mcc.removed', { code }),
   });
+  const toggle = useAction(dictionariesApi.setMccEnabled, {
+    invalidate: [dictionaryKeys.mcc()],
+    success: (entry) => t(entry.enabled ? 'mcc.enabledToast' : 'mcc.disabledToast', { code: entry.code }),
+  });
 
   const columns: TableProps<MccEntry>['columns'] = [
     {
@@ -32,22 +37,38 @@ export function MccTab() {
     },
     { title: t('mcc.columns.description'), dataIndex: 'description' },
     { title: t('mcc.columns.addedAt'), dataIndex: 'addedAt', render: (d: string) => formatDate(d) },
+    {
+      title: t('mcc.columns.status'),
+      dataIndex: 'enabled',
+      render: (enabled: boolean) => (
+        <Pill tone={enabled ? 'success' : 'neutral'}>{t(enabled ? 'mcc.active' : 'mcc.inactive')}</Pill>
+      ),
+    },
     ...(editable
       ? [
           {
-            key: 'remove',
+            key: 'actions',
             align: 'right' as const,
             render: (_: unknown, entry: MccEntry) => (
-              <ConfirmButton
-                size="small"
-                danger
-                confirm={t('mcc.removeConfirm', { code: entry.code })}
-                description={t('mcc.removeHint')}
-                loading={remove.isPending && remove.variables === entry.code}
-                onConfirm={() => remove.mutate(entry.code)}
-              >
-                {t('ui:actions.delete')}
-              </ConfirmButton>
+              <Flex gap={8} justify="flex-end" wrap>
+                <Button
+                  size="small"
+                  loading={toggle.isPending && toggle.variables.code === entry.code}
+                  onClick={() => toggle.mutate({ code: entry.code, enabled: !entry.enabled })}
+                >
+                  {t(entry.enabled ? 'mcc.disable' : 'mcc.enable')}
+                </Button>
+                <ConfirmButton
+                  size="small"
+                  danger
+                  confirm={t('mcc.removeConfirm', { code: entry.code })}
+                  description={t('mcc.removeHint')}
+                  loading={remove.isPending && remove.variables === entry.code}
+                  onConfirm={() => remove.mutate(entry.code)}
+                >
+                  {t('ui:actions.delete')}
+                </ConfirmButton>
+              </Flex>
             ),
           },
         ]
@@ -64,7 +85,7 @@ export function MccTab() {
             dataSource={query.data}
             loading={query.isFetching}
             pagination={false}
-            scroll={{ x: 520 }}
+            scroll={{ x: 680 }}
           />
         </Card>
       </Col>

@@ -1,0 +1,40 @@
+{
+  "title": "Tugallanmagan ro‘yxatdan o‘tishlar",
+  "description": "Ro‘yxatdan o‘tishni boshlagan yoki agent havolasini olgan, lekin kabinetgacha yetmagan merchantlar.",
+  "filters": {
+    "all": "Barchasi · {{count}}",
+    "eds": "ERI imzosi · {{count}}",
+    "link": "Havola ochilmagan · {{count}}",
+    "data": "Ma’lumotlar bosqichi · {{count}}",
+    "terms": "Terminallar yo‘q · {{count}}"
+  },
+  "columns": {
+    "organization": "Tashkilot",
+    "channel": "Kanal",
+    "step": "Qayerda to‘xtadi",
+    "reason": "Sabab",
+    "since": "Sana",
+    "actions": "Amallar"
+  },
+  "inn": "STIR {{inn}}",
+  "step": {
+    "link": "Havola yuborilgan",
+    "eds": "ERI imzosi",
+    "data": "Ma’lumotlar"
+  },
+  "issue": {
+    "key_not_found": "Kompyuterda ERI kaliti topilmadi · {{attempts}} urinish",
+    "certificate_expired": "Kalit sertifikati muddati o‘tgan",
+    "link_not_opened": "Havola ochilmagan · {{days}} kun",
+    "phone_unconfirmed": "Ma’lumotlar bosqichidan chiqib ketdi: telefon tasdiqlanmagan",
+    "name_taken": "Nom band — «{{name}}» allaqachon ro‘yxatdan o‘tgan",
+    "no_terminals": "STIR bo‘yicha terminallar yo‘q — ekvayer bankni kutyapmiz"
+  },
+  "remind": "SMS orqali eslatish",
+  "remindedToday": "Bugun yuborildi",
+  "reminded": "Havola bilan SMS {{phone}} raqamiga yuborildi",
+  "toAgent": "Agentga",
+  "sentToAgent": "Vazifa agentga yuborildi: {{name}}",
+  "empty": "Bunday sababli ro‘yxatdan o‘tishlar yo‘q",
+  "note": "Ro‘yxatdan o‘tish havolasi 30 kun amal qiladi. Eslatma o‘sha havola bilan SMS orqali, sutkasiga bir martadan ko‘p bo‘lmagan holda yuboriladi."
+}

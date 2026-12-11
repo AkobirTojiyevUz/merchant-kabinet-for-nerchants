@@ -1,6 +1,6 @@
 import { createMockKit } from '@uzcard/mock-kit';
 import { env } from '@/config/env';
-import { hasPermission, type Permission } from '@/shared/auth/permissions';
+import { permissionsOf, type Permission } from '@/shared/auth/permissions';
 import { db, persistDb } from './db';
 
 export { fail, includesText, paginate, say, textField, TOKEN_PREFIX } from '@uzcard/mock-kit';
@@ -14,6 +14,7 @@ const withActor = (id: string) => {
 export const { api, secured } = createMockKit({
   apiUrl: env.apiUrl,
   findUser: withActor,
-  allowed: (user, permission: Permission) => hasPermission(user.role, permission),
+  allowed: (user, permission: Permission) =>
+    permissionsOf(db.rolePermissions, user.role).includes(permission),
   persist: persistDb,
 });

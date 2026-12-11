@@ -2,6 +2,7 @@ import { Tabs } from 'antd';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategoriesTab } from './tabs/CategoriesTab';
+import { InnTab } from './tabs/InnTab';
 import { MccTab } from './tabs/MccTab';
 import { OffersTab } from './tabs/OffersTab';
 import { ProductsTab } from './tabs/ProductsTab';
@@ -11,8 +12,9 @@ import { PageHeader, useUrlFilters } from '@uzcard/ui';
 const TABS = {
   offers: OffersTab,
   products: ProductsTab,
-  mcc: MccTab,
   categories: CategoriesTab,
+  mcc: MccTab,
+  inn: InnTab,
   templates: TemplatesTab,
 } satisfies Record<string, ComponentType>;
 

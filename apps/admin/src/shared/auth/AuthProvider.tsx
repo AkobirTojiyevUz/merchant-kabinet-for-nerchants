@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { authApi, type CurrentUser } from '@/features/auth/api';
-import { hasPermission } from './permissions';
 import { tokens } from '@/shared/api';
 import { AuthContext, type AuthContextValue } from './useAuth';
 
@@ -46,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         tokens.clear();
         reset();
       },
-      can: (permission) => hasPermission(user?.role, permission),
+      can: (permission) => !!user?.permissions.includes(permission),
     }),
     [status, user, reset],
   );

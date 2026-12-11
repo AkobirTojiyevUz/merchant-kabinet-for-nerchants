@@ -5,15 +5,28 @@
     "banks": "Banklar"
   },
   "agents": {
-    "hint": "Uzcard agentlari ilovaga telefon va SMS-kod orqali kiradi",
+    "hint": "Uzcard agentlari · login yoki telefon, parol va SMS-kod orqali kirish",
     "columns": {
       "agent": "Agent",
-      "region": "Hudud",
+      "role": "Rol · hudud",
       "lead": "Rahbar",
-      "merchants": "Merchantlar",
+      "links": "Havolalar · ro‘yxatdan o‘tganlar",
       "status": "Holat"
     },
+    "role": {
+      "agent": "Agent",
+      "lead": "Guruh rahbari"
+    },
     "noLead": "Tayinlanmagan",
+    "inGroup_one": "guruhda: {{count}}",
+    "inGroup_other": "guruhda: {{count}}",
+    "pickLead": "Rahbarni tanlang",
+    "regrouped": "Agent «{{name}}» guruhiga o‘tkazildi. Uning merchantlari unda qoladi",
+    "resetPassword": "Parolni tiklash",
+    "resetConfirm": "{{name}} agentining paroli tiklansinmi?",
+    "resetHint": "Agent SMS-havola oladi va yangi parolni o‘zi o‘rnatadi.",
+    "passwordReset": "Yangi parol uchun SMS-havola agentga yuborildi",
+    "groupNotEmpty": "Bloklab bo‘lmaydi — guruhda agentlar bor",
     "transfer": "Lidlarni rahbarga topshirish",
     "transferConfirm": "{{name}} agentining lidlari rahbarga topshirilsinmi?",
     "transferHint": "Rahbar ularni jamoa agentlari o‘rtasida taqsimlaydi.",
@@ -27,7 +40,16 @@
     "unblocked": "{{name}} agenti blokdan chiqarildi",
     "create": "Yangi agent",
     "submit": "Yaratish va SMS yuborish",
-    "created": "Agent yaratildi, kirish uchun SMS yuborildi"
+    "created": "Agent yaratildi, kirish uchun SMS yuborildi",
+    "login": "Login, lotin harflarida",
+    "loginHint": "Lotin harflari, raqamlar, nuqta va chiziqcha — kamida 4 belgi",
+    "loginInvalid": "Faqat lotin harflari, raqamlar, nuqta va chiziqcha — 4 dan 32 belgigacha",
+    "loginTaken": "Login band",
+    "roleLabel": "Rol",
+    "leadLabel": "Guruh rahbari",
+    "leadRequired": "Guruh rahbarini tanlang",
+    "noLeads": "Faol guruh rahbarlari yo‘q — avval rahbar yarating",
+    "createNote": "Agentni guruh rahbarisiz yaratib bo‘lmaydi: rahbar uning merchantlarini ko‘radi va lidlarni topshira oladi. Agent SMS-havola oladi va parolni o‘zi o‘rnatadi, kirishda SMS-kod majburiy."
   },
   "banks": {
     "columns": {
@@ -39,6 +61,13 @@
       "requests": "Arizalar"
     },
     "adminInvited": "Taklif qilingan",
+    "pending": "Tasdiqni kutmoqda",
+    "block": "Bloklash",
+    "unblock": "Blokdan chiqarish",
+    "blockConfirm": "«{{name}}» banki bloklansinmi?",
+    "unblockConfirm": "«{{name}}» banki blokdan chiqarilsinmi?",
+    "blockHint": "Bank xodimlari kira olmaydi va merchant qo‘sha olmaydi. Ikkinchi xodim tasdiqlagach bajariladi.",
+    "unblockHint": "Ikkinchi xodim tasdiqlagach bajariladi.",
     "requests_one": "{{count}} ta bloklash uchun",
     "requests_other": "{{count}} ta bloklash uchun",
     "create": "Yangi bank",

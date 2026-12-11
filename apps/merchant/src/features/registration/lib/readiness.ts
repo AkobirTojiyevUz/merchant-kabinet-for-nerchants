@@ -2,8 +2,8 @@ import { checkPassword, isCompletePhone } from '@uzcard/ui';
 import type { RegistrationForm, RegistrationKind } from '../types';
 import { EMAIL_PATTERN, LOGIN_PATTERN } from './names';
 
-export type MissingField = 'name' | 'category' | 'phone' | 'email' | 'credentials';
-export type Blocker = 'products' | 'missing' | 'phone' | 'offers';
+export type MissingField = 'name' | 'brand' | 'category' | 'phone' | 'email' | 'credentials';
+export type Blocker = 'missing' | 'phone' | 'offers';
 
 interface Checks {
   kind: RegistrationKind;
@@ -21,6 +21,7 @@ export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
   const missing: MissingField[] = needsForm
     ? [
         ...(name.length < 2 || checks.nameAvailable === false ? (['name'] as const) : []),
+        ...(values.brand?.trim() ? [] : (['brand'] as const)),
         ...(values.category ? [] : (['category'] as const)),
         ...(isCompletePhone(values.phone ?? '') ? [] : (['phone'] as const)),
         ...(EMAIL_PATTERN.test(values.email ?? '') ? [] : (['email'] as const)),
@@ -32,17 +33,13 @@ export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
       ]
     : [];
 
-  const needsProducts = checks.kind !== 'noTerminals';
-  const blocker: Blocker | null =
-    needsProducts && !values.products?.length
-      ? 'products'
-      : missing.length
-        ? 'missing'
-        : needsForm && !checks.phoneVerified
-          ? 'phone'
-          : !values.accepted
-            ? 'offers'
-            : null;
+  const blocker: Blocker | null = missing.length
+    ? 'missing'
+    : needsForm && !checks.phoneVerified
+      ? 'phone'
+      : !values.accepted
+        ? 'offers'
+        : null;
 
-  return { missing, blocker, needsForm, needsProducts };
+  return { missing, blocker, needsForm };
 }

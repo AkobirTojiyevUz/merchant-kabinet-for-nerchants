@@ -19,7 +19,7 @@ import {
   type UserRecord,
 } from './seed';
 
-const store = createStore('uzcard-merchant.mock-core.v5', createCoreSeed);
+const store = createStore('uzcard-merchant.mock-core.v6', createCoreSeed);
 
 /** Shared mock backend state: users, entities, staff, branches, terminals, offers, notifications. */
 export const db = store.data;
@@ -198,6 +198,8 @@ export function contextOf(merchantId: string): MerchantContext {
   const terminals = terminalsOf(merchantId).map(terminalView);
   const liveBranches = db.branches.filter((b) => b.merchantId === merchantId && !b.archived);
   const boundToLive = terminals.some((t) => liveBranches.some((b) => b.id === t.branchId));
+  const anyConnected = terminals.some((t) => t.products.uzcard || t.products.islamic);
+  const stage = !boundToLive ? 'branch' : merchant.preparedBy && !anyConnected ? 'connect' : null;
 
   return {
     id: merchant.id,
@@ -207,9 +209,12 @@ export function contextOf(merchantId: string): MerchantContext {
     status: merchant.status,
     block: merchant.block,
     pendingOffer: pendingOffer(merchantId),
-    needsSetup: boundToLive
-      ? null
-      : { branches: liveBranches.length, unboundTerminals: terminals.filter((t) => !t.branchId).length },
+    needsSetup: stage && {
+      stage,
+      branches: liveBranches.length,
+      unboundTerminals: terminals.filter((t) => !t.branchId).length,
+      preparedBy: merchant.preparedBy,
+    },
     counters: {
       notifications: db.notifications.filter((n) => n.merchantId === merchantId && n.actionable && !n.read)
         .length,

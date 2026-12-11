@@ -15,13 +15,13 @@ import {
   Typography,
   type TableProps,
 } from 'antd';
-import { FileField, formatDate, formatNumber, useAction, useUrlFilters } from '@uzcard/ui';
+import { ConfirmButton, FileField, formatDate, formatNumber, useAction, useUrlFilters } from '@uzcard/ui';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/auth/useAuth';
 import type { OfferDocument } from '@/shared/types/domain';
-import { StatusBadge } from '@/shared/ui/StatusBadge';
-import { dictionariesApi, dictionaryQueries } from '../api';
+import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
+import { dictionariesApi, dictionaryKeys, dictionaryQueries } from '../api';
 import type { OfferVersion } from '../types';
 
 const DOCUMENTS: OfferDocument[] = ['uzcard', 'platform', 'islamic'];
@@ -125,6 +125,10 @@ export function OffersTab() {
   const [{ doc }, setFilters] = useUrlFilters({ doc: 'uzcard' });
   const document = (DOCUMENTS as string[]).includes(doc) ? (doc as OfferDocument) : 'uzcard';
   const query = useQuery(dictionaryQueries.offers(document));
+  const withdraw = useAction(dictionariesApi.withdrawOffer, {
+    invalidate: [dictionaryKeys.offers(document), ['approvals'], ['navigation']],
+    success: t('ui:state.sentForApproval'),
+  });
 
   const columns: TableProps<OfferVersion>['columns'] = [
     { title: t('offers.columns.version'), dataIndex: 'version', render: (v: string) => <b>{v}</b> },
@@ -155,14 +159,41 @@ export function OffersTab() {
     },
     {
       title: t('offers.columns.status'),
-      dataIndex: 'status',
-      render: (s: OfferVersion['status']) => <StatusBadge group="offer" value={s} />,
+      key: 'status',
+      render: (_, v) =>
+        v.withdrawing ? (
+          <Pill tone="warning">{t('offers.withdrawPending')}</Pill>
+        ) : (
+          <StatusBadge group="offer" value={v.status} />
+        ),
     },
     {
       title: t('offers.columns.file'),
       dataIndex: 'fileName',
       render: (name: string) => <span className="muted">{name}</span>,
     },
+    ...(can('offers.publish')
+      ? [
+          {
+            key: 'withdraw',
+            align: 'right' as const,
+            render: (_: unknown, v: OfferVersion) =>
+              v.status === 'signing' &&
+              !v.withdrawing && (
+                <ConfirmButton
+                  size="small"
+                  danger
+                  confirm={t('offers.withdrawConfirm', { version: v.version })}
+                  description={t('offers.withdrawHint')}
+                  loading={withdraw.isPending && withdraw.variables === v.id}
+                  onConfirm={() => withdraw.mutate(v.id)}
+                >
+                  {t('offers.withdraw')}
+                </ConfirmButton>
+              ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -183,7 +214,7 @@ export function OffersTab() {
               dataSource={query.data}
               loading={query.isFetching}
               pagination={false}
-              scroll={{ x: 720 }}
+              scroll={{ x: 820 }}
             />
           </Card>
         </Col>

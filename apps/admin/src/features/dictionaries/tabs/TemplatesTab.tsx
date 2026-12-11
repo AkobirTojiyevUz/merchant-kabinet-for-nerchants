@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Button, Card, Col, Flex, Form, Input, Menu, Row, Tag, Typography } from 'antd';
+import { Button, Card, Checkbox, Flex, Form, Input, Table, Tag, Typography, type TableProps } from 'antd';
 import type { TextAreaRef } from 'antd/es/input/TextArea';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/shared/auth/useAuth';
+import { Pill } from '@/shared/ui/StatusBadge';
 import { dictionariesApi, dictionaryKeys, dictionaryQueries } from '../api';
-import type { LocalizedText, NotificationTemplate } from '../types';
+import type { LocalizedText, NotificationChannels, NotificationEvent, NotificationTemplate } from '../types';
 import { formatDate, QueryState, useAction, useUrlFilters } from '@uzcard/ui';
 
 type Lang = keyof LocalizedText;
@@ -125,8 +126,114 @@ function TemplateEditor({ template }: { template: NotificationTemplate }) {
   );
 }
 
-export function TemplatesTab() {
+/** Which events go out, and by which channel; the event name opens its text below. */
+function ChannelMatrix({
+  templates,
+  selected,
+  onSelect,
+}: {
+  templates: NotificationTemplate[];
+  selected: NotificationEvent | undefined;
+  onSelect: (event: NotificationEvent) => void;
+}) {
   const { t } = useTranslation(['dictionaries', 'ui']);
+  const { can } = useAuth();
+  const editable = can('dictionaries.manage');
+  const update = useAction(dictionariesApi.updateNotification, {
+    invalidate: [dictionaryKeys.templates()],
+    success: (tpl, settings) =>
+      settings.enabled === undefined
+        ? t('templates.channelsSaved')
+        : t(tpl.enabled ? 'templates.enabledToast' : 'templates.disabledToast'),
+  });
+  const busy = (event: NotificationEvent) => update.isPending && update.variables.event === event;
+
+  const channel = (key: keyof NotificationChannels) => ({
+    title: t(`templates.channels.${key}`),
+    key,
+    align: 'center' as const,
+    width: 120,
+    render: (_: unknown, tpl: NotificationTemplate) => (
+      <Checkbox
+        aria-label={`${t(`templates.events.${tpl.event}`)} · ${t(`templates.channels.${key}`)}`}
+        checked={tpl.channels[key]}
+        disabled={!editable || !tpl.enabled || busy(tpl.event) || (key === 'sms' && tpl.mandatory)}
+        onChange={(e) =>
+          update.mutate({ event: tpl.event, channels: { ...tpl.channels, [key]: e.target.checked } })
+        }
+      />
+    ),
+  });
+
+  const columns: TableProps<NotificationTemplate>['columns'] = [
+    {
+      title: t('templates.columns.event'),
+      key: 'event',
+      render: (_, tpl) => (
+        <Flex vertical align="flex-start">
+          <Button
+            type="link"
+            style={{ padding: 0, height: 'auto', fontWeight: tpl.event === selected ? 600 : undefined }}
+            onClick={() => onSelect(tpl.event)}
+          >
+            {t(`templates.events.${tpl.event}`)}
+          </Button>
+          {tpl.mandatory && (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {t('templates.mandatory')}
+            </Typography.Text>
+          )}
+        </Flex>
+      ),
+    },
+    channel('sms'),
+    channel('cabinet'),
+    {
+      title: t('templates.columns.status'),
+      key: 'status',
+      render: (_, tpl) => (
+        <Pill tone={tpl.enabled ? 'success' : 'neutral'}>
+          {t(tpl.enabled ? 'templates.on' : 'templates.off')}
+        </Pill>
+      ),
+    },
+    ...(editable
+      ? [
+          {
+            key: 'toggle',
+            align: 'right' as const,
+            render: (_: unknown, tpl: NotificationTemplate) =>
+              !tpl.mandatory && (
+                <Button
+                  size="small"
+                  danger={tpl.enabled}
+                  loading={busy(tpl.event)}
+                  onClick={() => update.mutate({ event: tpl.event, enabled: !tpl.enabled })}
+                >
+                  {t(tpl.enabled ? 'templates.turnOff' : 'templates.turnOn')}
+                </Button>
+              ),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Card styles={{ body: { padding: 0 } }}>
+      <Table<NotificationTemplate>
+        rowKey="event"
+        size="middle"
+        columns={columns}
+        dataSource={templates}
+        pagination={false}
+        scroll={{ x: 720 }}
+        rowClassName={(tpl) => (tpl.event === selected ? 'ant-table-row-selected' : '')}
+      />
+    </Card>
+  );
+}
+
+export function TemplatesTab() {
   const query = useQuery(dictionaryQueries.templates());
   const [{ event }, setFilters] = useUrlFilters({ event: '' });
 
@@ -135,27 +242,16 @@ export function TemplatesTab() {
       {(templates) => {
         const selected = templates.find((tpl) => tpl.event === event) ?? templates[0];
         return (
-          <Row gutter={[16, 16]} align="top">
-            <Col xs={24} lg={8}>
-              <Card styles={{ body: { padding: 8 } }}>
-                <Menu
-                  mode="inline"
-                  style={{ borderInlineEnd: 0 }}
-                  selectedKeys={selected ? [selected.event] : []}
-                  onClick={({ key }) => setFilters({ event: key })}
-                  items={templates.map((tpl) => ({
-                    key: tpl.event,
-                    label: t(`templates.events.${tpl.event}`),
-                  }))}
-                />
-              </Card>
-            </Col>
-            <Col xs={24} lg={16}>
-              {selected && (
-                <TemplateEditor key={`${selected.event}-${selected.updatedAt}`} template={selected} />
-              )}
-            </Col>
-          </Row>
+          <Flex vertical gap={16}>
+            <ChannelMatrix
+              templates={templates}
+              selected={selected?.event}
+              onSelect={(key) => setFilters({ event: key })}
+            />
+            {selected && (
+              <TemplateEditor key={`${selected.event}-${selected.updatedAt}`} template={selected} />
+            )}
+          </Flex>
         );
       }}
     </QueryState>

@@ -1,6 +1,8 @@
 import type { Channel, Region } from '@/shared/types/domain';
 
-export type FunnelStageCode = 'started' | 'link_opened' | 'offer_signed' | 'terminals_live' | 'first_sale';
+/** Registration ends at `registered`; the rest happens in the merchant cabinet. */
+export type FunnelStageCode =
+  'started' | 'link_opened' | 'eds_signed' | 'registered' | 'branch_ready' | 'connected' | 'first_sale';
 
 export interface FunnelStage {
   code: FunnelStageCode;
@@ -15,15 +17,19 @@ export interface FunnelSourceRow {
   channel: Channel;
   name: string | null;
   drafts: number;
-  signed: number;
+  registered: number;
+  connected: number;
   firstSale: number;
   stuck: number | null;
 }
 
-export type StuckReason = 'key_not_found' | 'certificate_expired' | 'no_first_sale';
+export type StuckReason =
+  'key_not_found' | 'certificate_expired' | 'no_branch' | 'no_terminals' | 'not_connected' | 'no_first_sale';
 
 export interface StuckMerchant {
-  /** Null while the registration has not reached a signed offer (no merchant card yet). */
+  /** Pipeline entry; registrations that have not finished have no merchant card yet. */
+  id: string;
+  /** Null while the registration is unfinished (no merchant card yet). */
   merchantId: string | null;
   merchantName: string;
   reason: StuckReason;

@@ -1,13 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card, Table, Typography, type TableProps } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { StatusBadge } from '@/shared/ui/StatusBadge';
-import { dictionaryQueries } from '../api';
+import { useAuth } from '@/shared/auth/useAuth';
+import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
+import { dictionariesApi, dictionaryKeys, dictionaryQueries } from '../api';
 import type { Product } from '../types';
+import { ConfirmButton, useAction } from '@uzcard/ui';
 
 export function ProductsTab() {
-  const { t } = useTranslation(['dictionaries', 'common']);
+  const { t } = useTranslation(['dictionaries', 'common', 'ui']);
+  const { can } = useAuth();
   const query = useQuery(dictionaryQueries.products());
+  const storefront = useAction(dictionariesApi.setProductVisible, {
+    invalidate: [dictionaryKeys.products(), ['approvals'], ['navigation']],
+    success: t('ui:state.sentForApproval'),
+  });
 
   const describeTerms = ({ baseMonths, extraMonths, ratePercent }: Product) =>
     [
@@ -33,9 +40,39 @@ export function ProductsTab() {
     { title: t('products.columns.offer'), dataIndex: 'offerVersion', render: (v: string) => `v${v}` },
     {
       title: t('products.columns.status'),
-      dataIndex: 'status',
-      render: (s: Product['status']) => <StatusBadge group="product" value={s} />,
+      key: 'status',
+      render: (_, product) =>
+        product.pendingApproval ? (
+          <Pill tone="warning">{t('products.pending')}</Pill>
+        ) : (
+          <StatusBadge group="product" value={product.status} />
+        ),
     },
+    ...(can('offers.publish')
+      ? [
+          {
+            key: 'storefront',
+            align: 'right' as const,
+            render: (_: unknown, product: Product) => {
+              if (product.pendingApproval) return null;
+              const hide = product.status === 'published';
+              const name = t(`common:product.${product.code}`);
+              return (
+                <ConfirmButton
+                  size="small"
+                  danger={hide}
+                  confirm={t(hide ? 'products.hideConfirm' : 'products.showConfirm', { name })}
+                  description={t('products.approvalHint')}
+                  loading={storefront.isPending && storefront.variables.code === product.code}
+                  onConfirm={() => storefront.mutate({ code: product.code, visible: !hide })}
+                >
+                  {t(hide ? 'products.hide' : 'products.show')}
+                </ConfirmButton>
+              );
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -47,7 +84,7 @@ export function ProductsTab() {
           dataSource={query.data}
           loading={query.isFetching}
           pagination={false}
-          scroll={{ x: 720 }}
+          scroll={{ x: 820 }}
         />
       </Card>
       <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>

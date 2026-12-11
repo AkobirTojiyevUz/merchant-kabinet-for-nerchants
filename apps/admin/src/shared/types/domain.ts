@@ -19,7 +19,12 @@ export const REGIONS: readonly Region[] = [
   'namangan',
 ];
 
-export type StaffRole = 'admin' | 'operations' | 'moderator' | 'support';
+export type StaffRole = 'admin' | 'operations' | 'moderator' | 'support' | 'marketing';
+
+export const STAFF_ROLES: readonly StaffRole[] = ['admin', 'operations', 'moderator', 'support', 'marketing'];
+
+/** Logins of employees and agents: Latin letters, digits, dots and hyphens. */
+export const LATIN_LOGIN = /^[a-z0-9][a-z0-9.-]{3,31}$/i;
 
 export interface StaffRef {
   id: string;

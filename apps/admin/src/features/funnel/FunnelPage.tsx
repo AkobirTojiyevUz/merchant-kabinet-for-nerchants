@@ -33,6 +33,7 @@ function useDuration() {
   const { t } = useTranslation(['funnel', 'ui']);
   return (hours: number | null) => {
     if (hours === null) return '—';
+    if (hours < 1) return t('duration.underHour');
     return hours < 24
       ? t('duration.hours', { value: hours })
       : t('duration.days', { value: formatNumber(Math.round((hours / 24) * 10) / 10) });
@@ -89,7 +90,7 @@ function StageBars({ stages }: { stages: FunnelStage[] }) {
 
 function SourcesTable({ rows }: { rows: FunnelSourceRow[] }) {
   const { t } = useTranslation(['funnel', 'ui']);
-  const numeric = (key: 'drafts' | 'signed' | 'firstSale' | 'stuck') => ({
+  const numeric = (key: 'drafts' | 'registered' | 'connected' | 'firstSale' | 'stuck') => ({
     title: t(`sources.columns.${key}`),
     dataIndex: key,
     align: 'right' as const,
@@ -103,7 +104,8 @@ function SourcesTable({ rows }: { rows: FunnelSourceRow[] }) {
       render: (_, row) => row.name ?? t(`sources.aggregate.${row.channel}`),
     },
     numeric('drafts'),
-    numeric('signed'),
+    numeric('registered'),
+    numeric('connected'),
     numeric('firstSale'),
     numeric('stuck'),
   ];
@@ -115,7 +117,7 @@ function SourcesTable({ rows }: { rows: FunnelSourceRow[] }) {
         columns={columns}
         dataSource={rows}
         pagination={false}
-        scroll={{ x: 560 }}
+        scroll={{ x: 680 }}
       />
     </Card>
   );
@@ -133,6 +135,7 @@ function StuckList({ items }: { items: FunnelReport['stuck'] }) {
       <List
         dataSource={items}
         locale={{ emptyText: t('stuck.empty') }}
+        rowKey="id"
         renderItem={(item) => (
           <List.Item
             extra={
@@ -142,13 +145,13 @@ function StuckList({ items }: { items: FunnelReport['stuck'] }) {
             }
           >
             <Flex vertical>
-              {item.merchantId ? (
-                <Link to={`/merchants/${item.merchantId}`} style={{ fontWeight: 600 }}>
-                  {item.merchantName}
-                </Link>
-              ) : (
-                <Typography.Text strong>{item.merchantName}</Typography.Text>
-              )}
+              {/* unfinished registrations have no card yet: they are followed up on «Регистрации» */}
+              <Link
+                to={item.merchantId ? `/merchants/${item.merchantId}` : '/registrations'}
+                style={{ fontWeight: 600 }}
+              >
+                {item.merchantName}
+              </Link>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 {t(`stuck.reason.${item.reason}`)}
               </Typography.Text>

@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, Flex, Form, Input, Table, Typography, type TableProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { StatusBadge } from '@/shared/ui/StatusBadge';
+import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
 import { partnerKeys, partnerQueries, partnersApi } from './api';
 import { FormDrawer } from '@/shared/ui/FormDrawer';
 import { PhoneField } from './components/PhoneField';
 import type { Bank, NewBank } from './types';
-import { FileField, formatNumber, formatPhone, normalizePhone, useAction } from '@uzcard/ui';
+import { ConfirmButton, FileField, formatNumber, formatPhone, normalizePhone, useAction } from '@uzcard/ui';
 
 interface Props {
   creating: boolean;
@@ -20,6 +20,10 @@ export function BanksTab({ creating, onCloseCreate }: Props) {
   const create = useAction(partnersApi.createBank, {
     invalidate: [partnerKeys.banks()],
     success: t('banks.created'),
+  });
+  const block = useAction(partnersApi.setBankBlocked, {
+    invalidate: [partnerKeys.banks(), ['approvals'], ['navigation']],
+    success: t('ui:state.sentForApproval'),
   });
 
   const columns: TableProps<Bank>['columns'] = [
@@ -50,14 +54,39 @@ export function BanksTab({ creating, onCloseCreate }: Props) {
     },
     {
       title: t('banks.columns.status'),
-      dataIndex: 'status',
-      render: (s: Bank['status']) => <StatusBadge group="bank" value={s} />,
+      key: 'status',
+      render: (_, bank) =>
+        bank.pendingApproval ? (
+          <Pill tone="warning">{t('banks.pending')}</Pill>
+        ) : (
+          <StatusBadge group="bank" value={bank.status} />
+        ),
     },
     {
       title: t('banks.columns.requests'),
       dataIndex: 'openRequests',
       render: (count: number) =>
         count ? <Link to="/approvals">{t('banks.requests', { count })}</Link> : '—',
+    },
+    {
+      key: 'block',
+      align: 'right',
+      render: (_, bank) => {
+        if (bank.pendingApproval) return null;
+        const blocking = bank.status !== 'blocked';
+        return (
+          <ConfirmButton
+            size="small"
+            danger={blocking}
+            confirm={t(blocking ? 'banks.blockConfirm' : 'banks.unblockConfirm', { name: bank.name })}
+            description={t(blocking ? 'banks.blockHint' : 'banks.unblockHint')}
+            loading={block.isPending && block.variables.id === bank.id}
+            onConfirm={() => block.mutate({ id: bank.id, blocked: blocking })}
+          >
+            {t(blocking ? 'banks.block' : 'banks.unblock')}
+          </ConfirmButton>
+        );
+      },
     },
   ];
 
@@ -70,7 +99,8 @@ export function BanksTab({ creating, onCloseCreate }: Props) {
           dataSource={query.data}
           loading={query.isFetching}
           pagination={false}
-          scroll={{ x: 780 }}
+          tableLayout="auto"
+          scroll={{ x: 900 }}
         />
       </Card>
 

@@ -58,6 +58,8 @@ export interface Branch {
   name: string;
   shortName: string;
   city: string;
+  /** District key (`useBranchLabels().district`); null until the merchant picks one. */
+  district: string | null;
   address: string;
   phone: string | null;
   description: string | null;

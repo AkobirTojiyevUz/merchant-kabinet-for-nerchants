@@ -68,12 +68,12 @@
     "toHome": "На главную"
   },
   "product": {
-    "uzcard": "Рассрочка UZCARD",
+    "uzcard": "UzCard BNPL",
     "islamic": "Исламская рассрочка"
   },
   "offerDocument": {
     "platform": "Оферта платформы",
-    "uzcard": "Оферта «Рассрочка UZCARD»",
+    "uzcard": "Оферта «UzCard BNPL»",
     "islamic": "Оферта «Исламская рассрочка»"
   },
   "status": {
@@ -136,7 +136,7 @@
     "whatYouSign": "Что подписываете",
     "key": "Ключ ЭЦП",
     "kind": {
-      "director": "директор",
+      "director": "руководитель",
       "individual": "физ. лицо"
     },
     "validTo": "до {{date}}",

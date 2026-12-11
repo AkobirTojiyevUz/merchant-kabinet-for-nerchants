@@ -1,0 +1,65 @@
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ticket:hover {
+  background: var(--color-surface-alt);
+}
+
+.selected {
+  background: var(--brand-primary-soft);
+}
+
+.ticketHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preview {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.message {
+  max-width: min(520px, 85%);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.fromSupport {
+  align-self: flex-end;
+  background: var(--brand-primary-soft);
+}
+
+.messageMeta {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+}

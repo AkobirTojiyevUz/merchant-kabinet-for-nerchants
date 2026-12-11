@@ -1,6 +1,8 @@
+import { feedback } from '@uzcard/ui';
 import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useMerchantId } from '@/shared/session/useSession';
 import type { ProductCode } from '@/shared/types/domain';
 import { terminalsApi } from '../api';
@@ -32,14 +34,21 @@ interface ModalProps {
   onClose: () => void;
 }
 
+/** Select value for «Новый филиал»: terminals stay unbound and the branch form opens with them ticked. */
+const NEW_BRANCH = 'new';
+
+type ModalValues = Pick<NewTerminalsConnect, 'products'> & { branchId: string };
+
 /** Connect freshly found terminals: products, branch and one signature. */
 export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
   const { t } = useTranslation(['terminals', 'ui']);
   const merchantId = useMerchantId();
+  const navigate = useNavigate();
   const productName = useProductName();
   const fresh = useNewTerminals(open);
   const [selected, setSelected] = useState<string[] | null>(null);
-  const [form] = Form.useForm<Omit<NewTerminalsConnect, 'tids'>>();
+  const [form] = Form.useForm<ModalValues>();
+  const branchId = Form.useWatch('branchId', form);
 
   const items = fresh.data?.items ?? [];
   const tids = selected ?? items.map((n) => n.tid);
@@ -55,8 +64,20 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
     success: ({ connected }) => t('fresh.done', { count: connected }),
   });
 
-  const submit = (values: Omit<NewTerminalsConnect, 'tids'>) =>
-    connect.mutate({ ...values, tids }, { onSuccess: onClose });
+  const submit = ({ products, branchId: target }: ModalValues) => {
+    const toNewBranch = target === NEW_BRANCH;
+    connect.mutate(
+      { products, tids, branchId: toNewBranch ? null : target },
+      {
+        onSuccess: () => {
+          onClose();
+          if (!toNewBranch) return;
+          feedback.info(t('fresh.fillBranch'));
+          void navigate(`/cabinet/branches/new?tids=${tids.join(',')}`);
+        },
+      },
+    );
+  };
 
   return (
     <Modal
@@ -94,7 +115,10 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
           form={form}
           layout="vertical"
           requiredMark={false}
-          initialValues={{ products: ['uzcard'] satisfies ProductCode[], branchId: null }}
+          initialValues={{
+            products: ['uzcard'] satisfies ProductCode[],
+            branchId: branches[0]?.id ?? NEW_BRANCH,
+          }}
           onFinish={submit}
         >
           <Form.Item
@@ -106,11 +130,15 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
               options={(fresh.data?.products ?? []).map((p) => ({ value: p, label: productName(p) }))}
             />
           </Form.Item>
-          <Form.Item name="branchId" label={t('fresh.branch')}>
+          <Form.Item
+            name="branchId"
+            label={t('fresh.branch')}
+            extra={branchId === NEW_BRANCH ? t('fresh.newBranchNote') : undefined}
+          >
             <Select
               options={[
-                { value: null, label: t('fresh.branchNone') },
                 ...branches.map((b) => ({ value: b.id, label: b.name })),
+                { value: NEW_BRANCH, label: t('fresh.newBranch') },
               ]}
             />
           </Form.Item>

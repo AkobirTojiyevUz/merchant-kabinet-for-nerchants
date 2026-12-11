@@ -34,6 +34,13 @@ function useNameFeedback(value: string, check: Props['name']): Feedback {
   return { status: 'success', help: t('data.name.free') };
 }
 
+/** The brand starts as the company name; the hint nudges to change it only when buyers know another name. */
+function useBrandFeedback(brand: string, name: string): Feedback {
+  const { t } = useTranslation('registration');
+  if (!brand.trim()) return { status: 'error', help: t('data.brand.empty') };
+  return { help: brand.trim() === name.trim() ? t('data.brand.same') : t('data.brand.own') };
+}
+
 function useLoginFeedback(value: string, check: Props['login']): Feedback {
   const { t } = useTranslation('registration');
   if (!value) return { help: t('data.login.rule') };
@@ -52,7 +59,7 @@ interface LogoProps {
 function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
   const { t } = useTranslation(['registration', 'ui']);
   const form = Form.useFormInstance<RegistrationForm>();
-  const name = Form.useWatch('name', form) ?? '';
+  const brand = Form.useWatch('brand', form) ?? '';
 
   return (
     <Form.Item
@@ -67,7 +74,7 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
     >
       <Flex align="center" gap={12}>
         <span className={styles.logo} aria-hidden>
-          {preparedLabel ?? initials(name || '—')}
+          {preparedLabel ?? initials(brand || '—')}
         </span>
         <Upload
           accept={LOGO_TYPES.join(',')}
@@ -97,7 +104,10 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
   );
 }
 
-/** «Данные мерчанта и директора» — name, line of business, phone with SMS, e-mail, login/password, logo. */
+/**
+ * «Данные мерчанта и руководителя» — company name, brand, line of business,
+ * phone with SMS, e-mail, login/password, logo.
+ */
 export function MerchantFields({
   session,
   name,
@@ -111,6 +121,7 @@ export function MerchantFields({
   const form = Form.useFormInstance<RegistrationForm>();
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const nameFeedback = useNameFeedback(values.name ?? '', name);
+  const brandFeedback = useBrandFeedback(values.brand ?? '', values.name ?? '');
   const loginFeedback = useLoginFeedback(values.login ?? '', login);
 
   return (
@@ -122,7 +133,23 @@ export function MerchantFields({
         help={nameFeedback.help}
         hasFeedback={!!nameFeedback.status}
       >
-        <Input maxLength={60} autoComplete="organization" />
+        <Input
+          maxLength={60}
+          autoComplete="organization"
+          onChange={(e) => {
+            // the brand follows the company name until the merchant types their own
+            if (!form.isFieldTouched('brand')) form.setFieldValue('brand', e.target.value);
+          }}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="brand"
+        label={t('data.brand.label')}
+        validateStatus={brandFeedback.status}
+        help={brandFeedback.help}
+      >
+        <Input maxLength={60} />
       </Form.Item>
 
       <Form.Item name="category" label={t('data.category.label')}>

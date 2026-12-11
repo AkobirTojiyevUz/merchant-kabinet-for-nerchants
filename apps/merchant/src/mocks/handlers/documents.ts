@@ -29,14 +29,28 @@ export function pdfResponse(title: string) {
 
 const DOCUMENT_NAMES: Record<OfferRecord['document'], { ru: string; uz: string }> = {
   platform: { ru: 'Оферта платформы', uz: 'Platforma ofertasi' },
-  uzcard: { ru: 'Оферта «Рассрочка UZCARD»', uz: '«UZCARD muddatli to‘lov» ofertasi' },
+  uzcard: { ru: 'Оферта «UzCard BNPL»', uz: '«UzCard BNPL» ofertasi' },
   islamic: { ru: 'Оферта «Исламская рассрочка»', uz: '«Islomiy muddatli to‘lov» ofertasi' },
 };
 
 const stripPdf = (file: string) => file.replace(/\.pdf$/i, '');
 
 function offerView(merchantId: string, offer: (typeof db.offers)[number]): OfferRecord {
-  return { ...offer, ...signatureState(merchantId, offer.id) };
+  const signature = signatureState(merchantId, offer.id);
+  // a product that isn't connected has nothing to re-sign: it will be signed in its current version on connection
+  return signature.state === 'notConnected'
+    ? { ...offer, ...signature, signDeadline: null }
+    : { ...offer, ...signature };
+}
+
+/** Of a product the merchant hasn't connected yet only the newest version is listed. */
+function merchantOffers(merchantId: string) {
+  const views = db.offers.map((o) => offerView(merchantId, o));
+  return views.filter(
+    (view) =>
+      view.state !== 'notConnected' ||
+      !views.some((other) => other.document === view.document && other.version > view.version),
+  );
 }
 
 const docNumber = () =>
@@ -44,7 +58,7 @@ const docNumber = () =>
 
 export const documentsHandlers = [
   merchantRoute('get', '/offers', { permission: 'export' }, ({ merchant }) =>
-    HttpResponse.json(db.offers.map((o) => offerView(merchant.id, o))),
+    HttpResponse.json(merchantOffers(merchant.id)),
   ),
 
   merchantRoute<{ id: string }>('get', '/offers/:id', { permission: 'export' }, ({ params, merchant }) => {

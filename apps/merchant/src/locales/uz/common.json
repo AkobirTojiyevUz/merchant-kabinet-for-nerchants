@@ -68,12 +68,12 @@
     "toHome": "Bosh sahifaga"
   },
   "product": {
-    "uzcard": "UZCARD muddatli to‘lov",
+    "uzcard": "UzCard BNPL",
     "islamic": "Islomiy muddatli to‘lov"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",
-    "uzcard": "«UZCARD muddatli to‘lov» ofertasi",
+    "uzcard": "«UzCard BNPL» ofertasi",
     "islamic": "«Islomiy muddatli to‘lov» ofertasi"
   },
   "status": {
@@ -136,7 +136,7 @@
     "whatYouSign": "Nimani imzolaysiz",
     "key": "ERI kaliti",
     "kind": {
-      "director": "direktor",
+      "director": "rahbar",
       "individual": "jismoniy shaxs"
     },
     "validTo": "{{date}} gacha",

@@ -1,11 +1,10 @@
-import { PhoneOutlined } from '@ant-design/icons';
+import { CheckCircleFilled, PhoneOutlined } from '@ant-design/icons';
 import { formatDate, formatInn, formatPhone, initials, normalizePhone, Pill, useAction } from '@uzcard/ui';
-import { Alert, Avatar, Button, Card, Checkbox, Flex, Form, Typography } from 'antd';
+import { Alert, Avatar, Button, Card, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { registrationApi } from '../../api';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
-import { offerPackage } from '../../lib/offers';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
 import type { RegistrationForm, RegistrationSession } from '../../types';
@@ -13,7 +12,6 @@ import styles from '../../registration.module.css';
 import { DeclineModal } from './DeclineModal';
 import { MerchantFields } from './MerchantFields';
 import { OffersPanel } from './OffersPanel';
-import { ProductOptions } from './ProductOptions';
 
 function AgentBanner({ agent }: { agent: NonNullable<RegistrationSession['agent']> }) {
   const { t } = useTranslation('registration');
@@ -42,26 +40,29 @@ function AgentPrepared({ agent }: { agent: NonNullable<RegistrationSession['agen
   const { t } = useTranslation('registration');
   return (
     <Card>
-      <Flex vertical gap={12}>
+      <Flex gap={12} align="start">
+        <CheckCircleFilled className={styles.ok} style={{ fontSize: 18, marginTop: 2 }} />
         <div>
           <Typography.Text strong>{t('agent.branches', { count: agent.branches })}</Typography.Text>
           <div className={styles.hint}>{t('agent.branchesHint')}</div>
         </div>
-        <Flex justify="space-between" gap={12} wrap>
-          <div>
-            <Typography.Text strong>{t('agent.cashiers', { count: agent.cashiers.length })}</Typography.Text>
-            <div className={styles.hint}>
-              {t('agent.cashiersList', {
-                list: agent.cashiers.map((c) => `${c.name} (${c.branch})`).join(', '),
-              })}
-            </div>
-          </div>
-          <Form.Item name="inviteCashiers" valuePropName="checked" noStyle>
-            <Checkbox>{t('agent.invite')}</Checkbox>
-          </Form.Item>
-        </Flex>
-        <span className={styles.hint}>{t('agent.footer')}</span>
       </Flex>
+    </Card>
+  );
+}
+
+/** Terminals found by INN are not connected at registration: that happens in the cabinet, product by product. */
+function TerminalsInfo({ session }: { session: RegistrationSession }) {
+  const { t } = useTranslation(['registration', 'common']);
+  const eligible = session.terminals?.filter((x) => x.eligible).length ?? 0;
+  return (
+    <Card title={t('products.title')}>
+      <div className={styles.tile}>
+        <Typography.Text strong>
+          {t('products.terminalsFound', { count: eligible, inn: formatInn(session.inn) })}
+        </Typography.Text>
+        <div className={styles.hint}>{t('products.terminalsLater')}</div>
+      </div>
     </Card>
   );
 }
@@ -88,24 +89,20 @@ export function DataStep({ session, onRegistered }: Props) {
     loginAvailable: login.available,
     phoneVerified,
   });
-  const offers = offerPackage(session.kind, values.products ?? []);
-
   const complete = useAction((v: RegistrationForm) =>
     registrationApi.complete(session.id, {
       name: v.name?.trim() ?? session.prefill.name,
+      brand: v.brand?.trim() ?? session.prefill.brand,
       category: v.category ?? session.prefill.category,
       phone: normalizePhone(v.phone ?? session.prefill.phone),
       email: v.email ?? '',
       login: v.login ?? defaultLogin(session.head),
       password: v.password ?? '',
       logoName: logo?.name ?? session.prefill.logoLabel,
-      products: v.products ?? [],
-      acceptedOffers: offers,
-      inviteCashiers: !!v.inviteCashiers,
+      platformOfferAccepted: !!v.accepted,
     }),
   );
 
-  const eligible = session.terminals?.filter((x) => x.eligible).length ?? 0;
   const noTerminals = session.kind === 'noTerminals';
   const missingBadge = state.missing.length
     ? t('data.left', { list: state.missing.map((m) => t(`missing.${m}`)).join(', ') })
@@ -118,13 +115,12 @@ export function DataStep({ session, onRegistered }: Props) {
       requiredMark={false}
       initialValues={{
         name: session.prefill.name,
+        brand: session.prefill.brand,
         category: session.prefill.category || undefined,
         phone: session.prefill.phone ? formatPhone(session.prefill.phone) : '+998 ',
         email: session.prefill.email,
         login: session.prefill.login || defaultLogin(session.head),
-        products: session.kind === 'islamic' ? ['uzcard', 'islamic'] : ['uzcard'],
         accepted: false,
-        inviteCashiers: true,
       }}
       onFinish={() => {
         if (state.blocker) return;
@@ -193,19 +189,11 @@ export function DataStep({ session, onRegistered }: Props) {
             </Card>
           )}
 
-          {state.needsProducts && (
-            <Card title={t('products.title')}>
-              <ProductOptions kind={session.kind} eligibleTerminals={eligible} inn={formatInn(session.inn)} />
-            </Card>
-          )}
-
+          {!noTerminals && <TerminalsInfo session={session} />}
           {session.agent && <AgentPrepared agent={session.agent} />}
-          {!noTerminals && <span className={styles.hint}>{t('data.afterRegistration')}</span>}
         </div>
 
         <OffersPanel
-          offers={offers}
-          showTariff={!noTerminals}
           blocker={state.blocker}
           missing={state.missing}
           submitting={complete.isPending}

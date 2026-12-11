@@ -59,7 +59,9 @@
     "modalTitle": "Yangi terminallar",
     "products": "Mahsulotlar",
     "branch": "Filial",
-    "branchNone": "Filialsiz — keyinroq biriktirish",
+    "newBranch": "Yangi filial",
+    "newBranchNote": "Ulangandan so‘ng forma ochiladi — manzil, xaritadagi nuqta va ish vaqtini to‘ldiring",
+    "fillBranch": "Yangi filialni to‘ldiring — terminallar allaqachon belgilangan",
     "submit": "ERI bilan imzolash va ulash",
     "signItem": "Yangi terminallarni ulash: {{tids}} · {{products}}",
     "done": "Protsessingga yuborildi: {{count}} ta terminal"

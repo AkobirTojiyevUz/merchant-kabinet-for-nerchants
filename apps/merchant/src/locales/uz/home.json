@@ -105,7 +105,7 @@
     "invite": "Taklif qilish",
     "download": "Yuklab olish",
     "offers": {
-      "title": "Platforma va «UZCARD muddatli to‘lov» ofertalari imzolangan",
+      "title": "Platforma va «UzCard BNPL» ofertalari imzolangan",
       "pending": "Imzo kutilmoqda"
     },
     "terminals": {
@@ -142,9 +142,14 @@
     "body": "Kamida bitta filial qo‘shing va unga terminal biriktiring. Busiz terminallarni muddatli to‘lovga ulab bo‘lmaydi, xaridorlar esa sizni UZCARD ilovasida topa olmaydi.",
     "steps": {
       "branch": "Filial qo‘shish",
-      "terminal": "Terminal biriktirish"
+      "terminal": "Terminal biriktirish",
+      "connect": "Terminallarni muddatli to‘lovga ulash"
     },
     "branchSub": "manzil, xaritadagi nuqta, ish vaqti",
+    "connectSub": "ERI imzosi",
+    "connectTitle": "Terminallarni ulash qoldi",
+    "connectBody": "Uzcard menejeri {{agent}} filiallarni qo‘shib, ularga terminallarni biriktirdi — tekshirib chiqing. Muddatli to‘lovni qabul qilish uchun terminallarni mahsulotga ERI imzosi bilan ulang.",
+    "connectToast": "Terminalni oching va «Ulash» tugmasini bosing — ERI bilan tasdiqlang",
     "terminalSub_one": "{{count}} tasi filialsiz",
     "terminalSub_other": "{{count}} tasi filialsiz",
     "done": "tayyor",

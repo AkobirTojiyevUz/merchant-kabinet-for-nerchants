@@ -1,9 +1,20 @@
 {
-  "title": "Kartochkalar moderatsiyasi",
-  "description": "Merchantning birinchi logotipi va kartochkasi UZCARD ilovasida ko‘rsatilishidan oldin tekshiriladi.",
+  "title": "Moderatsiya",
+  "description": "Xaridorlar UZCARD ilovasida ko‘radigan hamma narsa.",
+  "tabs": {
+    "cards": "Logotiplar va kartochkalar · {{count}}",
+    "photos": "Filial suratlari · {{count}}"
+  },
+  "category": "Kategoriya",
+  "subcategory": "Subkategoriya",
   "logo": "Logotip",
   "logoMeta": "{{format}} · {{size}} KB",
-  "website": "Sayt",
+  "sourceLabel": "Manba",
+  "source": {
+    "registration": "ro‘yxatdan o‘tish, {{date}}",
+    "agent_draft": "agent qoralamasi: {{name}}",
+    "logo_change": "profilda logotip almashtirildi, {{date}}"
+  },
   "submitted": "Yuborilgan",
   "rejectReason": "Rad etish sababi (agar rad etsangiz)",
   "reasons": {
@@ -17,6 +28,21 @@
   "rejected": "Rad etildi. Merchant sababni ko‘radi",
   "queue": "Navbat · {{count}}",
   "empty": "Navbat bo‘sh",
+  "photos": {
+    "count_one": "{{count}} ta surat",
+    "count_other": "{{count}} ta surat",
+    "uploaded": "yukladi: {{name}}",
+    "byAgent": "agent {{name}}",
+    "cover": "Muqova",
+    "photo": "Surat {{n}}",
+    "approveAll": "Hammasini ma’qullash",
+    "reject": {
+      "not_branch": "Rad etish: suratda filial emas",
+      "low_quality": "Rad etish: sifati past"
+    },
+    "approved": "Suratlar filial kartochkasida e’lon qilindi",
+    "empty": "Yangi filial suratlari yo‘q"
+  },
   "waiting": {
     "minutes_one": "{{count}} daq",
     "minutes_other": "{{count}} daq",

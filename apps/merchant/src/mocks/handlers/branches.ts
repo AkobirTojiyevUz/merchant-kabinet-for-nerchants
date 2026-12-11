@@ -1,24 +1,9 @@
-import { createStore, fail, includesText, nextId, noContent, now, say } from '@uzcard/mock-kit';
+import { createStore, fail, includesText, nextId, now, say } from '@uzcard/mock-kit';
 import { HttpResponse } from 'msw';
 import { normalizeRange } from '@/features/branches/hours';
-import type {
-  BranchFilter,
-  BranchInput,
-  BranchSuggestion,
-  ImportReport,
-  TerminalOption,
-} from '@/features/branches/types';
+import type { BranchFilter, BranchInput, ImportReport, TerminalOption } from '@/features/branches/types';
 import type { Branch, BranchPhoto, Hours } from '@/shared/types/entities';
-import {
-  branchView,
-  db,
-  inScope,
-  merchantById,
-  merchantRoute,
-  secured,
-  terminalsOf,
-  terminalView,
-} from '../core/db';
+import { branchView, db, inScope, merchantRoute, secured, terminalsOf, terminalView } from '../core/db';
 import type { MemberRecord } from '../core/seed';
 
 type BranchRecord = (typeof db.branches)[number];
@@ -31,25 +16,44 @@ interface ImportRow {
   tids: string[];
 }
 
-const local = createStore('uzcard-merchant.mock-branches', () => ({
-  dismissed: [] as { merchantId: string; key: string }[],
+const local = createStore('uzcard-merchant.mock-branches.v2', () => ({
   imports: [] as (ImportReport & { merchantId: string; valid: ImportRow[] })[],
 }));
 
 const BOUNDS = { north: 41.4, south: 41.2, west: 69.13, east: 69.38 };
 
+const hashOf = (text: string) => [...text].reduce((hash, ch) => (hash * 31 + ch.charCodeAt(0)) >>> 0, 0);
+
 /** Stable pseudo-coordinates inside Tashkent for any address (stands in for the 2GIS geocoder). */
 function geocode(address: string) {
   const known = db.branches.find((b) => b.location && includesText(b.address, address));
   if (known?.location) return known.location;
-  let hash = 0;
-  for (const ch of address) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const hash = hashOf(address);
   const lat = BOUNDS.south + ((hash % 1000) / 1000) * (BOUNDS.north - BOUNDS.south);
   const lng = BOUNDS.west + (((hash >>> 10) % 1000) / 1000) * (BOUNDS.east - BOUNDS.west);
   return { lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
 }
 
-const DIRECTORY_HOURS: Hours = { weekdays: '10:00–20:00', saturday: '10:00–20:00', sunday: 'off' };
+const STREETS = [
+  'ул. Навои',
+  'ул. Бунёдкор',
+  'пр. Амира Темура',
+  'ул. Шота Руставели',
+  'ул. Мукими',
+  'ул. Фархадская',
+  'ул. Катартал',
+  'ул. Мирабад',
+];
+
+/** Address of the nearest known building, otherwise a stable street for the point (2GIS stand-in). */
+function reverseGeocode(lat: number, lng: number) {
+  const near = db.branches.find(
+    (b) => b.location && Math.abs(b.location.lat - lat) < 0.002 && Math.abs(b.location.lng - lng) < 0.002,
+  );
+  if (near) return near.address;
+  const hash = hashOf(`${lat.toFixed(3)}:${lng.toFixed(3)}`);
+  return `${STREETS[hash % STREETS.length]}, ${(hash % 140) + 1}`;
+}
 
 const visibleTo = (member: MemberRecord, b: BranchRecord) =>
   b.merchantId === member.merchantId && inScope(member, b.id);
@@ -69,6 +73,7 @@ function createBranch(merchantId: string, input: Omit<BranchInput, 'terminalIds'
     name: input.name.trim(),
     shortName: input.address.trim(),
     city: input.city,
+    district: input.district,
     address: input.address.trim(),
     phone: input.phone,
     description: input.description,
@@ -82,41 +87,6 @@ function createBranch(merchantId: string, input: Omit<BranchInput, 'terminalIds'
 }
 
 const invalidInput = (input: BranchInput) => !input.name?.trim() || !input.address?.trim() || !input.location;
-
-function suggestionsFor(merchantId: string): BranchSuggestion[] {
-  const merchant = merchantById(merchantId)!;
-  const groups = new Map<string, string[]>();
-  for (const t of terminalsOf(merchantId).filter((t) => !t.branchId)) {
-    groups.set(t.address, [...(groups.get(t.address) ?? []), t.tid]);
-  }
-  const dismissed = local.data.dismissed.filter((d) => d.merchantId === merchantId).map((d) => d.key);
-  return [...groups]
-    .filter(([address]) => !dismissed.includes(address))
-    .map(([address, terminalIds]) => {
-      const existing = db.branches.find(
-        (b) => b.merchantId === merchantId && !b.archived && b.address === address,
-      );
-      return existing
-        ? {
-            key: address,
-            address,
-            terminalIds,
-            match: 'existing',
-            branchId: existing.id,
-            name: existing.name,
-            hours: existing.hours,
-          }
-        : {
-            key: address,
-            address,
-            terminalIds,
-            match: 'directory',
-            branchId: null,
-            name: `${merchant.tradeName} — ${address}`,
-            hours: DIRECTORY_HOURS,
-          };
-    });
-}
 
 const TEMPLATE = [
   'name;city;address;weekdays;saturday;sunday;tids',
@@ -249,6 +219,7 @@ export const branchesHandlers = [
       Object.assign(branch, {
         name: input.name.trim(),
         city: input.city,
+        district: input.district,
         address: input.address.trim(),
         phone: input.phone,
         description: input.description,
@@ -377,48 +348,13 @@ export const branchesHandlers = [
     return HttpResponse.json(options);
   }),
 
-  merchantRoute('get', '/branch-suggestions', { permission: 'branches' }, ({ merchant }) =>
-    HttpResponse.json(suggestionsFor(merchant.id)),
-  ),
-
-  merchantRoute<{ key: string }>(
-    'post',
-    '/branch-suggestions/:key/accept',
-    { permission: 'branches' },
-    ({ params, merchant, user }) => {
-      const suggestion = suggestionsFor(merchant.id).find((s) => s.key === decodeURIComponent(params.key));
-      if (!suggestion) return fail(404, 'not_found', 'Suggestion not found');
-      const branch =
-        db.branches.find((b) => b.id === suggestion.branchId) ??
-        createBranch(merchant.id, {
-          name: suggestion.name,
-          city: 'Ташкент',
-          address: suggestion.address,
-          phone: null,
-          description: null,
-          hours: DIRECTORY_HOURS,
-          location: geocode(suggestion.address),
-        });
-      bindTerminals(merchant.id, branch.id, suggestion.terminalIds, user.shortName);
-      return HttpResponse.json(branchView(branch));
-    },
-  ),
-
-  merchantRoute<{ key: string }>(
-    'post',
-    '/branch-suggestions/:key/dismiss',
-    { permission: 'branches' },
-    ({ params, merchant }) => {
-      local.data.dismissed.push({ merchantId: merchant.id, key: decodeURIComponent(params.key) });
-      local.persist();
-      return noContent();
-    },
-  ),
-
-  secured.get('/geo/geocode', null, ({ request }) => {
-    const q = new URL(request.url).searchParams.get('q')?.trim() ?? '';
-    if (!q) return fail(422, 'invalid', 'Query required');
-    return HttpResponse.json({ ...geocode(q), address: q });
+  secured.get('/geo/reverse', null, ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    const lat = Number(params.get('lat'));
+    const lng = Number(params.get('lng'));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !params.get('lat') || !params.get('lng'))
+      return fail(422, 'invalid', 'lat and lng are required');
+    return HttpResponse.json({ address: reverseGeocode(lat, lng) });
   }),
 
   merchantRoute('post', '/branches/import', { permission: 'branches' }, async ({ request, merchant }) => {
@@ -464,6 +400,7 @@ export const branchesHandlers = [
           createBranch(merchant.id, {
             name: row.name,
             city: row.city,
+            district: null,
             address: row.address,
             phone: null,
             description: null,

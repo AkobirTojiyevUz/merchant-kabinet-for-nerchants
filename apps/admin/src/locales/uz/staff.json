@@ -12,17 +12,52 @@
       "lastLogin": "Oxirgi kirish",
       "status": "Holat"
     },
-    "sessionHint": "Sessiya 24 soatdan keyin avtomatik yopiladi"
+    "sessionHint": "Sessiya 24 soatdan keyin avtomatik yopiladi",
+    "you": "Bu siz",
+    "roleChanged": "Rol o‘zgartirildi — keyingi kirishda qo‘llanadi",
+    "command": {
+      "reset_password": "Parolni tiklash",
+      "end_session": "Seansni yakunlash",
+      "block": "Bloklash",
+      "unblock": "Blokdan chiqarish"
+    },
+    "confirm": {
+      "reset_password": "{{name}} xodimining paroli tiklansinmi?",
+      "end_session": "{{name}} xodimining seansi yakunlansinmi?",
+      "block": "{{name}} xodimi bloklansinmi?"
+    },
+    "hint": {
+      "reset_password": "Xodim SMS-havola oladi va yangi parolni o‘zi o‘rnatadi.",
+      "end_session": "Xodim qaytadan kirishi kerak bo‘ladi.",
+      "block": "Seans yakunlanadi, blokdan chiqarilmaguncha kirib bo‘lmaydi."
+    },
+    "done": {
+      "reset_password": "Yangi parol uchun SMS-havola yuborildi",
+      "end_session": "Xodim seansi yakunlandi",
+      "block": "Xodim bloklandi, seans yakunlandi",
+      "unblock": "Xodim blokdan chiqarildi"
+    },
+    "create": "Yangi xodim",
+    "submit": "Yaratish va taklif yuborish",
+    "invited": "Taklif yuborildi",
+    "login": "Login, lotin harflarida",
+    "loginHint": "Lotin harflari, raqamlar, nuqta va chiziqcha — kamida 4 belgi",
+    "loginInvalid": "Faqat lotin harflari, raqamlar, nuqta va chiziqcha — 4 dan 32 belgigacha",
+    "loginTaken": "Login band",
+    "createNote": "Xodim parolni havola orqali o‘zi o‘rnatadi. Admin panelga kirish — parol va SMS-kod, sessiya 24 soatdan keyin yopiladi."
   },
   "roles": {
     "permission": "Huquq",
+    "saved": "Rol huquqlari o‘zgartirildi — xodimlar keyingi kirishida qo‘llanadi",
+    "note": "Administrator huquqlarini o‘zgartirib bo‘lmaydi. Huquqlar o‘zgarishi xodimning keyingi kirishida qo‘llanadi va jurnalga yoziladi.",
     "members_one": "{{count}} xodim",
     "members_other": "{{count}} xodim",
     "description": {
       "admin": "Hammasi, jumladan admin panel foydalanuvchilari va ofertalarni e’lon qilish",
       "operations": "Merchantlar, xatolar va solishtirish, bloklash, kanalni o‘zgartirish, tasdiqlashlar",
       "moderator": "Kartochka va logotiplarni moderatsiya qilish",
-      "support": "Merchantlarni ko‘rish, qo‘llab-quvvatlash chati, ulanishni qayta urinish"
+      "support": "Merchantlarni ko‘rish, qo‘llab-quvvatlash chati, ulanishni qayta urinish",
+      "marketing": "Ma’lumotnomalar, mahsulot shartlari va ulanish voronkasi"
     }
   },
   "permission": {
@@ -63,6 +98,12 @@
     },
     "moderation": {
       "manage": "Kartochkalar moderatsiyasi"
+    },
+    "registrations": {
+      "view": "Tugallanmagan ro‘yxatdan o‘tishlar"
+    },
+    "support": {
+      "manage": "Merchant murojaatlari"
     }
   },
   "audit": {
@@ -91,11 +132,44 @@
       "category_updated": "Merchant subkategoriyasini o‘zgartirdi",
       "category_removed": "Merchant subkategoriyasini o‘chirdi",
       "template_updated": "Bildirishnoma shablonini o‘zgartirdi",
+      "mcc_disabled": "Stop-ro‘yxatdagi MCC’ni o‘chirdi",
+      "mcc_enabled": "Stop-ro‘yxatdagi MCC’ni yoqdi",
+      "inn_added": "STIR’ni stop-ro‘yxatga qo‘shdi",
+      "inn_removed": "STIR’ni stop-ro‘yxatdan olib tashladi",
+      "category_hidden": "Subkategoriyani yashirdi",
+      "category_shown": "Subkategoriyani qaytardi",
+      "notification_disabled": "Bildirishnomani o‘chirdi",
+      "notification_enabled": "Bildirishnomani yoqdi",
+      "agent_password_reset": "Agent parolini tikladi",
+      "agent_group_changed": "Agentni boshqa guruhga o‘tkazdi",
+      "staff_invited": "Xodimni taklif qildi",
+      "staff_role_changed": "Xodim rolini o‘zgartirdi",
+      "staff_password_reset": "Xodim parolini tikladi",
+      "staff_session_ended": "Xodim seansini yakunladi",
+      "staff_blocked": "Xodimni blokladi",
+      "staff_unblocked": "Xodimni blokdan chiqardi",
+      "role_permissions_changed": "Rol huquqlarini o‘zgartirdi",
       "agent_created": "Agent yaratdi",
       "agent_blocked": "Agentni blokladi",
       "agent_unblocked": "Agentni blokdan chiqardi",
       "leads_transferred": "Lidlarni topshirdi",
-      "bank_created": "Bank qo‘shdi"
+      "bank_created": "Bank qo‘shdi",
+      "terminal_resumed": "Terminalni qayta ishga tushirdi",
+      "branch_hidden": "Filialni ilovadan yashirdi",
+      "branch_shown": "Filialni ilovaga qaytardi",
+      "merchant_reminded": "Merchantga SMS orqali eslatdi",
+      "merchant_user_unlocked": "Kirish blokini olib tashladi",
+      "merchant_user_password_reset": "Kabinet foydalanuvchisi parolini tikladi",
+      "merchant_user_invite_resent": "Taklifni qayta yubordi",
+      "merchant_user_sessions_ended": "Kabinet foydalanuvchisi seanslarini yakunladi",
+      "merchant_user_blocked": "Kabinet foydalanuvchisini blokladi",
+      "merchant_user_unblocked": "Kabinet foydalanuvchisini blokdan chiqardi",
+      "registration_reminded": "Ro‘yxatdan o‘tishni eslatdi",
+      "registration_sent_to_agent": "Ro‘yxatdan o‘tishni agentga topshirdi",
+      "ticket_replied": "Murojaatga javob berdi",
+      "ticket_closed": "Murojaatni yopdi",
+      "photos_approved": "Filial suratlarini ma’qulladi",
+      "photos_rejected": "Filial suratlarini rad etdi"
     }
   },
   "description": "Admin panelga kirish huquqi bor Uzcard xodimlari, ularning rollari va o‘zgarmas amallar jurnali."

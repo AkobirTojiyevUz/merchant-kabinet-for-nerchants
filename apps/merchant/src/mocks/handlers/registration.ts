@@ -11,6 +11,7 @@ import type {
   RegistrationSession,
 } from '@/features/registration/types';
 import type { SystemRole } from '@/shared/types/domain';
+import type { Hours } from '@/shared/types/entities';
 import { db, open } from '../core/db';
 import { DEMO_CERTIFICATES } from '../eds';
 import { selectableCategory } from './profile';
@@ -24,13 +25,23 @@ const term = (tid: string, address: string, bank: string, eligible = true): Proc
   eligible,
 });
 
+interface AgentBranch {
+  address: string;
+  district: string;
+  location: { lat: number; lng: number };
+  hours: Hours;
+  tids: string[];
+}
+
 /** What processing and Uzcard already know about each demo INN. */
 const PROFILES: Record<
   string,
   {
     tag?: KeyTag;
     terminals: ProcessingTerminal[];
-    agent?: AgentPreparation;
+    agent?: Omit<AgentPreparation, 'branches'>;
+    /** Branches the agent filled in the draft; the first one is named after the brand. */
+    agentBranches?: AgentBranch[];
     email?: string;
     /** Subcategory matching the MCC processing has for these terminals. */
     category?: string;
@@ -69,12 +80,23 @@ const PROFILES: Record<
       name: 'Азиз Тошматов',
       phone: '998905554433',
       linkValidTo: dayjs().add(24, 'day').toISOString(),
-      branches: 3,
-      cashiers: [
-        { name: 'Рахимов С.', branch: 'Бунёдкор, 5' },
-        { name: 'Ли А.', branch: 'Амира Темура, 88' },
-      ],
     },
+    agentBranches: [
+      {
+        address: 'ул. Мирабад, 12',
+        district: 'mirabad',
+        location: { lat: 41.2995, lng: 69.2794 },
+        hours: { weekdays: '10:00–20:00', saturday: '10:00–20:00', sunday: 'off' },
+        tids: ['40000101', '40000102'],
+      },
+      {
+        address: 'ул. Чиланзар, 7',
+        district: 'chilanzar',
+        location: { lat: 41.2789, lng: 69.2115 },
+        hours: { weekdays: '09:00–19:00', saturday: '09:00–17:00', sunday: 'off' },
+        tids: ['40000201'],
+      },
+    ],
   },
   '306111222': {
     tag: 'islamic',
@@ -103,7 +125,7 @@ interface RegistrationDb {
   callbacks: { storeName: string; phone: string; at: string }[];
 }
 
-const store = createStore<RegistrationDb>('uzcard-merchant.mock-registration', () => ({
+const store = createStore<RegistrationDb>('uzcard-merchant.mock-registration.v2', () => ({
   sessions: {},
   callbacks: [],
 }));
@@ -111,8 +133,9 @@ const state = store.data;
 
 const normalize = (s: string) => tradeNameFrom(s).toLowerCase().replace(/\s+/g, ' ');
 
+/** «Наименование компании» is unique across the platform; brands may repeat. */
 const nameTaken = (name: string) =>
-  [...RESERVED_NAMES, ...db.merchants.flatMap((m) => [m.tradeName, m.legalName])].some(
+  [...RESERVED_NAMES, ...db.merchants.flatMap((m) => [m.companyName, m.legalName])].some(
     (n) => normalize(n) === normalize(name),
   );
 
@@ -159,9 +182,11 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
   });
   db.merchants.push({
     id: merchantId,
+    companyName: body.name,
+    preparedBy: session.agent?.name ?? null,
     legalName: legal,
     inn: session.inn,
-    tradeName: body.name,
+    tradeName: body.brand,
     category: body.category,
     site: null,
     email: body.email || null,
@@ -200,22 +225,41 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
     invitedAt: null,
     inviteToken: null,
   });
-  if (body.inviteCashiers && session.agent) {
-    db.members.push(
-      ...session.agent.cashiers.map((c) => ({
-        id: nextId('mb'),
-        merchantId,
-        userId: null,
-        name: c.name,
-        phone: '',
-        roleId: `${merchantId}-cashier`,
-        scope: [] as string[],
-        status: 'invited' as const,
-        invitedAt: now(),
-        inviteToken: nextId('INV-'),
-      })),
-    );
-  }
+  // branches an agent prepared arrive ready: map point, hours and terminals attached, nothing connected
+  const prepared = session.agent ? (PROFILES[session.inn]?.agentBranches ?? []) : [];
+  const branchIds = prepared.map((b, i) => {
+    const id = nextId('b');
+    db.branches.push({
+      merchantId,
+      id,
+      name: i === 0 ? body.brand : `${body.brand} — ${b.address.replace(/^ул\.\s*/, '')}`,
+      shortName: b.address.replace(/^ул\.\s*/, ''),
+      city: 'Ташкент',
+      district: b.district,
+      address: b.address,
+      phone: null,
+      description: null,
+      hours: b.hours,
+      location: b.location,
+      photos: [],
+      archived: false,
+    });
+    return id;
+  });
+  const branchOf = (tid: string) => branchIds[prepared.findIndex((b) => b.tids.includes(tid))] ?? null;
+  const agentEvent = (branchId: string | null) =>
+    branchId && session.agent
+      ? [
+          {
+            at: now(),
+            text: JSON.stringify({
+              event: 'bound',
+              params: { branch: db.branches.find((b) => b.id === branchId)!.name },
+            }),
+            actor: session.agent.name,
+          },
+        ]
+      : [];
 
   db.terminals.push(
     ...(session.terminals ?? [])
@@ -228,15 +272,19 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
         acquirerBank: t.bank,
         address: t.address,
         mcc: '5732',
-        branchId: null,
+        branchId: branchOf(t.tid),
         products: { uzcard: null, islamic: null },
-        history: [{ at: now(), text: 'synced', actor: null }],
+        history: [
+          ...agentEvent(branchOf(t.tid)),
+          { at: now(), text: JSON.stringify({ event: 'synced', params: {} }), actor: null },
+        ],
       })),
   );
 
   const latest = (document: string) =>
     db.offers.filter((o) => o.document === document).sort((a, b) => b.version.localeCompare(a.version))[0];
-  const documents = [...body.acceptedOffers, ...(session.kind === 'islamic' ? (['islamic'] as const) : [])];
+  // the platform offer now; an existing Islamic installment client keeps its signed product offer
+  const documents = ['platform', ...(session.kind === 'islamic' ? ['islamic'] : [])];
   db.signatures.push(
     ...documents.map((document) => ({
       merchantId,
@@ -285,7 +333,11 @@ export const registrationHandlers = [
 
     const kind = kindFor(cert.inn);
     const profile = PROFILES[cert.inn];
-    const agent = kind === 'agent' ? (profile?.agent ?? null) : null;
+    const agent =
+      kind === 'agent' && profile?.agent
+        ? { ...profile.agent, branches: profile.agentBranches?.length ?? 0 }
+        : null;
+    const name = tradeNameFrom(cert.orgName);
     const session: StoredSession = {
       id: nextId('rs'),
       status: 'fetching',
@@ -297,7 +349,8 @@ export const registrationHandlers = [
       terminals: profile?.terminals ?? [],
       acquirers: ACQUIRERS,
       prefill: {
-        name: tradeNameFrom(cert.orgName),
+        name,
+        brand: name,
         phone: { agent: '998901114455', islamic: '998977001122' }[kind as string] ?? '',
         phoneVerified: kind === 'agent' || kind === 'islamic',
         email: profile?.email ?? '',
@@ -367,14 +420,15 @@ export const registrationHandlers = [
       return fail(422, 'phone_not_verified', 'Phone not verified');
     if (session.kind !== 'islamic') {
       if (nameTaken(body.name)) return fail(409, 'name_taken', 'Name is taken');
+      if (!body.brand?.trim()) return fail(422, 'brand_required', 'Trade name is required');
       if (loginTaken(body.login)) return fail(409, 'login_taken', 'Login is taken');
     }
     if (!selectableCategory(body.category))
       return fail(422, 'invalid_category', 'Unknown or closed category');
-    if (!body.acceptedOffers.includes('platform'))
-      return fail(422, 'offers_not_accepted', 'Offers must be accepted');
+    if (!body.platformOfferAccepted)
+      return fail(422, 'offer_not_accepted', 'The platform offer must be accepted');
 
-    const userId = createMerchant(session, { ...body, phone });
+    const userId = createMerchant(session, { ...body, brand: body.brand?.trim() || body.name, phone });
     session.status = 'registered';
     session.registeredAt = now();
     store.persist();

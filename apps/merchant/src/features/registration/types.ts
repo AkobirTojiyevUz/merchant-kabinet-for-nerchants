@@ -1,4 +1,4 @@
-import type { ISODate, OfferDocument, ProductCode } from '@/shared/types/domain';
+import type { ISODate } from '@/shared/types/domain';
 
 /**
  * Registration path decided by the server from the INN in the key:
@@ -16,12 +16,12 @@ export interface ProcessingTerminal {
   eligible: boolean;
 }
 
+/** What an Uzcard agent prepared: branches with map points and terminals already attached. */
 export interface AgentPreparation {
   name: string;
   phone: string;
   linkValidTo: ISODate;
   branches: number;
-  cashiers: { name: string; branch: string }[];
 }
 
 export interface RegistrationSession {
@@ -36,7 +36,10 @@ export interface RegistrationSession {
   terminals: ProcessingTerminal[] | null;
   acquirers: string[];
   prefill: {
+    /** «Наименование компании»: the certificate's organisation name without legal form and quotes. */
     name: string;
+    /** Trade name buyers see; equals the company name unless an agent set another one. */
+    brand: string;
     phone: string;
     phoneVerified: boolean;
     email: string;
@@ -61,28 +64,30 @@ export interface Tariff {
 
 export interface RegistrationForm {
   name: string;
+  brand: string;
   category: string;
   phone: string;
   email: string;
   login: string;
   password: string;
   confirm: string;
-  products: ProductCode[];
   accepted: boolean;
-  inviteCashiers: boolean;
 }
 
+/**
+ * Only the platform offer is accepted at registration; a product offer is signed
+ * with ЭЦП when the merchant first connects a terminal to that product.
+ */
 export interface CompletePayload {
   name: string;
+  brand: string;
   category: string;
   phone: string;
   email: string;
   login: string;
   password: string;
   logoName: string | null;
-  products: ProductCode[];
-  acceptedOffers: OfferDocument[];
-  inviteCashiers: boolean;
+  platformOfferAccepted: boolean;
 }
 
 export type DeclineReason = 'rate' | 'notNow' | 'later';

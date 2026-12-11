@@ -1,7 +1,7 @@
-import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
 import { db, openApproval, writeAudit } from '../db';
 import { fail, secured } from '../http';
+import { unfinishedRegistrations } from './registrations';
 
 type IdParams = { id: string };
 
@@ -12,9 +12,7 @@ export const monitoringHandlers = [
     HttpResponse.json({
       errors: db.terminalErrors.length,
       mismatches: db.reconciliation.length,
-      unfinishedRegistrations: db.pipeline.filter(
-        (p) => !p.merchantId && dayjs(p.startedAt).isAfter(dayjs().subtract(60, 'day')),
-      ).length,
+      unfinishedRegistrations: unfinishedRegistrations().length,
     }),
   ),
 

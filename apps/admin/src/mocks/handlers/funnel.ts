@@ -58,7 +58,8 @@ function buildReport({ month, channel, region }: FunnelFilters): FunnelReport {
     channel: rowChannel,
     name,
     drafts: group.length,
-    signed: group.filter((e) => stageIndex(e) >= 2).length,
+    registered: group.filter((e) => stageIndex(e) >= FUNNEL_STAGES.indexOf('registered')).length,
+    connected: group.filter((e) => stageIndex(e) >= FUNNEL_STAGES.indexOf('connected')).length,
     firstSale: group.filter((e) => e.reached === 'first_sale').length,
     stuck: rowChannel === 'self' || rowChannel === 'landing' ? null : group.filter((e) => e.stuck).length,
   });
@@ -87,6 +88,7 @@ function buildReport({ month, channel, region }: FunnelFilters): FunnelReport {
   const stuck: StuckMerchant[] = entries
     .filter((e) => e.stuck)
     .map((e) => ({
+      id: e.id,
       merchantId: e.merchantId,
       merchantName: e.name,
       reason: e.stuck!,
@@ -107,12 +109,13 @@ function toCsv(report: FunnelReport) {
       s.medianHours ?? '',
     ]),
     [],
-    ['source', 'channel', 'drafts', 'signed', 'first_sale', 'stuck'],
+    ['source', 'channel', 'drafts', 'registered', 'connected', 'first_sale', 'stuck'],
     ...report.sources.map((r) => [
       r.name ?? r.channel,
       r.channel,
       r.drafts,
-      r.signed,
+      r.registered,
+      r.connected,
       r.firstSale,
       r.stuck ?? '',
     ]),

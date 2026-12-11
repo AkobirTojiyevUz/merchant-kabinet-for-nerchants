@@ -6,9 +6,8 @@ import type {
   BranchFilter,
   BranchInput,
   BranchList,
-  BranchSuggestion,
-  GeocodeResult,
   ImportReport,
+  ReverseGeocode,
   TerminalOption,
 } from './types';
 
@@ -36,13 +35,8 @@ export const branchesApi = {
     unwrap(http.put<BranchPhoto[]>(path(m, `/branches/${id}/photos/order`), { ids })),
 
   terminals: (m: string) => unwrap(http.get<TerminalOption[]>(path(m, '/branch-terminals'))),
-  suggestions: (m: string) => unwrap(http.get<BranchSuggestion[]>(path(m, '/branch-suggestions'))),
-  acceptSuggestion: (m: string, key: string) =>
-    unwrap(http.post<Branch>(path(m, `/branch-suggestions/${encodeURIComponent(key)}/accept`))),
-  dismissSuggestion: (m: string, key: string) =>
-    unwrap(http.post<void>(path(m, `/branch-suggestions/${encodeURIComponent(key)}/dismiss`))),
-
-  geocode: (q: string) => unwrap(http.get<GeocodeResult>('/geo/geocode', { params: { q } })),
+  reverseGeocode: (point: { lat: number; lng: number }) =>
+    unwrap(http.get<ReverseGeocode>('/geo/reverse', { params: point })),
 
   validateImport: (m: string, file: File) => {
     const form = new FormData();
@@ -58,7 +52,6 @@ export const branchKeys = {
   list: (m: string, params: object) => [...branchKeys.all(m), 'list', params] as const,
   detail: (m: string, id: string) => [...branchKeys.all(m), 'detail', id] as const,
   terminals: (m: string) => [...branchKeys.all(m), 'terminals'] as const,
-  suggestions: (m: string) => [...branchKeys.all(m), 'suggestions'] as const,
 };
 
 export const branchQueries = {
@@ -72,6 +65,4 @@ export const branchQueries = {
     queryOptions({ queryKey: branchKeys.detail(m, id), queryFn: () => branchesApi.get(m, id) }),
   terminals: (m: string) =>
     queryOptions({ queryKey: branchKeys.terminals(m), queryFn: () => branchesApi.terminals(m) }),
-  suggestions: (m: string) =>
-    queryOptions({ queryKey: branchKeys.suggestions(m), queryFn: () => branchesApi.suggestions(m) }),
 };

@@ -6,6 +6,8 @@
   "nav": {
     "funnel": "Voronka",
     "merchants": "Merchantlar",
+    "registrations": "Ro‘yxatdan o‘tish",
+    "support": "Murojaatlar",
     "monitoring": "Xatolar va solishtirish",
     "dictionaries": "Oferta, ma’lumotnomalar",
     "partners": "Agentlar va banklar",
@@ -26,7 +28,8 @@
       "error": "Xato",
       "rejected": "Rad etilgan",
       "suspended": "To‘xtatilgan",
-      "disabled": "O‘chirilgan"
+      "disabled": "O‘chirilgan",
+      "not_connected": "Ulanmagan"
     },
     "merchant": {
       "active": "Faol",
@@ -35,12 +38,14 @@
     "offer": {
       "signing": "Imzolanmoqda",
       "current": "Amalda",
-      "previous": "Oldingi"
+      "previous": "Oldingi",
+      "withdrawn": "Qaytarib olingan"
     },
     "staff": {
       "active": "Faol",
       "session_closed": "Sessiya yopilgan",
-      "blocked": "Bloklangan"
+      "blocked": "Bloklangan",
+      "invited": "Taklif qilingan"
     },
     "agent": {
       "active": "Faol",
@@ -48,20 +53,21 @@
     },
     "bank": {
       "active": "Ulangan",
-      "invited": "Taklif yuborilgan"
+      "invited": "Taklif yuborilgan",
+      "blocked": "Bloklangan"
     },
     "product": {
-      "published": "E’lon qilingan",
-      "draft": "Qoralama"
+      "published": "Vitrinada",
+      "hidden": "Vitrinadan olingan"
     }
   },
   "product": {
-    "uzcard": "UZCARD muddatli to‘lov",
+    "uzcard": "UzCard BNPL",
     "islamic": "Islomiy muddatli to‘lov"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",
-    "uzcard": "«UZCARD muddatli to‘lov» ofertasi",
+    "uzcard": "«UzCard BNPL» ofertasi",
     "islamic": "«Islomiy muddatli to‘lov» ofertasi"
   },
   "channel": {
@@ -82,7 +88,8 @@
     "admin": "Administrator",
     "operations": "Operatsiyalar",
     "moderator": "Moderator",
-    "support": "Qo‘llab-quvvatlash"
+    "support": "Qo‘llab-quvvatlash",
+    "marketing": "Marketing"
   },
   "terminalReason": {
     "whitelist_timeout": "Whitelisting usuli 3 urinishdan keyin javob bermadi",
@@ -90,6 +97,7 @@
     "merchant_blocked": "Merchant bloklangan",
     "offer_expired": "Oferta muddatida imzolanmagan",
     "mid_closed": "Protsessing rad etdi: MID bankda yopilgan",
-    "product_api_down": "Mahsulot jamoasi usuli ishlamayapti"
+    "product_api_down": "Mahsulot jamoasi usuli ishlamayapti",
+    "admin_suspended": "Administrator to‘xtatib qo‘ygan"
   }
 }

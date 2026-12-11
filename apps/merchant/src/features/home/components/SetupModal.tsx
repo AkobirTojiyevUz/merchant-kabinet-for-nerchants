@@ -17,7 +17,10 @@ function readLater(merchantId: string) {
   }
 }
 
-/** First-run guide: without a branch with a terminal nothing can be connected (owner only). */
+/**
+ * First-run guide (owner only): without a branch with a terminal nothing can be connected;
+ * after an agent prepared branches the only step left is connecting terminals with an ЭЦП signature.
+ */
 export function SetupModal() {
   const { t } = useTranslation('home');
   const navigate = useNavigate();
@@ -37,18 +40,24 @@ export function SetupModal() {
     feedback.info(t('setup.laterToast'));
   };
 
-  const steps = [
-    {
-      key: 'branch',
-      done: setup.branches > 0,
-      sub: setup.branches > 0 ? t('setup.done') : t('setup.branchSub'),
-    },
+  const connect = setup.stage === 'connect';
+  const branchReady = setup.branches > 0;
+  const steps: { key: 'branch' | 'terminal' | 'connect'; done: boolean; sub: string }[] = [
+    { key: 'branch', done: branchReady, sub: branchReady ? t('setup.done') : t('setup.branchSub') },
     {
       key: 'terminal',
-      done: setup.branches > 0 && setup.unboundTerminals === 0,
-      sub: t('setup.terminalSub', { count: setup.unboundTerminals }),
+      done: connect || (branchReady && setup.unboundTerminals === 0),
+      sub: connect ? t('setup.done') : t('setup.terminalSub', { count: setup.unboundTerminals }),
     },
-  ] as const;
+    ...(setup.preparedBy ? [{ key: 'connect' as const, done: false, sub: t('setup.connectSub') }] : []),
+  ];
+
+  const go = () => {
+    if (!connect) return void navigate('/cabinet/branches/new?preselect=unbound');
+    setLater(true);
+    feedback.info(t('setup.connectToast'));
+    void navigate('/cabinet/terminals');
+  };
 
   return (
     <Modal
@@ -58,7 +67,7 @@ export function SetupModal() {
       footer={
         <Flex justify="end" gap={8}>
           <Button onClick={postpone}>{t('setup.later')}</Button>
-          <Button type="primary" onClick={() => void navigate('/cabinet/branches/new?preselect=unbound')}>
+          <Button type="primary" onClick={go}>
             {t('setup.go')}
           </Button>
         </Flex>
@@ -67,9 +76,11 @@ export function SetupModal() {
       <Flex vertical gap={16} align="start">
         <EnvironmentOutlined style={{ fontSize: 28, color: 'var(--brand-primary)' }} />
         <Typography.Title level={4} style={{ margin: 0 }}>
-          {t('setup.title')}
+          {t(connect ? 'setup.connectTitle' : 'setup.title')}
         </Typography.Title>
-        <Typography.Text type="secondary">{t('setup.body')}</Typography.Text>
+        <Typography.Text type="secondary">
+          {connect ? t('setup.connectBody', { agent: setup.preparedBy }) : t('setup.body')}
+        </Typography.Text>
         {steps.map((s, i) => (
           <Flex key={s.key} align="center" gap={12}>
             <span className={`${styles.step} ${s.done ? styles.stepDone : ''}`}>
