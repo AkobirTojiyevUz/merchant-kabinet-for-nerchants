@@ -33,17 +33,8 @@ jobs:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
         run: npm run build -w @uzcard/merchant
 
-      - name: Build Admin app
-        env:
-          VITE_API_MOCK: 'true'
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/admin/
-        run: npm run build -w @uzcard/admin
-
-      - name: Assemble GitHub Pages artifact
-        run: |
-          cp .github/pages-404.html apps/merchant/dist/404.html
-          mkdir -p apps/merchant/dist/admin
-          cp -r apps/admin/dist/* apps/merchant/dist/admin/
+      - name: Add the deep-link fallback
+        run: cp .github/pages-404.html apps/merchant/dist/404.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

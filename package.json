@@ -1,17 +1,16 @@
 {
-  "name": "uzcard-merchant-platform",
+  "name": "uzcard-merchant-cabinet",
   "private": true,
   "type": "module",
   "workspaces": [
-    "apps/*",
+    "apps/merchant",
     "packages/*"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "dev:admin": "npm run dev -w @uzcard/admin",
-    "dev:merchant": "npm run dev -w @uzcard/merchant",
+    "dev": "npm run dev -w @uzcard/merchant",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",

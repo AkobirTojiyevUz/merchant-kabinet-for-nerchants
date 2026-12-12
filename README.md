@@ -1,15 +1,15 @@
-# UZCARD Merchant platform
+# UZCARD Merchant — merchant kabineti
 
-Monorepo: merchant kabineti (ro‘yxatdan o‘tish va kirish bilan) va Uzcard admin paneli. Ikkala ilova bitta dizayn tizimi, til boshqaruvi va API qatlamidan foydalanadi.
+Merchantlar uchun kabinet: lending, ERI (E-IMZO) orqali ro‘yxatdan o‘tish, kirish va kabinet. Uzcard admin paneli alohida loyihada: `merchant kabinet for uzcard`.
 
 ```
 apps/
-  merchant/      merchant ilovasi: lending, ERI orqali ro‘yxatdan o‘tish, kirish, kabinet   → http://localhost:5174
-  admin/         Uzcard admin paneli                                                      → http://localhost:5173
+  merchant/      merchant ilovasi                                       → http://localhost:5174
 packages/
   ui/            @uzcard/ui — design tokens, tema, i18n, API klient, umumiy komponentlar
   mock-kit/      @uzcard/mock-kit — mock backend yordamchilari (faqat dev)
-vite.shared.ts   ikkala ilova uchun umumiy Vite sozlamasi
+docs/            integratsiya hujjatlari (E-IMZO)
+vite.shared.ts   umumiy Vite sozlamasi
 env.d.ts         VITE_* o‘zgaruvchilar turlari
 ```
 
@@ -17,16 +17,16 @@ env.d.ts         VITE_* o‘zgaruvchilar turlari
 
 ```bash
 npm install
-npm run dev:merchant     # merchant ilovasi
-npm run dev:admin        # admin panel
+npm run dev
 ```
 
-| Buyruq              | Vazifasi                                        |
-| ------------------- | ----------------------------------------------- |
-| `npm run build`     | barcha ilovalarni type-check + production build |
-| `npm run typecheck` | faqat TypeScript                                |
-| `npm run lint`      | ESLint (eskirgan API ishlatilsa ham xato)       |
-| `npm run format`    | Prettier                                        |
+| Buyruq              | Vazifasi                                  |
+| ------------------- | ----------------------------------------- |
+| `npm run dev`       | merchant kabineti, http://localhost:5174  |
+| `npm run build`     | type-check + production build             |
+| `npm run typecheck` | faqat TypeScript                          |
+| `npm run lint`      | ESLint (eskirgan API ishlatilsa ham xato) |
+| `npm run format`    | Prettier                                  |
 
 Node.js 22+. Kutubxona versiyalari aniq belgilangan (pinned). TypeScript 6.0 da: `typescript-eslint` hozircha 7.x ni qo‘llab-quvvatlamaydi.
 
@@ -49,7 +49,7 @@ Hech bir komponentda rang qattiq yozilmaydi. Hammasi `packages/ui/src/tokens/` d
 | ------------- | ------------------------------------------------------------------------------- |
 | `palette.ts`  | prototipdagi xom ranglar (ko‘k, navy, binafsha, kulrang, status ranglari)       |
 | `semantic.ts` | vazifaviy rollar: matn, fon, chegara, status “pill” ranglari, radiuslar, shrift |
-| `brands.ts`   | ilova brendlari: `merchant` (ko‘k #1652F0, navy sidebar) va `admin` (binafsha)  |
+| `brands.ts`   | ilova brendi: `merchant` (ko‘k #1652F0, navy sidebar)                           |
 
 Tokenlar ikki joyga tarqaladi:
 
@@ -70,7 +70,7 @@ Statuslar: har bir ilova `shared/ui/StatusBadge.ts` da “qaysi status qaysi ton
 
 ## Arxitektura (feature-based)
 
-Har bir ilova bir xil tuzilmada:
+Ilova tuzilmasi:
 
 ```
 src/
@@ -82,7 +82,7 @@ src/
   mocks/        backend tayyor bo‘lguncha MSW mock: seed, holat, handlerlar
 ```
 
-Merchant ilovasida qo‘shimcha:
+Qo‘shimcha:
 
 - `shared/session` — foydalanuvchi, yuridik shaxslar (bir foydalanuvchi bir nechta STIR’da turli rolda), tanlangan shaxs, ruxsatlar (`access.ts`). Har bir kabinet so‘rovi `/merchants/{id}/…` ko‘rinishida tanlangan shaxsga bog‘langan.
 - `shared/eds` — E-IMZO (ERI) imzosi. Default — haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket), mock rejimida simulyator (`registerEdsClient`). Har qanday imzolanadigan amal `useSignature().sign({ items, purpose })` orqali; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
@@ -92,25 +92,16 @@ Merchant ilovasida qo‘shimcha:
 So‘rovlar `VITE_API_URL` ga ketadi. Backend tayyor bo‘lmaguncha MSW javob beradi.
 
 ```bash
-# apps/<ilova>/.env.local
+# apps/merchant/.env.local
 VITE_API_MOCK=false
 VITE_API_PROXY=http://localhost:8080
 ```
 
-Mock handlerlar (`apps/*/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL, metod, so‘rov/javob tuzilmasi, xato kodlari (`{ code, message, details }`). Mock holati brauzer sessiyasida saqlanadi (yangi tab — boshlang‘ich holat).
+Mock handlerlar (`apps/merchant/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL, metod, so‘rov/javob tuzilmasi, xato kodlari (`{ code, message, details }`). Mock holati brauzer sessiyasida saqlanadi (yangi tab — boshlang‘ich holat).
 
 ## Demo akkauntlar (faqat mock rejimi)
 
-**Admin** — parol hamma uchun `Komron` (`apps/admin/src/mocks/seed.ts` → `DEMO_PASSWORD`)
-
-| Login                    | Rol                                                           |
-| ------------------------ | ------------------------------------------------------------- |
-| `Komron`                 | Administrator                                                 |
-| `n.saidova`, `t.rasulov` | Operatsiyalar (ikkinchi xodim tasdig‘ini sinash uchun ikkita) |
-| `d.mirzaev`              | Moderator                                                     |
-| `o.kim`                  | Qo‘llab-quvvatlash                                            |
-
-**Merchant** — parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam. ERI: parol so‘ralmaydi (haqiqiy E-IMZO o‘z oynasida so‘raydi); «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` sifatida kiradi.
+Parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam. ERI: parol so‘ralmaydi (haqiqiy E-IMZO o‘z oynasida so‘raydi); «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` sifatida kiradi.
 
 | Login / telefon                  | Kim                                                                                                                                                                    |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -122,5 +113,5 @@ Mock handlerlar (`apps/*/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL,
 ## Qoidalar
 
 - Mahsulot nomi: «Исламская рассрочка» / «Islomiy muddatli to‘lov» (`ProductCode = 'islamic'`). «Акции» bo‘limi yo‘q.
-- Faqat egasi ERI bilan imzolaydi; admin panelda xavfli amallar ikkinchi xodim tasdig‘idan o‘tadi.
+- Faqat egasi ERI bilan imzolaydi.
 - Ruxsatlar UI’da yashirish uchun; yakuniy tekshiruv backendda.

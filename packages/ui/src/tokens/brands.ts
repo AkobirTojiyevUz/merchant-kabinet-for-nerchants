@@ -35,19 +35,6 @@ export const brands = {
     inverse: palette.navy[800],
     info: { bg: palette.blue[100], fg: palette.blue[700] },
   },
-  admin: {
-    name: 'admin',
-    primary: palette.violet[500],
-    primaryHover: palette.violet[600],
-    primarySoft: palette.violet[50],
-    link: palette.violet[600],
-    linkHover: palette.violet[700],
-    chrome: palette.plum[900],
-    chromeText: palette.plum.text,
-    chromeMuted: palette.plum.muted,
-    inverse: palette.plum[800],
-    info: { bg: palette.violet[100], fg: palette.violet[600] },
-  },
 } as const satisfies Record<string, Brand>;
 
 export type BrandName = keyof typeof brands;
