@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
 import { db, merchantById, open, secured } from '@/mocks/core/db';
 import type { UserRecord } from '@/mocks/core/seed';
+import { authenticate } from '../eds';
 import { recordLogin, revokeOtherSessions } from './account';
 
 const MAX_ATTEMPTS = 5;
@@ -25,6 +26,8 @@ const text = {
   loginTaken: { ru: 'Логин уже занят', uz: 'Login band' },
   inviteMissing: { ru: 'Приглашение не найдено', uz: 'Taklif topilmadi' },
   inviteExpired: { ru: 'Срок приглашения истёк', uz: 'Taklif muddati tugagan' },
+  edsRejected: { ru: 'Подпись не прошла проверку', uz: 'Imzo tekshiruvdan o‘tmadi' },
+  edsNotLinked: { ru: 'Ключ не привязан к учётной записи', uz: 'Kalit hisobga bog‘lanmagan' },
 };
 
 function findByIdentifier(identifier: string): UserRecord | undefined {
@@ -127,6 +130,17 @@ export const authHandlers = [
     const challengeId = nextId('otp');
     challenges.set(challengeId, { userId: user.id, expiresAt: Date.now() + 5 * 60_000 });
     return HttpResponse.json({ next: 'otp', challengeId, maskedPhone: maskPhone(user.phone) });
+  }),
+
+  /** The key is a factor of its own: no SMS code after it. The real backend matches by PINFL. */
+  open.post('/auth/eds', async ({ request }) => {
+    const { pkcs7 } = (await request.json()) as { pkcs7: string };
+    const auth = authenticate(pkcs7);
+    if (auth.status !== 1)
+      return fail(401, 'invalid_signature', say(request, text.edsRejected), { status: auth.status });
+    const user = db.users.find((u) => u.fullName === auth.certificate.holder);
+    if (!user) return fail(404, 'not_linked', say(request, text.edsNotLinked));
+    return signedIn(user);
   }),
 
   open.post('/auth/login/otp', async ({ request }) => {

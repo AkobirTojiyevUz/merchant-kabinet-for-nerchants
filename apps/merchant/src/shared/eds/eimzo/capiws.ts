@@ -1,0 +1,80 @@
+/**
+ * Transport to the E-IMZO desktop application (CAPIWS) — the typed, promise-based
+ * counterpart of the vendor's `e-imzo.js`. Every call opens a WebSocket to the local
+ * E-IMZO, sends one JSON command and closes on the first answer.
+ *
+ * https://github.com/qo0p/e-imzo-doc — section 1.
+ */
+
+/** E-IMZO listens on TLS for pages served over https and on plain ws otherwise. */
+const endpoint = () =>
+  `${window.location.protocol === 'https:' ? 'wss://127.0.0.1:64443' : 'ws://127.0.0.1:64646'}/service/cryptapi`;
+
+/** Answers longer than this mean E-IMZO is stuck; the password window has no time limit, so be generous. */
+const TIMEOUT_MS = 5 * 60_000;
+
+export interface CapiwsAnswer {
+  success: boolean;
+  reason?: string;
+  [field: string]: unknown;
+}
+
+/** The socket could not be opened or closed abnormally — E-IMZO is not running or not installed. */
+export class CapiwsConnectionError extends Error {
+  constructor(readonly closeCode: number | null) {
+    super(`E-IMZO connection failed${closeCode ? ` (${closeCode})` : ''}`);
+    this.name = 'CapiwsConnectionError';
+  }
+}
+
+/** E-IMZO answered `success: false`; `reason` is its own (Russian) message. */
+export class CapiwsCallError extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+    this.name = 'CapiwsCallError';
+  }
+}
+
+function send<T extends CapiwsAnswer>(command: object): Promise<T> {
+  return new Promise((resolve, reject) => {
+    if (!('WebSocket' in window)) {
+      reject(new CapiwsConnectionError(null));
+      return;
+    }
+    let socket: WebSocket;
+    try {
+      socket = new WebSocket(endpoint());
+    } catch {
+      reject(new CapiwsConnectionError(null));
+      return;
+    }
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      settled = true;
+      socket.close();
+      reject(new CapiwsConnectionError(null));
+    }, TIMEOUT_MS);
+
+    socket.onopen = () => socket.send(JSON.stringify(command));
+    socket.onmessage = (event: MessageEvent<string>) => {
+      settled = true;
+      window.clearTimeout(timer);
+      socket.close();
+      const answer = JSON.parse(event.data) as T;
+      if (answer.success) resolve(answer);
+      else reject(new CapiwsCallError(answer.reason ?? 'E-IMZO error'));
+    };
+    socket.onclose = (event) => {
+      window.clearTimeout(timer);
+      if (!settled && event.code !== 1000) reject(new CapiwsConnectionError(event.code));
+    };
+  });
+}
+
+export const capiws = {
+  version: () => send<CapiwsAnswer & { major: string; minor: string }>({ name: 'version' }),
+  /** Flat list `[domain, key, domain, key, …]`; E-IMZO picks the pair for the page's host. */
+  apikey: (domainsAndKeys: string[]) => send({ name: 'apikey', arguments: domainsAndKeys }),
+  call: <T extends CapiwsAnswer>(plugin: string, name: string, args?: unknown[]) =>
+    send<T>({ plugin, name, ...(args && { arguments: args }) }),
+};

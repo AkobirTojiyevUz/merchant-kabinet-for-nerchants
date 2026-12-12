@@ -13,7 +13,7 @@ import type {
 import type { SystemRole } from '@/shared/types/domain';
 import type { Hours } from '@/shared/types/entities';
 import { db, open } from '../core/db';
-import { DEMO_CERTIFICATES } from '../eds';
+import { authenticate } from '../eds';
 import { selectableCategory } from './profile';
 
 const IPOTEKA = 'Ипотека банк';
@@ -322,12 +322,11 @@ export const registrationHandlers = [
   }),
 
   open.post('/registration/sessions', async ({ request }) => {
-    const { certificateId, signature } = (await request.json()) as {
-      certificateId: string;
-      signature: string;
-    };
-    const cert = DEMO_CERTIFICATES.find((c) => c.id === certificateId);
-    if (!cert || !signature) return fail(401, 'invalid_signature', 'Signature check failed');
+    const { pkcs7 } = (await request.json()) as { pkcs7: string };
+    const auth = authenticate(pkcs7);
+    if (auth.status !== 1)
+      return fail(401, 'invalid_signature', 'Signature check failed', { status: auth.status });
+    const cert = auth.certificate;
     if (dayjs(cert.validTo).isBefore(dayjs())) return fail(422, 'certificate_expired', 'Certificate expired');
     if (!cert.inn || !cert.orgName) return fail(422, 'not_organisation', 'Organisation key required');
 
@@ -360,7 +359,7 @@ export const registrationHandlers = [
       },
       agent,
       registeredAt: null,
-      certificateId,
+      certificateId: cert.id,
       createdAt: now(),
       phoneVerifiedFor: null,
     };

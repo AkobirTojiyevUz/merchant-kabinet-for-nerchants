@@ -6,8 +6,8 @@ import type { CompletePayload, DeclineReason, KeyTag, RegistrationSession, Tarif
 export const registrationApi = {
   tariff: () => unwrap(http.get<Tariff>('/tariffs/public')),
   keyTags: () => unwrap(http.get<Record<string, KeyTag>>('/registration/key-tags')),
-  start: (certificateId: string, signature: string) =>
-    unwrap(http.post<RegistrationSession>('/registration/sessions', { certificateId, signature })),
+  /** `pkcs7` signs an E-IMZO-SERVER challenge; requisites come from its certificate. */
+  start: (pkcs7: string) => unwrap(http.post<RegistrationSession>('/registration/sessions', { pkcs7 })),
   session: (id: string) => unwrap(http.get<RegistrationSession>(`/registration/sessions/${id}`)),
   nameAvailable: (name: string) =>
     unwrap(http.get<{ available: boolean }>('/registration/name-availability', { params: { name } })),

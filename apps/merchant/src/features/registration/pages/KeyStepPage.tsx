@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { eds, type Certificate } from '@/shared/eds/client';
-import { isSignCancelled, useSignature } from '@/shared/eds/useSignature';
+import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
 import { RegistrationSteps } from '../components/RegistrationSteps';
@@ -50,7 +50,7 @@ function KeyChooser() {
   const { t } = useTranslation(['registration', 'common']);
   const navigate = useNavigate();
   const { sign } = useSignature();
-  const available = useQuery({ queryKey: ['eds', 'available'], queryFn: eds.isAvailable });
+  const available = useQuery({ queryKey: ['eds', 'available'], queryFn: eds.isAvailable, retry: false });
   const certs = useQuery({
     queryKey: ['eds', 'certificates'],
     queryFn: eds.certificates,
@@ -69,11 +69,12 @@ function KeyChooser() {
     if (!chosen) return;
     setBusy(true);
     try {
-      const { signature, certificateId } = await sign({
+      const { signature } = await sign({
+        purpose: 'auth',
         items: [t('signItems.login'), t('signItems.consent')],
         inn: chosen.inn ?? undefined,
       });
-      const session = await registrationApi.start(certificateId, signature);
+      const session = await registrationApi.start(signature);
       void navigate(`/register/${session.id}`);
     } catch (error) {
       if (!isSignCancelled(error)) feedback.error(describeError(error));
@@ -85,7 +86,9 @@ function KeyChooser() {
   if (available.isPending || (available.data && certs.isPending))
     return <Skeleton active paragraph={{ rows: 4 }} />;
 
-  if (!available.data || certs.isError) {
+  const unusable = available.error ?? certs.error;
+  if (unusable) return <Alert type="warning" showIcon title={t(`common:${edsErrorKey(unusable)}`)} />;
+  if (!available.data) {
     return <Alert type="warning" showIcon title={t('key.noEimzoTitle')} description={t('key.noEimzoText')} />;
   }
 

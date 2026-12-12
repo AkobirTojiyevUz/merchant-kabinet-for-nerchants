@@ -1,13 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, describeError, feedback } from '@uzcard/ui';
-import { Alert, Button, Flex, Form, Input, Typography } from 'antd';
+import { Alert, Button, Divider, Flex, Form, Input, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { useSession } from '@/shared/session/useSession';
-import { authApi } from './api';
+import { authApi, type LoginResult } from './api';
 import { AuthCard } from './components/AuthCard';
+import { EdsLoginButton } from './components/EdsLoginButton';
 import { OtpField } from './components/OtpField';
 import { useCompleteSignIn } from './useCompleteSignIn';
 
@@ -34,13 +35,15 @@ function CredentialsStep({
   const [lockedUntil, setLockedUntil] = useState<string | null>(null);
   const locked = !!lockedUntil && dayjs(lockedUntil).isAfter(dayjs());
 
+  const proceed = (result: LoginResult) => {
+    if (result.next === 'done') completeSignIn(result.token);
+    else onOtp({ kind: 'otp', challengeId: result.challengeId, maskedPhone: result.maskedPhone });
+  };
+
   const login = useMutation({
     mutationFn: ({ identifier: id, password: pwd }: Credentials) => authApi.login(id.trim(), pwd),
     meta: { silent: true },
-    onSuccess: (result) => {
-      if (result.next === 'done') completeSignIn(result.token);
-      else onOtp({ kind: 'otp', challengeId: result.challengeId, maskedPhone: result.maskedPhone });
-    },
+    onSuccess: proceed,
     onError: (e) => {
       if (e instanceof ApiError && e.status === 423) {
         const until = typeof e.details.lockedUntil === 'string' ? e.details.lockedUntil : '';
@@ -80,6 +83,16 @@ function CredentialsStep({
       >
         {t('login.submit')}
       </Button>
+      <Divider plain style={{ margin: '16px 0' }}>
+        {t('login.or')}
+      </Divider>
+      <EdsLoginButton
+        onResult={(result) => {
+          setError(null);
+          proceed(result);
+        }}
+        onError={setError}
+      />
       <Flex vertical gap={8} style={{ marginTop: 16 }}>
         <Link to="/login/reset">{t('login.forgot')}</Link>
         <Link to="/invite">{t('login.invite')}</Link>

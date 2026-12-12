@@ -85,7 +85,7 @@ src/
 Merchant ilovasida qo‘shimcha:
 
 - `shared/session` — foydalanuvchi, yuridik shaxslar (bir foydalanuvchi bir nechta STIR’da turli rolda), tanlangan shaxs, ruxsatlar (`access.ts`). Har bir kabinet so‘rovi `/merchants/{id}/…` ko‘rinishida tanlangan shaxsga bog‘langan.
-- `shared/eds` — E-IMZO (ERI) imzosi. `EdsClient` interfeysi: mock rejimida simulyator, productionda E-IMZO adapteri ulanadi (`registerEdsClient`). Har qanday imzolanadigan amal `useSignature().sign({ items })` orqali.
+- `shared/eds` — E-IMZO (ERI) imzosi. Default — haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket), mock rejimida simulyator (`registerEdsClient`). Har qanday imzolanadigan amal `useSignature().sign({ items, purpose })` orqali; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
 
 ## Mock API → real backend
 
@@ -110,7 +110,7 @@ Mock handlerlar (`apps/*/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL,
 | `d.mirzaev`              | Moderator                                                     |
 | `o.kim`                  | Qo‘llab-quvvatlash                                            |
 
-**Merchant** — parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam, ERI kaliti paroli — istalgan 4+ belgi.
+**Merchant** — parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam. ERI: parol so‘ralmaydi (haqiqiy E-IMZO o‘z oynasida so‘raydi); «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` sifatida kiradi.
 
 | Login / telefon                  | Kim                                                                                                                                                                    |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

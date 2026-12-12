@@ -1,12 +1,12 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, formatInn, unwrap } from '@uzcard/ui';
-import { Alert, Flex, Form, Input, Modal, Radio, Spin, Typography } from 'antd';
+import { formatDate, formatInn } from '@uzcard/ui';
+import { Alert, Flex, Modal, Radio, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { http } from '@/shared/api';
+import { edsApi } from './api';
 import { eds, EdsError, type Certificate } from './client';
-import { SignatureContext, type SignRequest, type SignResult } from './useSignature';
+import { edsErrorKey, SignatureContext, type SignRequest, type SignResult } from './useSignature';
 
 interface Pending {
   request: SignRequest;
@@ -32,34 +32,37 @@ function CertificateLabel({ cert }: { cert: Certificate }) {
   );
 }
 
+/** The text to sign: a fresh challenge for sign-in, the server's own document for an action. */
+const dataToSign = (request: SignRequest) =>
+  request.purpose === 'auth'
+    ? edsApi.challenge().then((r) => r.challenge)
+    : edsApi.document(request.items).then((r) => r.document);
+
 function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void }) {
   const { t } = useTranslation('common');
   const { request } = pending;
-  const [form] = Form.useForm<{ certificateId: string; password: string }>();
+  const [picked, setPicked] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const password = Form.useWatch('password', form);
 
   const certs = useQuery({ queryKey: ['eds', 'certificates'], queryFn: eds.certificates, retry: false });
   const usable = useMemo(
     () => (certs.data ?? []).filter((c) => !c.expired && (!request.inn || c.inn === request.inn)),
     [certs.data, request.inn],
   );
+  const certificateId = picked ?? usable[0]?.id;
 
-  const submit = async ({ certificateId, password: pwd }: { certificateId: string; password: string }) => {
+  const submit = async () => {
+    if (!certificateId) return;
     setBusy(true);
     setError(null);
     try {
-      const { challenge } = await unwrap(
-        http.post<{ challenge: string }>('/eds/challenge', { items: request.items }),
-      );
-      const signature = await eds.sign(certificateId, pwd, challenge);
+      const data = await dataToSign(request);
+      const signature = await eds.sign(certificateId, data);
       pending.resolve({ signature, certificateId });
       onDone();
     } catch (e) {
-      setError(
-        e instanceof EdsError && e.code === 'wrong_password' ? t('eds.wrongPassword') : t('eds.failed'),
-      );
+      setError(t(edsErrorKey(e)));
     } finally {
       setBusy(false);
     }
@@ -82,17 +85,17 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
       }
       okText={t('eds.sign')}
       cancelText={t('eds.cancel')}
-      okButtonProps={{ loading: busy, disabled: !usable.length || !password || password.length < 4 }}
-      onOk={() => form.submit()}
+      okButtonProps={{ loading: busy, disabled: !certificateId }}
+      onOk={() => void submit()}
       onCancel={busy ? undefined : cancel}
       mask={{ closable: false }}
       destroyOnHidden
     >
       {busy ? (
-        <Flex vertical align="center" gap={8} style={{ padding: '24px 0' }}>
+        <Flex vertical align="center" gap={8} style={{ padding: '24px 0', textAlign: 'center' }}>
           <Spin />
-          <Typography.Text strong>{t('eds.verifying')}</Typography.Text>
-          <Typography.Text type="secondary">{t('eds.verifyingHint')}</Typography.Text>
+          <Typography.Text strong>{t('eds.confirmInEimzo')}</Typography.Text>
+          <Typography.Text type="secondary">{t('eds.confirmInEimzoHint')}</Typography.Text>
         </Flex>
       ) : (
         <Flex vertical gap={16}>
@@ -105,45 +108,30 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
             </ul>
           </div>
 
-          {certs.isError && <Alert type="warning" showIcon title={t('eds.notInstalled')} />}
+          {certs.isError && <Alert type="warning" showIcon title={t(edsErrorKey(certs.error))} />}
           {certs.isSuccess && !usable.length && <Alert type="warning" showIcon title={t('eds.noKey')} />}
           {error && <Alert type="error" showIcon title={error} />}
 
-          <Form
-            form={form}
-            layout="vertical"
-            requiredMark={false}
-            initialValues={{ certificateId: usable[0]?.id }}
-            onFinish={(v) => void submit(v)}
-            key={usable[0]?.id ?? 'none'}
-          >
-            <Form.Item
-              name="certificateId"
-              label={t('eds.key')}
-              hidden={usable.length < 2}
-              rules={[{ required: true }]}
-            >
-              <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {usable.length > 1 && (
+            <div>
+              <Typography.Text type="secondary">{t('eds.key')}</Typography.Text>
+              <Radio.Group
+                value={certificateId}
+                onChange={(e) => setPicked(e.target.value as string)}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}
+              >
                 {usable.map((c) => (
                   <Radio key={c.id} value={c.id}>
                     <CertificateLabel cert={c} />
                   </Radio>
                 ))}
               </Radio.Group>
-            </Form.Item>
-            {usable.length === 1 && (
-              <div style={{ marginBottom: 16 }}>
-                <CertificateLabel cert={usable[0]} />
-              </div>
-            )}
-            <Form.Item
-              name="password"
-              label={t('eds.password')}
-              rules={[{ required: true, message: t('eds.passwordRequired') }]}
-            >
-              <Input.Password placeholder="••••••••" autoComplete="off" autoFocus disabled={!usable.length} />
-            </Form.Item>
-          </Form>
+            </div>
+          )}
+          {usable.length === 1 && <CertificateLabel cert={usable[0]} />}
+          {usable.length > 0 && (
+            <Typography.Text type="secondary">{t('eds.passwordInEimzo')}</Typography.Text>
+          )}
         </Flex>
       )}
     </Modal>

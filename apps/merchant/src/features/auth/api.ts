@@ -21,6 +21,8 @@ export const LOGIN_PATTERN = /^[a-z0-9][a-z0-9.-]{3,31}$/;
 export const authApi = {
   login: (identifier: string, password: string) =>
     unwrap(http.post<LoginResult>('/auth/login', { identifier, password })),
+  /** `pkcs7` signs an E-IMZO-SERVER challenge; the backend finds the user by the certificate's PINFL. */
+  loginWithEds: (pkcs7: string) => unwrap(http.post<LoginResult>('/auth/eds', { pkcs7 })),
   verifyOtp: (challengeId: string, code: string) =>
     unwrap(http.post<{ token: string }>('/auth/login/otp', { challengeId, code })),
   resendOtp: (challengeId: string) => unwrap(http.post<void>('/auth/otp/resend', { challengeId })),

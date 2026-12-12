@@ -2,10 +2,7 @@ import { delay } from 'msw';
 import dayjs from 'dayjs';
 import { EdsError, type Certificate, type EdsClient } from '@/shared/eds/client';
 
-/**
- * Keys a demo machine "has" in E-IMZO. Any key password of 4+ characters
- * signs; anything shorter is rejected as a wrong password.
- */
+/** Keys a demo machine "has" in E-IMZO. */
 export const DEMO_CERTIFICATES: Certificate[] = [
   {
     id: 'cert-primer-savdo',
@@ -89,16 +86,59 @@ export const DEMO_CERTIFICATES: Certificate[] = [
   },
 ];
 
+/**
+ * A stand-in for an attached PKCS#7: carries the key and the signed text so the mock
+ * backend can play E-IMZO-SERVER (`/backend/auth`, `/backend/pkcs7/verify/attached`).
+ */
+const MOCK_PREFIX = 'mock-pkcs7:';
+
+export const readMockPkcs7 = (pkcs7: string) => {
+  try {
+    const decoded = decodeURIComponent(atob(pkcs7));
+    if (!decoded.startsWith(MOCK_PREFIX)) return null;
+    const [certificateId, ...data] = decoded.slice(MOCK_PREFIX.length).split('|');
+    const certificate = DEMO_CERTIFICATES.find((c) => c.id === certificateId);
+    return certificate ? { certificate, data: data.join('|') } : null;
+  } catch {
+    return null;
+  }
+};
+
+/* ───────────── E-IMZO-SERVER stand-in ───────────── */
+
+const CHALLENGE_TTL_MS = 120_000;
+const challenges = new Map<string, number>();
+
+/** `/frontend/challenge`: single-use, lives two minutes. */
+export function issueChallenge() {
+  const challenge = crypto.randomUUID();
+  challenges.set(challenge, Date.now() + CHALLENGE_TTL_MS);
+  return challenge;
+}
+
+/**
+ * `/backend/auth`: the signature must carry a challenge we issued and haven't used.
+ * Status codes follow E-IMZO-SERVER: -10 invalid signature, -20 challenge unknown or expired.
+ */
+export function authenticate(pkcs7: string) {
+  const signed = readMockPkcs7(pkcs7);
+  if (!signed) return { status: -10 as const };
+  const expiresAt = challenges.get(signed.data);
+  challenges.delete(signed.data);
+  if (!expiresAt || expiresAt < Date.now()) return { status: -20 as const };
+  return { status: 1 as const, certificate: signed.certificate };
+}
+
 export const mockEdsClient: EdsClient = {
   isAvailable: () => Promise.resolve(true),
   async certificates() {
     await delay(300);
     return DEMO_CERTIFICATES.map((c) => ({ ...c, expired: dayjs(c.validTo).isBefore(dayjs()) }));
   },
-  async sign(certificateId, password, challenge) {
-    await delay(900);
-    if (password.length < 4) throw new EdsError('wrong_password');
+  /** Real E-IMZO shows its own password window here; the simulator just takes a moment. */
+  async sign(certificateId, data) {
+    await delay(1200);
     if (!DEMO_CERTIFICATES.some((c) => c.id === certificateId)) throw new EdsError('failed');
-    return btoa(`pkcs7:${certificateId}:${challenge}`);
+    return btoa(encodeURIComponent(`${MOCK_PREFIX}${certificateId}|${data}`));
   },
 };
