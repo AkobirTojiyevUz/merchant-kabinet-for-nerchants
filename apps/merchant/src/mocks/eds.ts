@@ -1,6 +1,7 @@
 import { delay } from 'msw';
 import dayjs from 'dayjs';
 import { EdsError, type Certificate, type EdsClient } from '@/shared/eds/client';
+import { pkcs7Contains, readPkcs7 } from './pkcs7';
 
 /** Keys a demo machine "has" in E-IMZO. */
 export const DEMO_CERTIFICATES: Certificate[] = [
@@ -121,12 +122,20 @@ export function issueChallenge() {
  * Status codes follow E-IMZO-SERVER: -10 invalid signature, -20 challenge unknown or expired.
  */
 export function authenticate(pkcs7: string) {
-  const signed = readMockPkcs7(pkcs7);
+  const signed = readMockPkcs7(pkcs7) ?? readSigned(pkcs7);
   if (!signed) return { status: -10 as const };
   const expiresAt = challenges.get(signed.data);
   challenges.delete(signed.data);
   if (!expiresAt || expiresAt < Date.now()) return { status: -20 as const };
   return { status: 1 as const, certificate: signed.certificate };
+}
+
+/** A real PKCS#7 from E-IMZO (VITE_EDS=eimzo): find which of our challenges it carries. */
+function readSigned(pkcs7: string) {
+  const real = readPkcs7(pkcs7);
+  if (!real) return null;
+  const data = [...challenges.keys()].find((c) => pkcs7Contains(real.bytes, c)) ?? '';
+  return { certificate: real.certificate, data };
 }
 
 export const mockEdsClient: EdsClient = {

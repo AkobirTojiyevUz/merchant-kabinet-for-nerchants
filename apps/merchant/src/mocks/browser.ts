@@ -1,10 +1,11 @@
 import { setupWorker } from 'msw/browser';
+import { env } from '@/config/env';
 import { registerEdsClient } from '@/shared/eds/client';
 import { mockEdsClient } from './eds';
 import { handlers } from './handlers';
 
 export async function startMockApi() {
-  registerEdsClient(mockEdsClient);
+  if (!env.realEdsWithMocks) registerEdsClient(mockEdsClient);
   await setupWorker(...handlers).start({
     onUnhandledFrame: 'bypass',
     quiet: true,

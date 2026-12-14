@@ -203,12 +203,15 @@ Nginx: E-IMZO-SERVER tashqariga ochilmaydi; agar `/frontend` ni to‘g‘ridan-t
 ## 8. Lokal ishlab chiqish va test
 
 1. Mock rejim (`VITE_API_MOCK=true`): E-IMZO kerak emas — `mocks/eds.ts` 7 ta demo kalit beradi va E-IMZO-SERVER ni simulyatsiya qiladi (challenge TTL, bir martalik ishlatish, status −10/−20). «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` foydalanuvchisiga kiradi.
-2. Haqiqiy E-IMZO bilan (`VITE_API_MOCK=false`, `VITE_API_PROXY=<backend>`):
+2. Haqiqiy E-IMZO + mock backend (`VITE_API_MOCK=true`, `VITE_EDS=eimzo` — `apps/merchant/.env.development.local` ga yozing):
+   - Kalitlar ro‘yxati, parol oynasi va imzo — haqiqiy E-IMZO dan. Mock backend PKCS#7 ichidan imzolovchi sertifikatini (CN, O, INN, PINFL, muddat) va challenge ni o‘qiydi (`mocks/pkcs7.ts`). **Imzoning kriptografik tekshiruvi yo‘q** — buni faqat E-IMZO-SERVER qiladi.
+   - Yangi kalit bilan avval «Регистрация» dan o‘ting: ro‘yxatdan o‘tgach shu kalit bilan «Войти с ключом ЭЦП» ishlaydi. Ro‘yxatdan o‘tmagan kalit → «ключ не привязан» (to‘g‘ri xatti-harakat).
+3. Haqiqiy E-IMZO + haqiqiy backend (`VITE_API_MOCK=false`, `VITE_API_PROXY=<backend>`):
    - E-IMZO ni [e-imzo.soliq.uz](https://e-imzo.soliq.uz/) dan o‘rnating, test PFX fayllarni `C:\DSKEYS` ga qo‘ying.
    - `http://localhost:5174` da API-KEY avtomatik (kodga kiritilgan).
    - Test domenida — E-IMZO tray → «Режим разработчика».
    - ID-karta emulyatori: tray → Разработка → Эмулятор ID-карты → `wss://test.e-imzo.uz/idcard-emulator`; test kalit: `https://test.e-imzo.uz/registrator/public/ckc.html`. Faqat test uchun.
-3. Windows da E-IMZO ishga tushmasa (administrator sifatida): `netsh int ipv4 set dynamicport tcp start=1025 num=64510`.
+4. Windows da E-IMZO ishga tushmasa (administrator sifatida): `netsh int ipv4 set dynamicport tcp start=1025 num=64510`.
 
 ## 9. Production uchun tekshiruv ro‘yxati
 
