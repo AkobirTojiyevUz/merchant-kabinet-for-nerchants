@@ -21,6 +21,7 @@ export type HistoryEvent =
   | 'synced'
   | 'bound'
   | 'moved'
+  | 'renamed'
   | 'connect'
   | 'disable'
   | 'retry'

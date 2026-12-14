@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "UZCARD Merchant"
+    "name": "UzCard Connect"
   },
   "inn": "ИНН {{inn}}",
   "currency": "сум",
@@ -17,9 +17,12 @@
     "branches": "Филиалы",
     "staff": "Сотрудники",
     "documents": "Документы",
-    "profile": "Профиль и материалы",
+    "profile": "Профиль",
     "account": "Мой профиль и безопасность",
-    "guide": "Инструкция кассиру"
+    "guide": "Инструкция кассиру",
+    "promos": "Акции",
+    "analytics": "Аналитика",
+    "merchandising": "Мерчендайзинг"
   },
   "navGroup": {
     "sales": "Продажи",
@@ -27,7 +30,8 @@
     "company": "Компания",
     "documents": "Документы и профиль",
     "myBranch": "Мой филиал",
-    "account": "Учётная запись"
+    "account": "Учётная запись",
+    "loyalty": "Лояльность"
   },
   "role": {
     "owner": "Владелец",

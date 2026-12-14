@@ -31,7 +31,7 @@ import { useMerchantId, useSession } from '@/shared/session/useSession';
 import type { Branch } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { branchesApi, branchKeys, branchQueries } from './api';
-import { ArchivePanel } from './components/ArchivePanel';
+import { BranchActions } from './components/BranchActions';
 import { HoursField } from './components/HoursField';
 import { LocationField } from './components/LocationField';
 import { PhotosField } from './components/PhotosField';
@@ -204,6 +204,17 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
             </Flex>
           )
         }
+        extra={
+          branch &&
+          !branch.archived && (
+            <BranchActions
+              variant="buttons"
+              branch={branch}
+              others={(siblings.data?.items ?? []).filter((b) => b.id !== branch.id && !b.archived)}
+              onArchived={() => void navigate('/cabinet/branches')}
+            />
+          )
+        }
       />
 
       <Form<BranchFormValues>
@@ -334,13 +345,6 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                   {t('form.terminalsNote')}
                 </Typography.Paragraph>
               </Section>
-
-              {branch && !branch.archived && (
-                <ArchivePanel
-                  branch={branch}
-                  others={(siblings.data?.items ?? []).filter((b) => b.id !== branch.id && !b.archived)}
-                />
-              )}
             </Flex>
           </Col>
 
@@ -354,6 +358,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                   options={options}
                   blocked={merchant?.status === 'blocked'}
                   archived={!!branch?.archived}
+                  hidden={!!branch?.hidden}
                 />
                 <div className={styles.asideSave}>{saveButton}</div>
               </Flex>

@@ -142,3 +142,22 @@
 .bad {
   color: var(--color-danger);
 }
+
+/* Landing: «Всё для роста — в одном кабинете» */
+.showcase {
+  border-color: var(--tone-info-bg);
+  background: linear-gradient(160deg, var(--tone-info-bg) 0%, var(--color-surface) 55%);
+}
+
+.showcaseIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--brand-primary);
+  font-size: 18px;
+}

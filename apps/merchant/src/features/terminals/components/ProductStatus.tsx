@@ -1,9 +1,9 @@
-import { Flex, Typography } from 'antd';
+import { Flex, Tag, Tooltip, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
-import type { ProductCode } from '@/shared/types/domain';
+import { PRODUCTS, type ProductCode, type ProductStatus as Status } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
-import { useReasonText } from '../labels';
+import { useProductName, useReasonText } from '../labels';
 import { cellStatus, productOf } from '../status';
 
 interface Props {
@@ -34,6 +34,64 @@ export function ProductStatus({ terminal, product, withReason = true }: Props) {
           {reason}
         </Typography.Text>
       )}
+    </Flex>
+  );
+}
+
+const TAG_COLORS: Record<Status, string> = {
+  active: 'green',
+  pending: 'gold',
+  error: 'red',
+  rejected: 'default',
+  suspended: 'orange',
+};
+
+/** Compact list cell: one tag per connected product, the reason in a tooltip. */
+export function ProductTags({ terminal }: { terminal: Terminal }) {
+  const { t } = useTranslation(['terminals', 'common']);
+  const productName = useProductName();
+  const reasonText = useReasonText();
+  const present = PRODUCTS.flatMap((product) => {
+    const state = productOf(terminal, product);
+    return state ? [{ product, state }] : [];
+  });
+
+  if (!present.length) {
+    return (
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        {t('noProducts')}
+      </Typography.Text>
+    );
+  }
+
+  return (
+    <Flex gap={6} wrap>
+      {present.map(({ product, state }) => {
+        const terms =
+          product === 'islamic' && state.status === 'active'
+            ? terminal.products.islamic?.conditions.map((c) => c.term).join('/')
+            : null;
+        const label = [
+          productName(product),
+          terms ? t('tagTerms', { terms }) : null,
+          state.status === 'active' ? null : t(`common:status.productStatus.${state.status}`).toLowerCase(),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const tag = (
+          <Tag color={TAG_COLORS[state.status]} style={{ marginInlineEnd: 0 }}>
+            {label}
+          </Tag>
+        );
+        const reason = reasonText(state);
+        return reason ? (
+          <Tooltip key={product} title={reason}>
+            {tag}
+          </Tooltip>
+        ) : (
+          <span key={product}>{tag}</span>
+        );
+      })}
     </Flex>
   );
 }

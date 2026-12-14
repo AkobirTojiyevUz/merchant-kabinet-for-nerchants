@@ -12,10 +12,20 @@ interface Props {
   options: TerminalOption[];
   blocked: boolean;
   archived: boolean;
+  /** Taken off the app by the merchant: stays unpublished whatever else is ready. */
+  hidden?: boolean;
 }
 
 /** What a branch still needs before buyers see it in the UZCARD app (same rule as the server). */
-export function PublicationChecklist({ hours, hasLocation, terminalIds, options, blocked, archived }: Props) {
+export function PublicationChecklist({
+  hours,
+  hasLocation,
+  terminalIds,
+  options,
+  blocked,
+  archived,
+  hidden = false,
+}: Props) {
   const { t } = useTranslation('branches');
   const activeTerminal = options.some((o) => terminalIds.includes(o.tid) && o.uzcard === 'active');
 
@@ -25,7 +35,7 @@ export function PublicationChecklist({ hours, hasLocation, terminalIds, options,
     { key: 'location', label: t('checklist.location'), done: hasLocation },
     { key: 'terminal', label: t('checklist.terminal'), done: activeTerminal },
   ];
-  const visible = !archived && items.every((i) => i.done);
+  const visible = !archived && !hidden && items.every((i) => i.done);
 
   return (
     <Flex vertical gap={10}>
@@ -34,6 +44,11 @@ export function PublicationChecklist({ hours, hasLocation, terminalIds, options,
         <StatusBadge group="branch" value={archived ? 'archived' : visible ? 'visible' : 'unpublished'} />
       </Flex>
       <Checklist items={items} />
+      {hidden && !archived && (
+        <Typography.Text type="warning" style={{ fontSize: 12 }}>
+          {t('checklist.hidden')}
+        </Typography.Text>
+      )}
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
         {t('checklist.propagation')}
       </Typography.Text>

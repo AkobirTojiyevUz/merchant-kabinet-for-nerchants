@@ -31,7 +31,7 @@ function OffersTable() {
   const signing = useOfferSigning();
 
   const subtitle = (o: OfferRecord) => {
-    // awaiting/overdue are already shown by the status pill in the «Подписан» column
+    // awaiting/overdue are already shown by the pill in the «Статус» column
     if (o.state === 'notConnected') return t('sub.notConnected');
     return o.document === 'platform' ? t('sub.platform') : t('sub.product');
   };
@@ -53,12 +53,12 @@ function OffersTable() {
     },
     { title: t('columns.version'), dataIndex: 'version' },
     {
-      title: t('columns.signed'),
-      key: 'signed',
+      title: t('columns.status'),
+      key: 'status',
       render: (_, o) => (
         <Flex vertical gap={4} align="start">
-          {o.state !== 'signed' && <StatusBadge group="offer" value={o.state} />}
-          <span>
+          <StatusBadge group="offer" value={o.state} />
+          <span className="muted" style={{ fontSize: 12 }}>
             {o.signedAt
               ? formatDate(o.signedAt, 'dateTime')
               : o.signDeadline

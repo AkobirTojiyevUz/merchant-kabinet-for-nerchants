@@ -10,7 +10,6 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { profileApi, profileKeys, profileQueries, type MerchantProfile, type ProfileInput } from './api';
 import { AppPreview } from './components/AppPreview';
 import { LogoField } from './components/LogoField';
-import { Materials } from './components/Materials';
 
 const SITE = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/\S*)?$/i;
 
@@ -99,7 +98,6 @@ function ProfileView({ profile }: { profile: MerchantProfile }) {
           >
             <LogoField profile={profile} />
           </Card>
-          <Materials />
         </Flex>
       </Col>
       <Col xs={24} xl={9}>

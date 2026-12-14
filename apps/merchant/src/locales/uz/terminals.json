@@ -24,7 +24,8 @@
     "terminal": "Terminal",
     "branch": "Filial",
     "status": "Holat",
-    "action": "Amal"
+    "action": "Amal",
+    "products": "Mahsulotlar"
   },
   "openCard": "Terminal kartasini ochish",
   "empty": "Bunday shartlarga mos terminal yo‘q",
@@ -109,7 +110,8 @@
     "branchNote": "Terminal faqat bitta filialga biriktiriladi; ko‘chirish tarixda saqlanadi.",
     "branchDone": "{{tid}} terminali → «{{branch}}»",
     "history": "Tarix",
-    "historyEmpty": "Hozircha voqealar yo‘q"
+    "historyEmpty": "Hozircha voqealar yo‘q",
+    "titleNamed": "{{name}} · terminal {{tid}}"
   },
   "conditions": {
     "title": "Terminaldagi shartlar",
@@ -151,6 +153,17 @@
     "rejected": "Protsessing rad etdi: faoliyat turiga ruxsat yo‘q",
     "condition_add": "{{term}} oylik shart qo‘shildi (ERI)",
     "condition_remove": "{{term}} oylik shart o‘chirildi (ERI)",
-    "condition_swap": "{{term}} oylik shart {{newTerm}} oyga almashtirildi (ERI)"
+    "condition_swap": "{{term}} oylik shart {{newTerm}} oyga almashtirildi (ERI)",
+    "renamed": "Nom o‘zgartirildi: «{{name}}»"
+  },
+  "noProducts": "Mahsulotlar ulanmagan",
+  "tagTerms": "{{terms}} oy",
+  "name": {
+    "title": "Terminal nomi",
+    "placeholder": "Masalan, Kirish yonidagi 1-kassa",
+    "save": "Saqlash",
+    "note": "Faqat kabinetda ko‘rinadi: ro‘yxatlar, operatsiyalar va bildirishnomalarda. Bo‘sh bo‘lsa — TID ko‘rsatiladi.",
+    "saved": "Nom saqlandi: «{{name}}»",
+    "cleared": "Nom o‘chirildi, TID ko‘rsatiladi"
   }
 }

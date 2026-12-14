@@ -156,5 +156,22 @@
     "later": "Keyinroq",
     "go": "O‘tish",
     "laterToast": "Keyingi kirishda eslatamiz. Filial bo‘lmaguncha xaridorlar sizni topa olmaydi"
+  },
+  "teaser": {
+    "title": "Biznesingizni onlayn boshqaring",
+    "text": "Onlayn tahlil, savdo statistikasi va xaridorlar uchun aksiyalar — «Sodiqlik» modulida.",
+    "analytics": {
+      "title": "Tahlil",
+      "text": "Aylanma, o‘rtacha chek, dinamika"
+    },
+    "promos": {
+      "title": "Aksiyalar",
+      "text": "Bir bosishda ulaning"
+    },
+    "merchandising": {
+      "title": "Merchandayzing",
+      "text": "Nuqta uchun stiker va lavhalar"
+    },
+    "cta": "Tahlilni ochish"
   }
 }

@@ -17,11 +17,6 @@ export interface MerchantProfile {
 
 export type ProfileInput = Pick<MerchantProfile, 'tradeName' | 'category' | 'site' | 'email'>;
 
-export interface Material {
-  id: 'entranceSticker' | 'cashDeskSticker' | 'termsPlate' | 'leaflet' | 'cashierGuide';
-  format: 'A4' | 'A5' | 'A6';
-}
-
 export const profileApi = {
   get: (m: string) => unwrap(http.get<MerchantProfile>(merchantPath(m, '/profile'))),
   update: (m: string, input: ProfileInput) =>
@@ -31,7 +26,6 @@ export const profileApi = {
     form.append('file', file);
     return unwrap(http.post<MerchantProfile['logo']>(merchantPath(m, '/profile/logo'), form));
   },
-  materials: () => unwrap(http.get<Material[]>('/materials')),
 };
 
 export const profileKeys = {
@@ -41,8 +35,4 @@ export const profileKeys = {
 export const profileQueries = {
   profile: (m: string) =>
     queryOptions({ queryKey: profileKeys.profile(m), queryFn: () => profileApi.get(m) }),
-  materials: () =>
-    queryOptions({ queryKey: ['materials'], queryFn: profileApi.materials, staleTime: 30 * 60_000 }),
 };
-
-export const materialUrl = (id: string) => `/materials/${id}.pdf`;

@@ -7,8 +7,8 @@ import { useNavigate } from 'react-router';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { homeQueries } from './api';
 import { LaunchChecklist } from './components/LaunchChecklist';
+import { LoyaltyTeaser } from './components/LoyaltyTeaser';
 import { OverviewCards } from './components/OverviewCards';
-import { SalesDashboard } from './components/SalesDashboard';
 import { SetupModal } from './components/SetupModal';
 
 const greetingKey = () => {
@@ -57,7 +57,7 @@ export function HomePage() {
             <OverviewCards overview={data} />
             <Row gutter={[16, 16]}>
               <Col xs={24} xxl={17}>
-                {access.has('ops') && <SalesDashboard />}
+                {access.has('ops') && <LoyaltyTeaser />}
               </Col>
               <Col xs={24} xxl={7}>
                 <LaunchChecklist items={data.checklist} />

@@ -19,7 +19,7 @@ import {
   type UserRecord,
 } from './seed';
 
-const store = createStore('uzcard-merchant.mock-core.v6', createCoreSeed);
+const store = createStore('uzcard-merchant.mock-core.v7', createCoreSeed);
 
 /** Shared mock backend state: users, entities, staff, branches, terminals, offers, notifications. */
 export const db = store.data;
@@ -172,6 +172,7 @@ export function needsAttention(t: Terminal) {
 function publication(branch: (typeof db.branches)[number], merchant: MerchantRecord): BranchPublication {
   if (branch.archived) return { state: 'archived' };
   if (merchant.status === 'blocked') return { state: 'unpublished', reason: 'merchant_blocked' };
+  if (branch.hidden) return { state: 'unpublished', reason: 'hidden' };
   if (!branch.hours.weekdays) return { state: 'unpublished', reason: 'no_hours' };
   if (!branch.location) return { state: 'unpublished', reason: 'no_location' };
   const live = terminalsOf(merchant.id)

@@ -23,6 +23,8 @@ export const terminalsApi = {
   sync: (merchantId: string) => unwrap(http.post<{ found: number }>(path(merchantId, '/terminals/sync'))),
   retry: (merchantId: string, tid: string, product: ProductCode) =>
     unwrap(http.post<void>(path(merchantId, `/terminals/${tid}/retry`), { product })),
+  rename: (merchantId: string, tid: string, name: string) =>
+    unwrap(http.put<void>(path(merchantId, `/terminals/${tid}/name`), { name })),
   bindBranch: (merchantId: string, tid: string, branchId: string) =>
     unwrap(http.put<void>(path(merchantId, `/terminals/${tid}/branch`), { branchId })),
   preview: (merchantId: string, request: ChangeRequest) =>

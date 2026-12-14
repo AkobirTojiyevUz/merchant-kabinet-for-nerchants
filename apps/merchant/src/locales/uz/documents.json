@@ -8,9 +8,9 @@
   "columns": {
     "document": "Hujjat",
     "version": "Versiya",
-    "signed": "Imzolangan",
     "number": "Hujjat raqami",
-    "download": "Yuklab olish"
+    "download": "Yuklab olish",
+    "status": "Holat"
   },
   "sub": {
     "platform": "Yuridik shaxs uchun bir marta",

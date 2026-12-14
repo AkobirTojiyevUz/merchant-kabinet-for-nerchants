@@ -11,7 +11,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import { IslamicConnect } from './components/IslamicConnect';
 import { ProductTerminals } from './components/ProductTerminals';
-import { TermsCard } from './components/TermsCard';
+import { ProductPitch } from './components/ProductPitch';
 import { ProductMark } from './ProductsPage';
 import { useProductData } from './useProductData';
 
@@ -65,7 +65,7 @@ function ProductView({ code }: { code: ProductCode }) {
         <IslamicConnect info={info} terminals={terminals} more={connected} onDone={() => setWizard(false)} />
       ) : (
         <>
-          {code === 'uzcard' && <TermsCard info={info} />}
+          <ProductPitch info={info} />
           <ProductTerminals
             product={code}
             terminals={terminals}
@@ -73,7 +73,6 @@ function ProductView({ code }: { code: ProductCode }) {
             totals={totals}
             extra={tableAction}
           />
-          {code === 'islamic' && <TermsCard info={info} />}
         </>
       )}
       <ReviewModal request={review} onClose={() => setReview(null)} />

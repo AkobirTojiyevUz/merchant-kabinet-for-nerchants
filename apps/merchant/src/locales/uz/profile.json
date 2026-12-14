@@ -1,5 +1,5 @@
 {
-  "title": "Profil va materiallar",
+  "title": "Profil",
   "subtitle": "Xaridorlar sizni UZCARD ilovasida va hamkor banklarda shunday ko‘radi",
   "toast": {
     "saved": "Saqlandi. Ilovada 15 daqiqa ichida yangilanadi"
@@ -34,15 +34,5 @@
     "badge": "Muddatli to‘lov",
     "terms": "Kassada 3 oy ortiqcha to‘lovsiz · QR orqali 6 va 12 oy",
     "noBranches": "E’lon qilingan filiallar yo‘q"
-  },
-  "materials": {
-    "title": "Savdo nuqtasi uchun materiallar · chop etish uchun PDF",
-    "items": {
-      "entranceSticker": "Kirish uchun «UzCard BNPL» stikeri",
-      "cashDeskSticker": "Kassa uchun stiker",
-      "termsPlate": "Muddatlar yozilgan lavha",
-      "leaflet": "Xaridorlar uchun varaqa",
-      "cashierGuide": "Kassir uchun yo‘riqnoma: to‘lov va qaytarish"
-    }
   }
 }

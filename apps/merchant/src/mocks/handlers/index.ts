@@ -13,6 +13,7 @@ import { profileHandlers } from './profile';
 import { accountHandlers } from './account';
 import { guideHandlers } from './guide';
 import { supportHandlers } from './support';
+import { loyaltyHandlers } from './loyalty';
 
 export const handlers = [
   ...coreHandlers,
@@ -30,4 +31,5 @@ export const handlers = [
   ...accountHandlers,
   ...guideHandlers,
   ...supportHandlers,
+  ...loyaltyHandlers,
 ];

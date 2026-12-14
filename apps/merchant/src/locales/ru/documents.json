@@ -8,9 +8,9 @@
   "columns": {
     "document": "Документ",
     "version": "Версия",
-    "signed": "Подписан",
     "number": "№ документа",
-    "download": "Скачать"
+    "download": "Скачать",
+    "status": "Статус"
   },
   "sub": {
     "platform": "Один раз на юрлицо",

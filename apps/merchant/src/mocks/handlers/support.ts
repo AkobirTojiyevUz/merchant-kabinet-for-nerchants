@@ -12,8 +12,8 @@ const store = createStore(
 );
 
 const GREETING = {
-  ru: 'Здравствуйте! Поддержка UZCARD Merchant. Чем помочь?',
-  uz: 'Assalomu alaykum! UZCARD Merchant qo‘llab-quvvatlash xizmati. Qanday yordam bera olamiz?',
+  ru: 'Здравствуйте! Поддержка UzCard Connect. Чем помочь?',
+  uz: 'Assalomu alaykum! UzCard Connect qo‘llab-quvvatlash xizmati. Qanday yordam bera olamiz?',
 };
 const AUTO_REPLY = {
   ru: 'Спасибо! Специалист уже смотрит. Ответим здесь, уведомление придёт по SMS.',

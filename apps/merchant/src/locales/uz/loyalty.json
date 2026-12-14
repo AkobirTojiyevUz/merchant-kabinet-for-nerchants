@@ -1,0 +1,39 @@
+{
+  "promos": {
+    "title": "Aksiyalar",
+    "subtitle": "Xaridorlaringiz uchun UZCARD aksiyalari: bir bosishda ulaning — shartlar mahsulot ulangan barcha terminallarda qo‘llanadi.",
+    "note": "Aksiya faqat o‘z sanalarida amal qiladi. Tugagach terminallarda mahsulotning odatiy shartlari ishlaydi."
+  },
+  "analytics": {
+    "title": "Tahlil",
+    "subtitle": "Aylanma, savdolar soni, o‘rtacha chek va kunlik dinamika — barcha filiallar va mahsulotlar bo‘yicha."
+  },
+  "filter": {
+    "all": "Barchasi",
+    "available": "Ulanish mumkin",
+    "active": "Qatnashyapman",
+    "finished": "Tugagan"
+  },
+  "state": {
+    "available": "Ulanish mumkin",
+    "active": "Siz qatnashyapsiz",
+    "scheduled": "Tez orada",
+    "finished": "Tugagan"
+  },
+  "period": "{{from}} — {{to}}",
+  "fact": {
+    "product": "Mahsulot",
+    "rate": "Aksiya davridagi stavka",
+    "rateSame": "O‘zgarishsiz",
+    "terminals": "Terminallar",
+    "sales": "Aksiya bo‘yicha savdo"
+  },
+  "join": "Qatnashish",
+  "leave": "Aksiyadan chiqish",
+  "leaveConfirm": "«{{title}}» aksiyasidan chiqasizmi? Terminallarda odatiy shartlar qaytadi.",
+  "toast": {
+    "joined": "Siz «{{title}}» aksiyasida qatnashyapsiz",
+    "left": "Siz «{{title}}» aksiyasidan chiqdingiz"
+  },
+  "empty": "Bunday shartli aksiyalar yo‘q"
+}

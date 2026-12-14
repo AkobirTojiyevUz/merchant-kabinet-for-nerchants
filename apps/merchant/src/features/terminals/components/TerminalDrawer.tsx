@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { EventTimeline, QueryState, useAction } from '@uzcard/ui';
-import { Alert, Button, Card, Drawer, Flex, Grid, Select, Typography } from 'antd';
+import { Alert, Button, Card, Drawer, Flex, Grid, Input, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -85,6 +85,47 @@ function BranchBinding({ terminal, branches }: { terminal: TerminalRow; branches
   );
 }
 
+function TerminalName({ terminal }: { terminal: TerminalRow }) {
+  const { t } = useTranslation('terminals');
+  const merchantId = useMerchantId();
+  const rights = useTerminalRights();
+  const refresh = useRefreshTerminals();
+  const [value, setValue] = useState(terminal.name ?? '');
+  const changed = value.trim() !== (terminal.name ?? '');
+
+  const rename = useAction((name: string) => terminalsApi.rename(merchantId, terminal.tid, name), {
+    success: (_, name) => (name.trim() ? t('name.saved', { name: name.trim() }) : t('name.cleared')),
+  });
+  const save = () => changed && rename.mutate(value, { onSuccess: () => void refresh() });
+
+  return (
+    <Flex vertical gap={8}>
+      <Typography.Text strong>{t('name.title')}</Typography.Text>
+      <Flex gap={8} wrap>
+        <Input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          maxLength={40}
+          showCount
+          placeholder={t('name.placeholder')}
+          disabled={!rights.manage}
+          aria-label={t('name.title')}
+          onPressEnter={save}
+          style={{ flex: 1, minWidth: 220 }}
+        />
+        {rights.manage && (
+          <Button disabled={!changed} loading={rename.isPending} onClick={save}>
+            {t('name.save')}
+          </Button>
+        )}
+      </Flex>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        {t('name.note')}
+      </Typography.Text>
+    </Flex>
+  );
+}
+
 function History({ details }: { details: TerminalDetails }) {
   const { t } = useTranslation('terminals');
   const historyText = useHistoryText();
@@ -113,7 +154,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** «Карточка терминала»: products, Islamic terms, branch binding and history. */
+/** «Карточка терминала»: name, products, Islamic terms, branch binding and history. */
 export function TerminalDrawer({ tid, branches, onClose }: Props) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
@@ -128,7 +169,9 @@ export function TerminalDrawer({ tid, branches, onClose }: Props) {
       open={!!tid}
       onClose={onClose}
       size={screens.md ? 640 : '100%'}
-      title={t('drawer.title', { tid })}
+      title={
+        terminal?.name ? t('drawer.titleNamed', { tid, name: terminal.name }) : t('drawer.title', { tid })
+      }
       destroyOnHidden
     >
       <QueryState query={query}>
@@ -144,6 +187,7 @@ export function TerminalDrawer({ tid, branches, onClose }: Props) {
                 })}
               </Typography.Text>
             )}
+            <TerminalName key={details.terminal.name ?? ''} terminal={details.terminal} />
             {rights.readOnlyNote && <Alert type="info" showIcon title={t('readOnlyNote')} />}
             {PRODUCTS.map((product) => (
               <ProductBlock

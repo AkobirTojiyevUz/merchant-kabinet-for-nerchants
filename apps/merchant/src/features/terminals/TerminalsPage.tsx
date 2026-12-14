@@ -37,7 +37,7 @@ const CHIPS: (OverallStatus | 'all')[] = ['all', ...LEGEND, 'none'];
 
 const matches = (row: TerminalRow, query: string) =>
   !query ||
-  [row.tid, row.mid, row.address, row.branch?.name ?? ''].some((v) =>
+  [row.tid, row.name ?? '', row.mid, row.address, row.branch?.name ?? ''].some((v) =>
     v.toLowerCase().includes(query.toLowerCase()),
   );
 
@@ -138,7 +138,7 @@ export function TerminalsPage() {
   const tableColumns: TableProps<TerminalRow>['columns'] = [
     columns.terminal,
     columns.branch,
-    ...PRODUCTS.map((p) => columns.product(p)),
+    columns.products,
     {
       key: 'actions',
       align: 'right',
@@ -261,8 +261,14 @@ export function TerminalsPage() {
           renderItem={(row) => (
             <Card size="small" style={{ marginBottom: 8 }} onClick={() => open(row.tid)} hoverable>
               <Flex vertical gap={8}>
-                <Typography.Text strong className="mono" style={{ fontSize: 16 }}>
-                  {row.tid}
+                <Typography.Text strong style={{ fontSize: 16 }}>
+                  {row.name ?? <span className="mono">{row.tid}</span>}
+                  {row.name && (
+                    <span className="mono muted" style={{ fontWeight: 400, fontSize: 13 }}>
+                      {' '}
+                      {row.tid}
+                    </span>
+                  )}
                 </Typography.Text>
                 <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                   {[row.branch?.shortName ?? t('noBranch'), row.model, row.acquirerBank].join(' · ')}

@@ -1,5 +1,5 @@
 import { MoreOutlined } from '@ant-design/icons';
-import { Button, Card, Dropdown, Table, Typography, type TableProps } from 'antd';
+import { Button, Card, Dropdown, Flex, Table, Typography, type TableProps } from 'antd';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerminalColumns } from '@/features/terminals/components/columns';
@@ -8,7 +8,7 @@ import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { TerminalDrawer } from '@/features/terminals/components/TerminalDrawer';
 import { useTerminalRights } from '@/features/terminals/hooks';
 import { isMccRejected, productOf, type ProductTotals } from '@/features/terminals/status';
-import type { BranchOption, ChangeRequest, TerminalRow } from '@/features/terminals/types';
+import type { BranchOption, ChangeAction, ChangeRequest, TerminalRow } from '@/features/terminals/types';
 import type { ProductCode } from '@/shared/types/domain';
 
 interface Props {
@@ -19,7 +19,7 @@ interface Props {
   extra?: ReactNode;
 }
 
-/** «Терминалы с продуктом»: per-terminal status and the connect / disable / retry action. */
+/** «Терминалы с продуктом»: per-terminal status, row actions and bulk connect / disable of the selection. */
 export function ProductTerminals({ product, terminals, branches, totals, extra }: Props) {
   const { t } = useTranslation(['products', 'terminals']);
   const rights = useTerminalRights();
@@ -27,6 +27,14 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
   const [review, setReview] = useState<ChangeRequest | null>(null);
   const open = useCallback((id: string) => setTid(id), []);
   const columns = useTerminalColumns(open);
+  const [selected, setSelected] = useState<string[]>([]);
+  const picked = terminals.filter((x) => selected.includes(x.tid));
+  const canConnect = picked.filter((x) => !productOf(x, product) && !isMccRejected(x)).length;
+  const canDisable = picked.filter((x) => {
+    const status = productOf(x, product)?.status;
+    return !!status && status !== 'rejected';
+  }).length;
+  const bulk = (action: ChangeAction) => setReview({ action, product, tids: selected });
 
   const tableColumns: TableProps<TerminalRow>['columns'] = [
     columns.terminal,
@@ -76,8 +84,37 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           total: totals.total,
         })}
       </Typography.Paragraph>
+      {rights.change && (
+        <Flex gap={8} align="center" wrap style={{ padding: '12px 16px 0' }}>
+          <Typography.Text strong style={{ flex: 1, minWidth: 200 }}>
+            {selected.length ? t('select.count', { count: selected.length }) : t('select.hint')}
+          </Typography.Text>
+          <Button type="primary" disabled={!canConnect} onClick={() => bulk('connect')}>
+            {t('select.activate')}
+            {canConnect ? ` · ${canConnect}` : ''}
+          </Button>
+          <Button danger disabled={!canDisable} onClick={() => bulk('disable')}>
+            {t('select.disable')}
+            {canDisable ? ` · ${canDisable}` : ''}
+          </Button>
+          {!!selected.length && (
+            <Button type="link" onClick={() => setSelected([])}>
+              {t('select.clear')}
+            </Button>
+          )}
+        </Flex>
+      )}
       <Table<TerminalRow>
         rowKey="tid"
+        rowSelection={
+          rights.change
+            ? {
+                selectedRowKeys: selected,
+                onChange: (keys) => setSelected(keys as string[]),
+                getCheckboxProps: (row) => ({ 'aria-label': t('select.row', { tid: row.tid }) }),
+              }
+            : undefined
+        }
         columns={tableColumns}
         dataSource={terminals}
         pagination={false}
@@ -87,7 +124,13 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
         {t('table.footer')}
       </Typography.Paragraph>
       <TerminalDrawer tid={tid} branches={branches} onClose={() => setTid(null)} />
-      <ReviewModal request={review} onClose={() => setReview(null)} />
+      <ReviewModal
+        request={review}
+        onClose={() => {
+          if (review && review.tids.length > 1) setSelected([]);
+          setReview(null);
+        }}
+      />
     </Card>
   );
 }

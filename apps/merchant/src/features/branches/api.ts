@@ -23,6 +23,8 @@ export const branchesApi = {
   archive: (m: string, id: string, moveTerminalsTo: string | null) =>
     unwrap(http.post<Branch>(path(m, `/branches/${id}/archive`), { moveTerminalsTo })),
   restore: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/restore`))),
+  publish: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/publish`))),
+  unpublish: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/unpublish`))),
 
   uploadPhotos: (m: string, id: string, files: File[]) => {
     const form = new FormData();

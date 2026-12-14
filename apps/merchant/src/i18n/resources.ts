@@ -13,6 +13,8 @@ import ruProfile from '@/locales/ru/profile.json';
 import ruAccount from '@/locales/ru/account.json';
 import ruGuide from '@/locales/ru/guide.json';
 import ruSupport from '@/locales/ru/support.json';
+import ruLoyalty from '@/locales/ru/loyalty.json';
+import ruMerchandising from '@/locales/ru/merchandising.json';
 import uzCommon from '@/locales/uz/common.json';
 import uzAuth from '@/locales/uz/auth.json';
 import uzRegistration from '@/locales/uz/registration.json';
@@ -28,6 +30,8 @@ import uzProfile from '@/locales/uz/profile.json';
 import uzAccount from '@/locales/uz/account.json';
 import uzGuide from '@/locales/uz/guide.json';
 import uzSupport from '@/locales/uz/support.json';
+import uzLoyalty from '@/locales/uz/loyalty.json';
+import uzMerchandising from '@/locales/uz/merchandising.json';
 
 export const resources = {
   ru: {
@@ -46,6 +50,8 @@ export const resources = {
     account: ruAccount,
     guide: ruGuide,
     support: ruSupport,
+    loyalty: ruLoyalty,
+    merchandising: ruMerchandising,
   },
   uz: {
     common: uzCommon,
@@ -63,5 +69,7 @@ export const resources = {
     account: uzAccount,
     guide: uzGuide,
     support: uzSupport,
+    loyalty: uzLoyalty,
+    merchandising: uzMerchandising,
   },
 } as const;

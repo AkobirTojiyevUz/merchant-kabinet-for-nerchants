@@ -45,7 +45,7 @@ const STEPS: Record<ChecklistStep, StepConfig> = {
     cta: { section: 'staff', label: (t) => t('checklist.invite') },
     sub: (t) => t('checklist.cashiers.sub'),
   },
-  materials: { cta: { section: 'profile', label: (t) => t('checklist.download') }, sub: () => 'PDF' },
+  materials: { cta: { section: 'merchandising', label: (t) => t('checklist.download') }, sub: () => 'PDF' },
 };
 
 /** «Запуск»: what is left before the merchant sells in installments. CTAs only for the owner. */

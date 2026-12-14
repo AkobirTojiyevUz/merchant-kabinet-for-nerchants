@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "UZCARD Merchant"
+    "name": "UzCard Connect"
   },
   "inn": "STIR {{inn}}",
   "currency": "so‘m",
@@ -17,9 +17,12 @@
     "branches": "Filiallar",
     "staff": "Xodimlar",
     "documents": "Hujjatlar",
-    "profile": "Profil va materiallar",
+    "profile": "Profil",
     "account": "Profilim va xavfsizlik",
-    "guide": "Kassir uchun yo‘riqnoma"
+    "guide": "Kassir uchun yo‘riqnoma",
+    "promos": "Aksiyalar",
+    "analytics": "Tahlil",
+    "merchandising": "Merchandayzing"
   },
   "navGroup": {
     "sales": "Savdo",
@@ -27,7 +30,8 @@
     "company": "Kompaniya",
     "documents": "Hujjatlar va profil",
     "myBranch": "Mening filialim",
-    "account": "Hisob"
+    "account": "Hisob",
+    "loyalty": "Sodiqlik"
   },
   "role": {
     "owner": "Egasi",

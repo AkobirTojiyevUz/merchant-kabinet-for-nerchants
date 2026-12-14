@@ -7,6 +7,19 @@ import { branchView, db, inScope, merchantRoute, secured, terminalsOf, terminalV
 import type { MemberRecord } from '../core/seed';
 
 type BranchRecord = (typeof db.branches)[number];
+type UnpublishedReason = Extract<Branch['publication'], { state: 'unpublished' }>['reason'];
+
+/** What is still missing before a branch can go to the UZCARD app. */
+const NOT_READY: Record<UnpublishedReason, { ru: string; uz: string }> = {
+  hidden: { ru: 'филиал скрыт', uz: 'filial yashirilgan' },
+  merchant_blocked: { ru: 'мерчант заблокирован', uz: 'merchant bloklangan' },
+  no_hours: { ru: 'укажите часы работы', uz: 'ish vaqtini kiriting' },
+  no_location: { ru: 'поставьте точку на карте', uz: 'xaritada nuqta qo‘ying' },
+  no_active_terminal: {
+    ru: 'привяжите терминал, принимающий рассрочку',
+    uz: 'muddatli to‘lovni qabul qiladigan terminalni biriktiring',
+  },
+};
 
 interface ImportRow {
   name: string;
@@ -81,6 +94,7 @@ function createBranch(merchantId: string, input: Omit<BranchInput, 'terminalIds'
     location: input.location,
     photos: [],
     archived: false,
+    hidden: false,
   };
   db.branches.push(record);
   return record;
@@ -273,6 +287,43 @@ export const branchesHandlers = [
       const branch = db.branches.find((b) => b.id === params.id && visibleTo(member, b));
       if (!branch) return fail(404, 'not_found', 'Branch not found');
       branch.archived = false;
+      return HttpResponse.json(branchView(branch));
+    },
+  ),
+
+  /** Publishing lifts the merchant's own hiding; the branch shows once the rest is ready too. */
+  merchantRoute<{ id: string }>(
+    'post',
+    '/branches/:id/publish',
+    { permission: 'branches' },
+    ({ request, params, member }) => {
+      const branch = db.branches.find((b) => b.id === params.id && visibleTo(member, b));
+      if (!branch || branch.archived) return fail(404, 'not_found', 'Branch not found');
+      branch.hidden = false;
+      const view = branchView(branch);
+      if (view.publication.state === 'unpublished') {
+        const missing = NOT_READY[view.publication.reason];
+        return fail(
+          409,
+          'not_ready',
+          say(request, {
+            ru: `Пока нельзя опубликовать: ${missing.ru}`,
+            uz: `Hozircha e’lon qilib bo‘lmaydi: ${missing.uz}`,
+          }),
+        );
+      }
+      return HttpResponse.json(view);
+    },
+  ),
+
+  merchantRoute<{ id: string }>(
+    'post',
+    '/branches/:id/unpublish',
+    { permission: 'branches' },
+    ({ params, member }) => {
+      const branch = db.branches.find((b) => b.id === params.id && visibleTo(member, b));
+      if (!branch || branch.archived) return fail(404, 'not_found', 'Branch not found');
+      branch.hidden = true;
       return HttpResponse.json(branchView(branch));
     },
   ),

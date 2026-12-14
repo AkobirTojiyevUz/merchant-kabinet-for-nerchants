@@ -39,7 +39,13 @@
     "cardText": "Muddatli to‘lov kartasi bilan oddiy to‘lov — avtomatik ravishda {{terms}} oy, ortiqcha to‘lovsiz.",
     "qr": "Ilovada QR orqali",
     "qrText": "Xaridor QR’ni skanerlaydi va muddatni o‘zi tanlaydi: {{terms}} oy.",
-    "sameForMerchant": "Merchant uchun farqi yo‘q: pul ertasi kuni ekvayer-bankdan keladi."
+    "sameForMerchant": "Merchant uchun farqi yo‘q: pul ertasi kuni ekvayer-bankdan keladi.",
+    "detailsTitle": "«{{product}}» shartlari",
+    "defaultTerm": "Standart muddat",
+    "issuers": "Emitent banklar limitlari",
+    "offer": "Mahsulot ofertasi",
+    "offerValue": "{{version}}-versiya",
+    "legal": "Shartlarning to‘liq matni — mahsulot ofertasida, «Hujjatlar» bo‘limida."
   },
   "table": {
     "title": "Mahsulot ulangan terminallar",
@@ -75,5 +81,31 @@
     "cancel": "Bekor qilish",
     "signApplication": "Ariza: {{count}} ta terminal · shartlar {{terms}} oy"
   },
-  "notFound": "Bunday mahsulot yo‘q"
+  "notFound": "Bunday mahsulot yo‘q",
+  "select": {
+    "hint": "Mahsulotni yoqish yoki o‘chirish uchun terminallarni belgilang",
+    "count": "Tanlangan terminallar: {{count}}",
+    "activate": "Faollashtirish",
+    "disable": "O‘chirish",
+    "clear": "Tanlovni bekor qilish",
+    "row": "{{tid}} terminalini tanlash"
+  },
+  "pitch": {
+    "title": {
+      "uzcard": "Ko‘proq soting — xaridor bo‘lib to‘laydi, siz hammasini darhol olasiz",
+      "islamic": "Foizsiz muddatli to‘lov — halol shartlarni tanlaganlar uchun"
+    },
+    "lead": {
+      "uzcard": "Yangi shartnomasiz va terminalda alohida rejimsiz — bir daqiqada ERI imzosi bilan yoqiladi.",
+      "islamic": "Xaridor uchun foiz yo‘q, siz uchun stavka yo‘q. Pul — ertasi kuni."
+    },
+    "rate": "xariddan — vassalom",
+    "noRate": "merchant uchun stavka",
+    "payoutValue": "1 kun",
+    "payout": "to‘liq summa hisobga",
+    "termValue": "{{term}} oygacha",
+    "term": "xaridor uchun muddat",
+    "footnote": "Shartlar barcha terminallar uchun bir xil. Pulni ekvayer bank o‘tkazadi.",
+    "more": "Batafsil"
+  }
 }

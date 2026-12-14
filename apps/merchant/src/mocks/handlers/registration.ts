@@ -243,6 +243,7 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
       location: b.location,
       photos: [],
       archived: false,
+      hidden: false,
     });
     return id;
   });
@@ -266,6 +267,7 @@ function createMerchant(session: StoredSession, body: CompletePayload) {
       .filter((t) => t.eligible)
       .map((t) => ({
         merchantId,
+        name: null,
         tid: t.tid,
         mid: `9000${t.tid.slice(-5)}`,
         model: 'PAX A920',

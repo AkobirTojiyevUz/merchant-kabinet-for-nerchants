@@ -183,6 +183,7 @@ export const terminalsHandlers = [
       for (const n of fresh) {
         const stored: StoredTerminal = {
           ...n,
+          name: null,
           mcc: '5732',
           branchId: branchOf(body.branchId)?.id ?? null,
           products: { uzcard: null, islamic: null },
@@ -225,6 +226,21 @@ export const terminalsHandlers = [
       if (state?.status !== 'error') return fail(409, 'invalid_state', 'Nothing to retry');
       Object.assign(state, pending());
       log(t, 'retry', { product }, user.shortName);
+      return noContent();
+    },
+  ),
+
+  /** A label for the cabinet only; an empty name falls back to the TID. */
+  merchantRoute<TidParams>(
+    'put',
+    '/terminals/:tid/name',
+    { permission: 'termManage' },
+    async ({ params, request, merchant, member, user }) => {
+      const t = findTerminal(merchant.id, member, params.tid);
+      if (!t) return fail(404, 'not_found', 'Terminal not found');
+      const name = ((await request.json()) as { name: string }).name.trim().slice(0, 40);
+      t.name = name || null;
+      log(t, 'renamed', { name: name || t.tid }, user.shortName);
       return noContent();
     },
   ),

@@ -2,8 +2,8 @@ import { FilePdfOutlined, PhoneOutlined } from '@ant-design/icons';
 import { LANGUAGES, PageHeader } from '@uzcard/ui';
 import { Alert, Button, Card, Col, Flex, Row, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { materialUrl } from '@/features/merchandising/api';
 import { downloadFile } from '@/shared/api';
-import { materialUrl } from '@/features/profile/api';
 import { useSession } from '@/shared/session/useSession';
 
 const STEPS = ['card', 'islamic', 'qr', 'refund'] as const;

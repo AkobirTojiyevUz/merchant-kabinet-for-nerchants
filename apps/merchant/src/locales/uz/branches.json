@@ -32,7 +32,8 @@
     "merchant_blocked": "merchant bloklangan",
     "no_hours": "ish vaqti ko‘rsatilmagan",
     "no_location": "xaritada nuqta belgilanmagan",
-    "no_active_terminal": "muddatli to‘lovni qabul qiladigan terminal yo‘q"
+    "no_active_terminal": "muddatli to‘lovni qabul qiladigan terminal yo‘q",
+    "hidden": "siz tomoningizdan e’londan olingan"
   },
   "city": {
     "tashkent": "Toshkent",
@@ -45,7 +46,9 @@
     "saved": "Filial saqlandi. Xaridorlar o‘zgarishlarni 15 daqiqa ichida ko‘radi",
     "created": "«{{name}}» filiali yaratildi",
     "createdFirstRun": "Filial yaratildi. Terminalni oching va «Ulash» tugmasini bosing — ERI bilan tasdiqlang",
-    "archived": "Filial arxivga o‘tkazildi. Operatsiyalar tarixi saqlanadi"
+    "archived": "Filial arxivga o‘tkazildi. Operatsiyalar tarixi saqlanadi",
+    "published": "Filial e’lon qilindi. Xaridorlar uni 15 daqiqa ichida ko‘radi",
+    "unpublished": "Filial e’londan olindi va UZCARD ilovasidan yashirildi"
   },
   "district": {
     "almazar": "Olmazor tumani",
@@ -151,17 +154,23 @@
     "hours": "Ish kunlaridagi ish vaqti ko‘rsatilgan",
     "location": "Xaritada nuqta qo‘yilgan",
     "terminal": "Muddatli to‘lovni qabul qiladigan terminal bor",
-    "propagation": "O‘zgarishlar UZCARD ilovasida 15 daqiqa ichida paydo bo‘ladi."
+    "propagation": "O‘zgarishlar UZCARD ilovasida 15 daqiqa ichida paydo bo‘ladi.",
+    "hidden": "Filialni siz e’londan olgansiz. Xaridorlar yana ko‘rishi uchun «E’lon qilish» tugmasini bosing."
   },
   "archive": {
     "title": "Arxiv",
-    "dangerZone": "Xavfli amallar",
     "hint": "Filial UZCARD ilovasidan yo‘qoladi. Operatsiyalar tarixi saqlanadi, filialni tiklash mumkin.",
     "confirm": "«{{name}}» arxivga o‘tkazilsinmi?",
     "moveAndArchive": "Ko‘chirish va arxivga o‘tkazish",
     "action": "Arxivga",
-    "whereTitle": "Arxivlashdan oldin terminallar qayerga ko‘chirilsin?",
+    "whereTitle": "Arxivlashdan oldin terminallarni ({{count}}) qayerga o‘tkazamiz?",
     "pick": "Filialni tanlang",
     "noOther": "Boshqa faol filiallar yo‘q"
+  },
+  "actions": {
+    "publish": "E’lon qilish",
+    "unpublish": "E’londan olish",
+    "more": "«{{name}}» filiali bilan amallar",
+    "cancel": "Bekor qilish"
   }
 }

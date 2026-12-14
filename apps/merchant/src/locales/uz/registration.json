@@ -5,27 +5,49 @@
     "signIn": "Kirish"
   },
   "landing": {
-    "badge": "Do‘konlar va servislar uchun",
-    "title": "Xaridorlaringizga muddatli to‘lov — pul sizga ertaga",
-    "text": "Xaridor UZCARD kartasi bilan bo‘lib-bo‘lib to‘laydi, siz to‘liq summani ertasi kuni ekvayer bankdan olasiz. Onlayn ulanish 5 daqiqa, bankka bormasdan.",
+    "badge": "UzCard Connect · do‘konlar va xizmatlar uchun",
+    "title": "Biznesingizni onlayn boshqaring",
+    "text": "Savdo, terminallar va filiallar — bitta kabinetda. Onlayn tahlil va savdo statistikasi, xaridorlar uchun UzCard BNPL muddatli to‘lovi va ertasi kuni ekvayer bankdan pul. 5 daqiqada ulanish, bankka bormasdan.",
     "connect": "Onlayn ulanish",
     "callback": "Menga qo‘ng‘iroq qiling",
     "noVisit": "Faqat tashkilotning ERI kaliti kerak",
     "benefits": {
-      "eds": { "title": "ERI orqali onlayn", "text": "Bitta imzo — qog‘ozsiz va tashriflarsiz" },
-      "terminals": { "title": "O‘z terminallaringiz", "text": "Hech narsani sozlash shart emas" },
-      "app": { "title": "Xaridorlar sizni topadi", "text": "Nuqtalaringiz UZCARD ilovasida" }
+      "eds": {
+        "title": "ERI orqali onlayn",
+        "text": "Bitta imzo — qog‘ozsiz va tashriflarsiz"
+      },
+      "terminals": {
+        "title": "O‘z terminallaringiz",
+        "text": "Hech narsani sozlash shart emas"
+      },
+      "app": {
+        "title": "Xaridorlar sizni topadi",
+        "text": "Nuqtalaringiz UZCARD ilovasida"
+      }
+    },
+    "showcase": {
+      "title": "O‘sish uchun hammasi — bitta kabinetda",
+      "analytics": {
+        "title": "Onlayn tahlil",
+        "text": "Aylanma, o‘rtacha chek va kunlik dinamika — eksport va jadvallarsiz"
+      },
+      "sales": {
+        "title": "Savdo statistikasi",
+        "text": "Filial va terminallar bo‘yicha har bir operatsiya, bir bosishda hisobot"
+      },
+      "bnpl": {
+        "title": "UzCard BNPL muddatli to‘lovi",
+        "text": "Xaridor bo‘lib to‘laydi, siz butun summani ertasi kuni olasiz"
+      },
+      "network": {
+        "title": "Terminallar va filiallar",
+        "text": "Mahsulotlarni ulang, nuqtalarni UZCARD ilovasida e’lon qiling"
+      },
+      "loyalty": {
+        "title": "Sodiqlik va aksiyalar",
+        "text": "UZCARD aksiyalarida qatnashing va xaridorlarni qaytaring"
+      }
     }
-  },
-  "calc": {
-    "title": "Kalkulyator",
-    "amount": "Xarid summasi, {{currency}}",
-    "rate": "Siz uchun stavka",
-    "payout": "Siz olasiz",
-    "when": "Qachon",
-    "whenValue": "Ertasi kuni, ekvayerdan",
-    "buyer": "Xaridor to‘laydi",
-    "buyerValue": "{{months}} oy ortiqcha to‘lovsiz"
   },
   "facts": {
     "rate": "Siz uchun stavka",
@@ -71,7 +93,10 @@
     },
     "troubleTitle": "Nimadir chiqmadimi?",
     "trouble": {
-      "noEimzo": { "title": "E-IMZO topilmadi", "text": "E-IMZO’ni o‘rnating va sahifani yangilang." },
+      "noEimzo": {
+        "title": "E-IMZO topilmadi",
+        "text": "E-IMZO’ni o‘rnating va sahifani yangilang."
+      },
       "noKey": {
         "title": "Kalit topilmadi",
         "text": "USB-kalitni ulang yoki havolani buxgalter kompyuterida oching."
@@ -83,7 +108,7 @@
     }
   },
   "signItems": {
-    "login": "UZCARD Merchant platformasiga kirish",
+    "login": "UzCard Connect platformasiga kirish",
     "consent": "STIR bo‘yicha rekvizitlar va terminallarni olishga rozilik"
   },
   "callback": {

@@ -1,12 +1,15 @@
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   BellOutlined,
   BookOutlined,
   EnvironmentOutlined,
   FileTextOutlined,
+  GiftOutlined,
   HomeOutlined,
   IdcardOutlined,
   MobileOutlined,
+  PrinterOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   UnorderedListOutlined,
@@ -18,6 +21,8 @@ import { routes as branchRoutes } from '@/features/branches/routes';
 import { routes as documentRoutes } from '@/features/documents/routes';
 import { routes as guideRoutes } from '@/features/guide/routes';
 import { routes as homeRoutes } from '@/features/home/routes';
+import { analyticsRoutes, promoRoutes } from '@/features/loyalty/routes';
+import { routes as merchandisingRoutes } from '@/features/merchandising/routes';
 import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { routes as operationRoutes } from '@/features/operations/routes';
 import { routes as productRoutes } from '@/features/products/routes';
@@ -30,16 +35,20 @@ export type SectionKey =
   | 'home'
   | 'notifications'
   | 'operations'
+  | 'promos'
+  | 'analytics'
   | 'terminals'
   | 'products'
   | 'branches'
   | 'staff'
+  | 'merchandising'
   | 'documents'
   | 'profile'
   | 'account'
   | 'guide';
 
-export type NavGroupKey = 'main' | 'sales' | 'connection' | 'company' | 'documents' | 'myBranch' | 'account';
+export type NavGroupKey =
+  'main' | 'sales' | 'loyalty' | 'connection' | 'company' | 'documents' | 'myBranch' | 'account';
 
 export interface Section {
   key: SectionKey;
@@ -87,6 +96,22 @@ export const SECTIONS: Section[] = [
     routes: operationRoutes,
   },
   {
+    key: 'promos',
+    path: 'loyalty/promos',
+    icon: <GiftOutlined />,
+    visible: fullOnly,
+    group: { full: 'loyalty' },
+    routes: promoRoutes,
+  },
+  {
+    key: 'analytics',
+    path: 'loyalty/analytics',
+    icon: <BarChartOutlined />,
+    visible: (a) => !a.scoped && a.has('ops'),
+    group: { full: 'loyalty' },
+    routes: analyticsRoutes,
+  },
+  {
     key: 'terminals',
     path: 'terminals',
     icon: <MobileOutlined />,
@@ -119,6 +144,14 @@ export const SECTIONS: Section[] = [
     visible: (a) => a.isOwner,
     group: { full: 'company' },
     routes: staffRoutes,
+  },
+  {
+    key: 'merchandising',
+    path: 'merchandising',
+    icon: <PrinterOutlined />,
+    visible: (a) => a.has('profile'),
+    group: { full: 'company' },
+    routes: merchandisingRoutes,
   },
   {
     key: 'documents',
@@ -157,6 +190,7 @@ export const SECTIONS: Section[] = [
 export const NAV_GROUP_ORDER: NavGroupKey[] = [
   'main',
   'sales',
+  'loyalty',
   'connection',
   'company',
   'myBranch',

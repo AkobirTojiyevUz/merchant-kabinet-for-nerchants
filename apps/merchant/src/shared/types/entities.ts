@@ -18,6 +18,8 @@ export interface IslamicCondition {
 
 export interface Terminal {
   tid: string;
+  /** The merchant's own label («Касса 1»); null — the cabinet shows the TID. */
+  name: string | null;
   mid: string;
   model: string;
   acquirerBank: string;
@@ -51,7 +53,10 @@ export interface BranchPhoto {
 export type BranchPublication =
   | { state: 'visible' }
   | { state: 'archived' }
-  | { state: 'unpublished'; reason: 'merchant_blocked' | 'no_hours' | 'no_location' | 'no_active_terminal' };
+  | {
+      state: 'unpublished';
+      reason: 'merchant_blocked' | 'hidden' | 'no_hours' | 'no_location' | 'no_active_terminal';
+    };
 
 export interface Branch {
   id: string;
@@ -67,6 +72,8 @@ export interface Branch {
   location: { lat: number; lng: number } | null;
   photos: BranchPhoto[];
   archived: boolean;
+  /** Taken off the UZCARD app by the merchant; stays hidden until published again. */
+  hidden: boolean;
   terminalIds: string[];
   publication: BranchPublication;
 }

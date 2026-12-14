@@ -1,7 +1,8 @@
 import { fail, merchantCategoryCatalog } from '@uzcard/mock-kit';
 import { findSubcategory } from '@uzcard/ui';
 import { HttpResponse } from 'msw';
-import type { Material, MerchantProfile, ProfileInput } from '@/features/profile/api';
+import type { Material } from '@/features/merchandising/api';
+import type { MerchantProfile, ProfileInput } from '@/features/profile/api';
 import { branchView, db, merchantRoute, open, secured } from '../core/db';
 import type { MerchantRecord } from '../core/seed';
 import { pdfResponse } from './documents';

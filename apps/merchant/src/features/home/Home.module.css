@@ -107,3 +107,50 @@
   background: var(--tone-success-bg);
   color: var(--tone-success-fg);
 }
+
+/* «Управляйте бизнесом онлайн» — the way into the loyalty module */
+.teaser {
+  height: 100%;
+  background: linear-gradient(135deg, var(--tone-info-bg) 0%, var(--color-surface) 65%);
+}
+
+.teaserLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.teaserLink {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.teaserLink:hover {
+  border-color: var(--brand-primary);
+}
+
+.teaserLink:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.teaserIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--tone-info-bg);
+  color: var(--tone-info-fg);
+}

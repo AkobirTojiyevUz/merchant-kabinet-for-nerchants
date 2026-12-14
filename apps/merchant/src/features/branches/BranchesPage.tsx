@@ -9,6 +9,7 @@ import { useMerchantId, useSession } from '@/shared/session/useSession';
 import type { Branch } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { branchesApi, branchKeys, branchQueries } from './api';
+import { BranchActions } from './components/BranchActions';
 import { ImportModal } from './components/ImportModal';
 import { BRANCH_FILTERS, type BranchFilter } from './types';
 import { useBranchLabels } from './useBranchLabels';
@@ -84,12 +85,12 @@ export function BranchesPage() {
         </Flex>
       ),
     },
-    // the branch name already opens it; only archived rows need an explicit action
     {
       key: 'actions',
       align: 'right',
+      width: 200,
       render: (_, b) =>
-        b.archived && (
+        b.archived ? (
           <Button
             size="small"
             loading={restore.isPending && restore.variables === b.id}
@@ -97,6 +98,11 @@ export function BranchesPage() {
           >
             {t('restore')}
           </Button>
+        ) : (
+          <BranchActions
+            branch={b}
+            others={(query.data?.items ?? []).filter((o) => o.id !== b.id && !o.archived)}
+          />
         ),
     },
   ];

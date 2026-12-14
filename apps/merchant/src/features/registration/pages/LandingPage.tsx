@@ -1,16 +1,18 @@
 import {
+  ApartmentOutlined,
+  BarChartOutlined,
   CheckCircleOutlined,
+  CreditCardOutlined,
   EnvironmentOutlined,
+  GiftOutlined,
+  LineChartOutlined,
   SafetyCertificateOutlined,
   ShopOutlined,
 } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
-import { formatMoney, Pill } from '@uzcard/ui';
-import { Button, Card, Flex, InputNumber, Skeleton, Typography } from 'antd';
-import { useState } from 'react';
+import { Pill } from '@uzcard/ui';
+import { Button, Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { registrationQueries } from '../api';
 import { useCallbackModal } from '../components/CallbackModal';
 import styles from '../registration.module.css';
 
@@ -20,51 +22,35 @@ const BENEFITS = [
   { key: 'app', icon: <EnvironmentOutlined /> },
 ] as const;
 
-function Calculator() {
-  const { t } = useTranslation(['registration', 'common']);
-  const { data: tariff } = useQuery(registrationQueries.tariff());
-  const [amount, setAmount] = useState<number | null>(5_000_000);
-  const currency = t('common:currency');
+const SHOWCASE = [
+  { key: 'analytics', icon: <LineChartOutlined /> },
+  { key: 'sales', icon: <BarChartOutlined /> },
+  { key: 'bnpl', icon: <CreditCardOutlined /> },
+  { key: 'network', icon: <ApartmentOutlined /> },
+  { key: 'loyalty', icon: <GiftOutlined /> },
+] as const;
 
-  const rows = tariff && [
-    { key: 'rate', label: t('calc.rate'), value: t('facts.rateValue', { rate: tariff.ratePercent }) },
-    {
-      key: 'payout',
-      label: t('calc.payout'),
-      value: formatMoney((amount ?? 0) * (1 - tariff.ratePercent / 100), currency),
-      strong: true,
-    },
-    { key: 'when', label: t('calc.when'), value: t('calc.whenValue') },
-    { key: 'buyer', label: t('calc.buyer'), value: t('calc.buyerValue', { months: tariff.freeMonths }) },
-  ];
-
+/** «Всё для роста — в одном кабинете»: what the cabinet gives besides installments. */
+function Showcase() {
+  const { t } = useTranslation('registration');
   return (
-    <Card title={t('calc.title')}>
-      <label className="muted" htmlFor="calc-amount" style={{ fontSize: 13, fontWeight: 600 }}>
-        {t('calc.amount', { currency })}
-      </label>
-      <InputNumber<number>
-        id="calc-amount"
-        min={0}
-        step={100_000}
-        value={amount}
-        onChange={setAmount}
-        formatter={(v) => `${v ?? ''}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}
-        parser={(v) => Number((v ?? '').replace(/\D/g, ''))}
-        style={{ width: '100%', margin: '6px 0 8px' }}
-      />
-      {rows ? (
-        rows.map((row) => (
-          <div key={row.key} className={styles.row}>
-            <span className="muted">{row.label}</span>
-            <span className={styles.rowValue} style={row.strong ? { fontSize: 20 } : undefined}>
-              {row.value}
+    <Card className={styles.showcase} styles={{ body: { padding: 24 } }}>
+      <Typography.Text strong style={{ fontSize: 16 }}>
+        {t('landing.showcase.title')}
+      </Typography.Text>
+      <Flex vertical gap={14} style={{ marginTop: 16 }}>
+        {SHOWCASE.map(({ key, icon }) => (
+          <Flex key={key} gap={12} align="flex-start">
+            <span className={styles.showcaseIcon} aria-hidden>
+              {icon}
             </span>
-          </div>
-        ))
-      ) : (
-        <Skeleton active paragraph={{ rows: 3 }} title={false} />
-      )}
+            <div>
+              <Typography.Text strong>{t(`landing.showcase.${key}.title`)}</Typography.Text>
+              <div className={styles.hint}>{t(`landing.showcase.${key}.text`)}</div>
+            </div>
+          </Flex>
+        ))}
+      </Flex>
     </Card>
   );
 }
@@ -108,7 +94,7 @@ export function LandingPage() {
           {t('landing.noVisit')}
         </Flex>
       </div>
-      <Calculator />
+      <Showcase />
       {callbackModal}
     </div>
   );

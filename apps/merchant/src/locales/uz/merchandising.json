@@ -1,0 +1,33 @@
+{
+  "title": "Merchandayzing",
+  "subtitle": "Nuqta uchun stikerlar, lavhalar va varaqalar — rus va o‘zbek tillarida chop etishga tayyor PDF.",
+  "materials": {
+    "title": "Chop etish uchun materiallar",
+    "items": {
+      "entranceSticker": "Kirish uchun «UzCard BNPL» stikeri",
+      "cashDeskSticker": "Kassa uchun stiker",
+      "termsPlate": "Muddatlar yozilgan lavha",
+      "leaflet": "Xaridorlar uchun varaqa",
+      "cashierGuide": "Kassir uchun yo‘riqnoma: to‘lov va qaytarish"
+    }
+  },
+  "tips": {
+    "title": "Qanday joylashtirish",
+    "entrance": {
+      "title": "Kirishdagi stiker",
+      "text": "Ko‘z darajasida, eshik yoki vitrinada — xaridor muddatli to‘lov haqida kirishdan oldin biladi."
+    },
+    "cashDesk": {
+      "title": "Kassadagi stiker",
+      "text": "Terminal yonida — kassir to‘lovda ko‘rsatishi uchun."
+    },
+    "plate": {
+      "title": "Muddatlar lavhasi",
+      "text": "Qimmat tovarlar yonida: «oyiga … so‘mdan» umumiy narxdan yaxshiroq sotadi."
+    },
+    "leaflet": {
+      "title": "Varaqalar",
+      "text": "Xarid sumkasiga soling — QR orqali xaridor keyingisiga qaytadi."
+    }
+  }
+}

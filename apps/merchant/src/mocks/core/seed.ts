@@ -153,6 +153,7 @@ const branch = (
   location: { lat: location[0], lng: location[1] },
   photos: [],
   archived: false,
+  hidden: false,
   ...extra,
 });
 
@@ -184,6 +185,7 @@ const conditions = (terms: InstallmentTerm[]): IslamicCondition[] =>
 
 interface TerminalSeed {
   tid: string;
+  name?: string;
   model: string;
   bank: string;
   branchId: string | null;
@@ -223,6 +225,7 @@ function terminal(merchantId: string, seed: TerminalSeed, branchName = ''): Stor
   return {
     merchantId,
     tid: seed.tid,
+    name: seed.name ?? null,
     mid: `9000${seed.tid.slice(-5)}`,
     model: seed.model,
     acquirerBank: seed.bank,
@@ -503,6 +506,7 @@ export function createCoreSeed() {
   const e1Terminals: TerminalSeed[] = [
     {
       tid: '10000101',
+      name: 'Касса 1',
       model: PAX_A920,
       bank: IPOTEKA,
       branchId: 'b1',
@@ -512,6 +516,7 @@ export function createCoreSeed() {
     },
     {
       tid: '10000102',
+      name: 'Касса 2 · у входа',
       model: PAX_A920,
       bank: IPOTEKA,
       branchId: 'b1',
@@ -529,6 +534,7 @@ export function createCoreSeed() {
     },
     {
       tid: '10000201',
+      name: 'Основная касса',
       model: INGENICO,
       bank: KAPITAL,
       branchId: 'b2',
