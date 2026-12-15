@@ -4,6 +4,7 @@ import { LANGUAGES, PageHeader } from '@uzcard/ui';
 import { Button, Card, Col, Flex, List, Row, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { downloadFile } from '@/shared/api';
+import { ComingSoon } from '@/shared/ui/ComingSoon';
 import { materialUrl, merchandisingQueries, type Material } from './api';
 import styles from './Merchandising.module.css';
 
@@ -48,36 +49,38 @@ function Materials() {
   );
 }
 
-/** «Мерчендайзинг»: stickers, plates and leaflets for the point, with placement tips. */
+/** «Мерчендайзинг»: stickers, plates and leaflets for the point, with placement tips; not launched yet. */
 export function MerchandisingPage() {
   const { t } = useTranslation('merchandising');
   return (
     <div className="page">
       <PageHeader title={t('title')} description={t('subtitle')} />
-      <Row gutter={[16, 16]} align="top">
-        <Col xs={24} xl={15}>
-          <Materials />
-        </Col>
-        <Col xs={24} xl={9}>
-          <Card title={t('tips.title')}>
-            <Flex vertical gap={12}>
-              {TIPS.map((tip, i) => (
-                <Flex key={tip} gap={10} align="flex-start">
-                  <span className={styles.number} aria-hidden>
-                    {i + 1}
-                  </span>
-                  <div>
-                    <Typography.Text strong>{t(`tips.${tip}.title`)}</Typography.Text>
-                    <div className="muted" style={{ fontSize: 13 }}>
-                      {t(`tips.${tip}.text`)}
+      <ComingSoon>
+        <Row gutter={[16, 16]} align="top">
+          <Col xs={24} xl={15}>
+            <Materials />
+          </Col>
+          <Col xs={24} xl={9}>
+            <Card title={t('tips.title')}>
+              <Flex vertical gap={12}>
+                {TIPS.map((tip, i) => (
+                  <Flex key={tip} gap={10} align="flex-start">
+                    <span className={styles.number} aria-hidden>
+                      {i + 1}
+                    </span>
+                    <div>
+                      <Typography.Text strong>{t(`tips.${tip}.title`)}</Typography.Text>
+                      <div className="muted" style={{ fontSize: 13 }}>
+                        {t(`tips.${tip}.text`)}
+                      </div>
                     </div>
-                  </div>
-                </Flex>
-              ))}
-            </Flex>
-          </Card>
-        </Col>
-      </Row>
+                  </Flex>
+                ))}
+              </Flex>
+            </Card>
+          </Col>
+        </Row>
+      </ComingSoon>
     </div>
   );
 }
