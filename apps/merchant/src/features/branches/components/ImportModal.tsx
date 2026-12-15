@@ -1,5 +1,5 @@
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
-import { feedback, formatDate, useAction } from '@uzcard/ui';
+import { feedback, formatDate, MODAL_TABLE_SCROLL, useAction } from '@uzcard/ui';
 import { Button, Card, Col, Flex, Modal, Row, Spin, Statistic, Table, Typography, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { downloadFile } from '@/shared/api';
@@ -44,6 +44,7 @@ function ReportView({ report }: { report: ImportReport }) {
           size="small"
           rowKey="row"
           pagination={false}
+          scroll={MODAL_TABLE_SCROLL}
           dataSource={report.errors}
           columns={[
             { title: t('import.row'), dataIndex: 'row', width: 80 },

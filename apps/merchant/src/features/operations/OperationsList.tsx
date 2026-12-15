@@ -11,7 +11,7 @@ import {
   Typography,
   type TableProps,
 } from 'antd';
-import { describeError } from '@uzcard/ui';
+import { describeError, TABLE_SCROLL } from '@uzcard/ui';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import type { Operation, OperationsPage } from './types';
@@ -42,7 +42,7 @@ function useColumns(): TableProps<Operation>['columns'] {
         </Flex>
       ),
     },
-    { title: 'RRN', dataIndex: 'rrn', className: 'mono' },
+    { title: 'RRN', dataIndex: 'rrn', className: 'mono', responsive: ['lg'] },
     {
       title: t('columns.amount'),
       key: 'amount',
@@ -66,7 +66,7 @@ function useColumns(): TableProps<Operation>['columns'] {
       dataIndex: 'status',
       render: (status: Operation['status']) => <StatusBadge group="operation" value={status} />,
     },
-    { title: t('columns.card'), dataIndex: 'card', className: 'mono' },
+    { title: t('columns.card'), dataIndex: 'card', className: 'mono', responsive: ['lg'] },
   ];
 }
 
@@ -144,7 +144,7 @@ export function OperationsList({ page, loading, error, onRetry, onPage }: Props)
         dataSource={page?.items}
         loading={loading}
         locale={{ emptyText: empty }}
-        scroll={{ x: 900 }}
+        scroll={TABLE_SCROLL}
         pagination={pagination}
       />
     </Card>

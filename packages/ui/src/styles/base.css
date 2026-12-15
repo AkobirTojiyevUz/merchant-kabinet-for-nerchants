@@ -50,6 +50,8 @@ body {
 
 .mono {
   font-variant-numeric: tabular-nums;
+  /* IDs, card numbers and amounts never break across lines */
+  white-space: nowrap;
 }
 
 .status {

@@ -1,3 +1,4 @@
+import { LIST_PAGINATION, TABLE_SCROLL } from '@uzcard/ui';
 import { MoreOutlined } from '@ant-design/icons';
 import { Button, Card, Dropdown, Flex, Table, Typography, type TableProps } from 'antd';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -117,8 +118,8 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
         }
         columns={tableColumns}
         dataSource={terminals}
-        pagination={false}
-        scroll={{ x: 820 }}
+        pagination={LIST_PAGINATION}
+        scroll={TABLE_SCROLL}
       />
       <Typography.Paragraph type="secondary" style={{ padding: '12px 16px', margin: 0, fontSize: 12 }}>
         {t('table.footer')}

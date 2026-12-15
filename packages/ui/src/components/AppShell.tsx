@@ -98,12 +98,12 @@ interface Props {
   children: ReactNode;
 }
 
-/** Sidebar + header layout shared by all cabinets; collapses to a drawer below `lg`. */
+/** Sidebar + header layout shared by all cabinets; collapses to a drawer below `xl` so tablets keep the full width for tables. */
 export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, banner, children }: Props) {
   const { t } = useTranslation('ui');
   const screens = Grid.useBreakpoint();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const compact = !screens.lg;
+  const compact = !screens.xl;
 
   const sider = (onNavigate?: () => void) => (
     <div className={styles.siderInner}>

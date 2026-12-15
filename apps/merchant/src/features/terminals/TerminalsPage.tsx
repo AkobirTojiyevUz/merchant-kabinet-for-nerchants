@@ -1,6 +1,6 @@
 import { RightOutlined, SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatInn, PageHeader, useAction, useUrlFilters } from '@uzcard/ui';
+import { formatInn, LIST_PAGINATION, PageHeader, TABLE_SCROLL, useAction, useUrlFilters } from '@uzcard/ui';
 import {
   Button,
   Card,
@@ -243,8 +243,8 @@ export function TerminalsPage() {
             columns={tableColumns}
             dataSource={rows}
             loading={query.isPending}
-            pagination={rows.length > 20 ? { pageSize: 20 } : false}
-            scroll={{ x: 900 }}
+            pagination={LIST_PAGINATION}
+            scroll={TABLE_SCROLL}
             locale={{ emptyText: t('empty') }}
             rowSelection={
               bulk
@@ -257,6 +257,7 @@ export function TerminalsPage() {
         <List
           loading={query.isPending}
           dataSource={rows}
+          pagination={LIST_PAGINATION}
           locale={{ emptyText: t('empty') }}
           renderItem={(row) => (
             <Card size="small" style={{ marginBottom: 8 }} onClick={() => open(row.tid)} hoverable>

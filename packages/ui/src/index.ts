@@ -33,6 +33,7 @@ export * from './lib/format';
 export { checkPassword, PASSWORD_RULES, type PasswordRule } from './lib/password';
 export { useDebounced } from './lib/useDebounced';
 export { useUrlFilters } from './lib/useUrlFilters';
+export { LIST_PAGINATION, MODAL_TABLE_SCROLL, TABLE_SCROLL } from './lib/table';
 
 export {
   CATEGORY_ACCEPTANCE,

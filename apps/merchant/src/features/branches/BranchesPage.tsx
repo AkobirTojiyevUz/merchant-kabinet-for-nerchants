@@ -1,6 +1,13 @@
 import { PlusOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { PageHeader, useAction, useDebounced, useUrlFilters } from '@uzcard/ui';
+import {
+  LIST_PAGINATION,
+  PageHeader,
+  TABLE_SCROLL,
+  useAction,
+  useDebounced,
+  useUrlFilters,
+} from '@uzcard/ui';
 import { Button, Card, Empty, Flex, Input, Segmented, Table, Typography, type TableProps } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +50,7 @@ export function BranchesPage() {
     {
       title: t('columns.branch'),
       key: 'branch',
+      width: 200,
       render: (_, b) => (
         <Flex vertical>
           {b.archived ? (
@@ -58,16 +66,19 @@ export function BranchesPage() {
         </Flex>
       ),
     },
-    { title: t('columns.city'), key: 'place', render: (_, b) => labels.place(b) },
-    { title: t('columns.hours'), key: 'hours', render: (_, b) => labels.hours(b.hours) ?? '—' },
+    // the address under the branch name is enough on a portrait tablet
+    { title: t('columns.city'), key: 'place', responsive: ['lg'], render: (_, b) => labels.place(b) },
+    { title: t('columns.hours'), key: 'hours', width: 170, render: (_, b) => labels.hours(b.hours) ?? '—' },
     {
       title: t('columns.terminals'),
+      responsive: ['lg'],
       key: 'terminals',
       align: 'right',
       render: (_, b) => b.terminalIds.length,
     },
     {
       title: t('columns.photos'),
+      responsive: ['lg'],
       key: 'photos',
       render: (_, b) => (b.photos.length ? t('photosCount', { count: b.photos.length }) : '—'),
     },
@@ -88,7 +99,7 @@ export function BranchesPage() {
     {
       key: 'actions',
       align: 'right',
-      width: 200,
+      width: 170,
       render: (_, b) =>
         b.archived ? (
           <Button
@@ -149,8 +160,8 @@ export function BranchesPage() {
           columns={columns}
           dataSource={query.data?.items}
           loading={query.isFetching && !query.data}
-          pagination={false}
-          scroll={{ x: 860 }}
+          pagination={LIST_PAGINATION}
+          scroll={TABLE_SCROLL}
           locale={{
             emptyText: (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('empty')}>

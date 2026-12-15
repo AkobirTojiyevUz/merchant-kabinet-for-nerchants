@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Pill } from '@uzcard/ui';
+import { LIST_PAGINATION, Pill } from '@uzcard/ui';
 import { Alert, Button, Card, Checkbox, Flex, Skeleton, Table, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -106,7 +106,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
               <Table<PreviewRow>
                 size="small"
                 rowKey="tid"
-                pagination={false}
+                pagination={LIST_PAGINATION}
                 dataSource={rows}
                 rowSelection={{
                   selectedRowKeys: selected,

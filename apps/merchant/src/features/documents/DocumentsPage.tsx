@@ -1,6 +1,6 @@
 import { FilePdfOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, PageHeader } from '@uzcard/ui';
+import { formatDate, LIST_PAGINATION, PageHeader, TABLE_SCROLL } from '@uzcard/ui';
 import { Button, Card, Flex, Table, Tabs, Typography, type TableProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -51,7 +51,7 @@ function OffersTable() {
         </Flex>
       ),
     },
-    { title: t('columns.version'), dataIndex: 'version' },
+    { title: t('columns.version'), dataIndex: 'version', responsive: ['lg'] },
     {
       title: t('columns.status'),
       key: 'status',
@@ -71,6 +71,7 @@ function OffersTable() {
     {
       title: t('columns.number'),
       dataIndex: 'docNumber',
+      responsive: ['lg'],
       render: (n: string | null) => <span className="mono">{n ?? '—'}</span>,
     },
     {
@@ -106,7 +107,7 @@ function OffersTable() {
         dataSource={offers.data}
         loading={offers.isFetching}
         pagination={false}
-        scroll={{ x: 820 }}
+        scroll={TABLE_SCROLL}
       />
     </Card>
   );
@@ -139,7 +140,7 @@ function SignLogTable() {
         columns={columns}
         dataSource={log.data}
         loading={log.isFetching}
-        pagination={{ pageSize: 20, hideOnSinglePage: true }}
+        pagination={LIST_PAGINATION}
         locale={{ emptyText: t('log.empty') }}
         scroll={{ x: 720 }}
       />

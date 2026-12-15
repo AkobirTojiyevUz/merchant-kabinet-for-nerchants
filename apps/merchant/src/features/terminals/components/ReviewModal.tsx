@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Pill } from '@uzcard/ui';
+import { MODAL_TABLE_SCROLL, Pill } from '@uzcard/ui';
 import { Alert, Descriptions, Flex, Modal, Skeleton, Table, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -71,6 +71,7 @@ export function ReviewModal({ request, onClose }: Props) {
             size="small"
             rowKey="tid"
             pagination={false}
+            scroll={MODAL_TABLE_SCROLL}
             dataSource={preview.data?.rows}
             columns={[
               { key: 'tid', dataIndex: 'tid', render: (tid: string) => <b className="mono">{tid}</b> },

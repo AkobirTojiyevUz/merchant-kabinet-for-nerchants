@@ -1,4 +1,4 @@
-import { feedback } from '@uzcard/ui';
+import { feedback, MODAL_TABLE_SCROLL } from '@uzcard/ui';
 import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -98,6 +98,7 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
           rowKey="tid"
           loading={fresh.isPending}
           pagination={false}
+          scroll={MODAL_TABLE_SCROLL}
           dataSource={items}
           rowSelection={{ selectedRowKeys: tids, onChange: (keys) => setSelected(keys as string[]) }}
           columns={[

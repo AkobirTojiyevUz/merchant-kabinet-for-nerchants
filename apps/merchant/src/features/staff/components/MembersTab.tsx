@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatPhone, RowActions, useAction } from '@uzcard/ui';
+import { formatPhone, LIST_PAGINATION, RowActions, useAction } from '@uzcard/ui';
 import { Card, Flex, Table, Typography, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -60,7 +60,7 @@ export function MembersTab({
           <Typography.Text strong style={{ whiteSpace: 'nowrap' }}>
             {m.name}
           </Typography.Text>
-          <Typography.Text type="secondary" className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+          <Typography.Text type="secondary" className="mono" style={{ fontSize: 12 }}>
             {formatPhone(m.phone)}
           </Typography.Text>
         </Flex>
@@ -125,7 +125,7 @@ export function MembersTab({
           columns={columns}
           dataSource={members.data}
           loading={members.isFetching && !members.data}
-          pagination={false}
+          pagination={LIST_PAGINATION}
           scroll={{ x: 680 }}
         />
       </Card>
