@@ -14,6 +14,7 @@ import {
 import { Button, Card, Col, Empty, Flex, Row, Segmented, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
+import { ComingSoon } from '@/shared/ui/ComingSoon';
 import { loyaltyApi, loyaltyKeys, loyaltyQueries } from './api';
 import { PROMO_FILTERS, type Promo, type PromoFilter } from './types';
 import styles from './Loyalty.module.css';
@@ -105,7 +106,7 @@ function PromoCard({ promo }: { promo: Promo }) {
   );
 }
 
-/** «Акции»: UZCARD campaigns the merchant joins in one click, for every terminal with the product. */
+/** «Акции»: UZCARD campaigns the merchant joins in one click, for every terminal with the product; not launched yet. */
 export function PromosPage() {
   const { t } = useTranslation('loyalty');
   const merchantId = useMerchantId();
@@ -115,39 +116,43 @@ export function PromosPage() {
   return (
     <div className="page">
       <PageHeader title={t('promos.title')} description={t('promos.subtitle')} />
-      <Segmented<PromoFilter>
-        value={filters.filter}
-        onChange={(filter) => setFilters({ filter })}
-        options={PROMO_FILTERS.map((f) => ({
-          value: f,
-          label: `${t(`filter.${f}`)} · ${query.data?.counts[f] ?? 0}`,
-        }))}
-        style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
-      />
-      <QueryState query={query}>
-        {(data) => {
-          const shown = data.items.filter((p) => matches(p, filters.filter));
-          return shown.length ? (
-            <Row gutter={[16, 16]}>
-              {shown.map((p) => (
-                <Col key={p.id} xs={24} lg={12} xxl={8}>
-                  <PromoCard promo={p} />
-                </Col>
-              ))}
-            </Row>
-          ) : (
-            <Card>
-              <Empty
-                image={<GiftOutlined style={{ fontSize: 40, color: 'var(--color-text-muted)' }} />}
-                description={t('empty')}
-              />
-            </Card>
-          );
-        }}
-      </QueryState>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('promos.note')}
-      </Typography.Text>
+      <ComingSoon>
+        <Flex vertical gap={16}>
+          <Segmented<PromoFilter>
+            value={filters.filter}
+            onChange={(filter) => setFilters({ filter })}
+            options={PROMO_FILTERS.map((f) => ({
+              value: f,
+              label: `${t(`filter.${f}`)} · ${query.data?.counts[f] ?? 0}`,
+            }))}
+            style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
+          />
+          <QueryState query={query}>
+            {(data) => {
+              const shown = data.items.filter((p) => matches(p, filters.filter));
+              return shown.length ? (
+                <Row gutter={[16, 16]}>
+                  {shown.map((p) => (
+                    <Col key={p.id} xs={24} lg={12} xxl={8}>
+                      <PromoCard promo={p} />
+                    </Col>
+                  ))}
+                </Row>
+              ) : (
+                <Card>
+                  <Empty
+                    image={<GiftOutlined style={{ fontSize: 40, color: 'var(--color-text-muted)' }} />}
+                    description={t('empty')}
+                  />
+                </Card>
+              );
+            }}
+          </QueryState>
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            {t('promos.note')}
+          </Typography.Text>
+        </Flex>
+      </ComingSoon>
     </div>
   );
 }
