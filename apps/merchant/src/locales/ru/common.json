@@ -2,6 +2,10 @@
   "app": {
     "name": "UzCard Connect"
   },
+  "comingSoon": {
+    "title": "Скоро",
+    "text": "Раздел готовится к запуску — сообщим в уведомлениях, когда он откроется."
+  },
   "inn": "ИНН {{inn}}",
   "currency": "сум",
   "months_one": "{{count}} мес.",
@@ -73,12 +77,12 @@
   },
   "product": {
     "uzcard": "UzCard BNPL",
-    "islamic": "Исламская рассрочка"
+    "islamic": "Этическая рассрочка"
   },
   "offerDocument": {
     "platform": "Оферта платформы",
     "uzcard": "Оферта «UzCard BNPL»",
-    "islamic": "Оферта «Исламская рассрочка»"
+    "islamic": "Оферта «Этическая рассрочка»"
   },
   "status": {
     "productStatus": {

@@ -2,6 +2,10 @@
   "app": {
     "name": "UzCard Connect"
   },
+  "comingSoon": {
+    "title": "Tez kunda",
+    "text": "Bo‘lim ishga tushirishga tayyorlanmoqda — ochilganda bildirishnoma orqali xabar beramiz."
+  },
   "inn": "STIR {{inn}}",
   "currency": "so‘m",
   "months_one": "{{count}} oy",
@@ -73,12 +77,12 @@
   },
   "product": {
     "uzcard": "UzCard BNPL",
-    "islamic": "Islomiy muddatli to‘lov"
+    "islamic": "Etik muddatli to‘lov"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",
     "uzcard": "«UzCard BNPL» ofertasi",
-    "islamic": "«Islomiy muddatli to‘lov» ofertasi"
+    "islamic": "«Etik muddatli to‘lov» ofertasi"
   },
   "status": {
     "productStatus": {

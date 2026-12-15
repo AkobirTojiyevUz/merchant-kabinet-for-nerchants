@@ -179,7 +179,7 @@ const CSV_LABELS = {
   },
   product: {
     uzcard: { ru: 'UzCard BNPL', uz: 'UzCard BNPL' },
-    islamic: { ru: 'Исламская рассрочка', uz: 'Islomiy muddatli to‘lov' },
+    islamic: { ru: 'Этическая рассрочка', uz: 'Etik muddatli to‘lov' },
   },
   channel: { card: { ru: 'Карта на кассе', uz: 'Kassada karta' }, qr: { ru: 'QR', uz: 'QR' } },
   status: {

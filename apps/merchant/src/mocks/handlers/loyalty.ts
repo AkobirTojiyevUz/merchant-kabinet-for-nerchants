@@ -50,11 +50,11 @@ const PROMOS: PromoSeed[] = [
   },
   {
     id: 'islamic12',
-    title: { ru: 'Исламская рассрочка на 12 месяцев', uz: '12 oylik islomiy muddatli to‘lov' },
+    title: { ru: 'Этическая рассрочка на 12 месяцев', uz: '12 oylik etik muddatli to‘lov' },
     hook: { ru: '12 месяцев без процентов', uz: '12 oy foizsiz' },
     description: {
-      ru: 'Покупатель берёт технику на 12 месяцев без процентов по карте исламского продукта. Срок выбирает кассир на терминале.',
-      uz: 'Xaridor texnikani islomiy mahsulot kartasi bilan 12 oyga foizsiz oladi. Muddatni kassir terminalda tanlaydi.',
+      ru: 'Покупатель берёт технику на 12 месяцев без процентов по карте этического продукта. Срок выбирает кассир на терминале.',
+      uz: 'Xaridor texnikani etik mahsulot kartasi bilan 12 oyga foizsiz oladi. Muddatni kassir terminalda tanlaydi.',
     },
     product: 'islamic',
     ratePercent: null,

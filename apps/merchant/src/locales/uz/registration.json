@@ -72,7 +72,7 @@
     "pinfl": "JShShIR {{pinfl}}",
     "tag": {
       "agent": "Menejer tayyorlagan",
-      "islamic": "Islomiy muddatli to‘lov mijozi"
+      "islamic": "Etik muddatli to‘lov mijozi"
     },
     "expiredWarning": "Kalitlardan birining sertifikati muddati tugagan. Uni ERI ro‘yxatga olish markazida uzaytiring — kiritilgan ma’lumotlar saqlanadi.",
     "renew": "Qanday uzaytiriladi",
@@ -216,7 +216,7 @@
     "title": "Terminallar va mahsulotlar",
     "terminalsFound_one": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
     "terminalsFound_other": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
-    "terminalsLater": "Hozir ular ulanmaydi. Ro‘yxatdan o‘tgach kabinetda filial qo‘shing, unga terminallarni biriktiring va ularni «UzCard BNPL» yoki «Islomiy muddatli to‘lov»ga ulang. Mahsulot ofertasini ulash vaqtida ERI bilan imzolaysiz."
+    "terminalsLater": "Hozir ular ulanmaydi. Ro‘yxatdan o‘tgach kabinetda filial qo‘shing, unga terminallarni biriktiring va ularni «UzCard BNPL» yoki «Etik muddatli to‘lov»ga ulang. Mahsulot ofertasini ulash vaqtida ERI bilan imzolaysiz."
   },
   "offers": {
     "title": "Oferta",
@@ -244,7 +244,7 @@
   },
   "islamic": {
     "title": "Siz UZCARD bilan allaqachon ishlaysiz",
-    "text": "{{org}} islomiy muddatli to‘lovga allaqachon ulangan. Rekvizitlar va terminallar bizda bor — qayta ro‘yxatdan o‘tish shart emas, faqat imzo qoldi."
+    "text": "{{org}} etik muddatli to‘lovga allaqachon ulangan. Rekvizitlar va terminallar bizda bor — qayta ro‘yxatdan o‘tish shart emas, faqat imzo qoldi."
   },
   "noTerminals": {
     "title": "STIR {{inn}} bo‘yicha terminallar topilmadi",

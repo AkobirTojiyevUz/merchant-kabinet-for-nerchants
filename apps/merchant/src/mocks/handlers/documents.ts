@@ -30,7 +30,7 @@ export function pdfResponse(title: string) {
 const DOCUMENT_NAMES: Record<OfferRecord['document'], { ru: string; uz: string }> = {
   platform: { ru: 'Оферта платформы', uz: 'Platforma ofertasi' },
   uzcard: { ru: 'Оферта «UzCard BNPL»', uz: '«UzCard BNPL» ofertasi' },
-  islamic: { ru: 'Оферта «Исламская рассрочка»', uz: '«Islomiy muddatli to‘lov» ofertasi' },
+  islamic: { ru: 'Оферта «Этическая рассрочка»', uz: '«Etik muddatli to‘lov» ofertasi' },
 };
 
 const stripPdf = (file: string) => file.replace(/\.pdf$/i, '');

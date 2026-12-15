@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import type { ProductTotals } from '@/features/terminals/status';
+import { productSlug } from './paths';
 import type { ProductSummary } from './types';
 import { useProductData } from './useProductData';
 import styles from './products.module.css';
@@ -56,7 +57,7 @@ function useFacts() {
 }
 
 export function ProductMark({ code }: { code: ProductCode }) {
-  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'uzcard' ? 'U' : 'I'}</span>;
+  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'uzcard' ? 'U' : 'E'}</span>;
 }
 
 function ProductCard({ code }: { code: ProductCode }) {
@@ -88,7 +89,11 @@ function ProductCard({ code }: { code: ProductCode }) {
               </div>
             ))}
           </div>
-          <Button type="primary" style={{ alignSelf: 'flex-start' }} onClick={() => void navigate(code)}>
+          <Button
+            type="primary"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => void navigate(productSlug(code))}
+          >
             {connected ? t('open') : t('connect')}
           </Button>
         </Flex>

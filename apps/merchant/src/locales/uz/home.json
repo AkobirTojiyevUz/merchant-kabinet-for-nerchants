@@ -69,10 +69,10 @@
     "total": "Jami, mln so‘m",
     "series": {
       "uzcard": "UZCARD",
-      "islamic": "Islomiy"
+      "islamic": "Etik"
     },
     "tipTotal": "Jami: {{value}} mln so‘m",
-    "tipSplit": "UZCARD: {{uzcard}} · Islomiy: {{islamic}}",
+    "tipSplit": "UZCARD: {{uzcard}} · Etik: {{islamic}}",
     "tipCount": "Savdolar: {{count}}",
     "ariaDay": "{{count}} kunlik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m",
     "ariaWeek": "{{count}} haftalik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m"
@@ -84,7 +84,7 @@
     "title": "Muddatlar · savdo ulushi",
     "term_one": "{{count}} oy",
     "term_other": "{{count}} oy",
-    "islamicNote": "Islomiy muddatli to‘lov: muddatni kassir terminal menyusida tanlaydi.",
+    "islamicNote": "Etik muddatli to‘lov: muddatni kassir terminal menyusida tanlaydi.",
     "cardNote": "Kassada karta bilan — har doim 3 oy; 6 va 12 oyni xaridor QR orqali tanlaydi."
   },
   "recent": {

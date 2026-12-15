@@ -81,10 +81,10 @@
     "total": "Всего, млн сум",
     "series": {
       "uzcard": "UZCARD",
-      "islamic": "Исламская"
+      "islamic": "Этическая"
     },
     "tipTotal": "Всего: {{value}} млн сум",
-    "tipSplit": "UZCARD: {{uzcard}} · Исламская: {{islamic}}",
+    "tipSplit": "UZCARD: {{uzcard}} · Этическая: {{islamic}}",
     "tipCount": "Продаж: {{count}}",
     "ariaDay": "Оборот в рассрочку по дням за {{count}} дн.: всего {{total}} млн сум",
     "ariaWeek": "Оборот в рассрочку по неделям, {{count}} нед.: всего {{total}} млн сум"
@@ -98,7 +98,7 @@
     "term_few": "{{count}} месяца",
     "term_many": "{{count}} месяцев",
     "term_other": "{{count}} месяцев",
-    "islamicNote": "Исламская рассрочка: срок выбирает кассир в меню терминала.",
+    "islamicNote": "Этическая рассрочка: срок выбирает кассир в меню терминала.",
     "cardNote": "Картой на кассе — всегда 3 мес.; 6 и 12 мес. покупатель выбирает по QR."
   },
   "recent": {
