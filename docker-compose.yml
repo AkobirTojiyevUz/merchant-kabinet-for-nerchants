@@ -1,0 +1,22 @@
+services:
+  merchant-cabinet-web:
+    image: ${IMAGE}
+    container_name: merchant-cabinet-web
+    hostname: merchant-cabinet-web
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Tashkent
+    ports:
+      - "18090:80"
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks:
+      - mp
+
+networks:
+  mp:
+    external: true
