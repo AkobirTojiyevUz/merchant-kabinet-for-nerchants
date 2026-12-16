@@ -19,6 +19,8 @@ export type EdsErrorCode =
   | 'outdated'
   /** E-IMZO refused the site's API-KEY (wrong domain or key). */
   | 'api_key'
+  /** E-IMZO is running but did not answer in time (busy, or a window of its own is waiting). */
+  | 'no_response'
   | 'wrong_password'
   | 'cancelled'
   | 'failed';

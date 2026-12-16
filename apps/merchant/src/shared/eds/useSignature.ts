@@ -43,6 +43,8 @@ export function edsErrorKey(error: unknown) {
       return 'eds.outdated';
     case 'api_key':
       return 'eds.apiKey';
+    case 'no_response':
+      return 'eds.noResponse';
     case 'wrong_password':
       return 'eds.wrongPassword';
     default:

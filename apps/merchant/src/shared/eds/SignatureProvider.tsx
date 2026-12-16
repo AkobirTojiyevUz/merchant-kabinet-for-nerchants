@@ -1,7 +1,7 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { formatDate, formatInn } from '@uzcard/ui';
-import { Alert, Flex, Modal, Radio, Spin, Typography } from 'antd';
+import { Alert, Button, Flex, Modal, Radio, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { edsApi } from './api';
@@ -108,8 +108,29 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
             </ul>
           </div>
 
-          {certs.isError && <Alert type="warning" showIcon title={t(edsErrorKey(certs.error))} />}
-          {certs.isSuccess && !usable.length && <Alert type="warning" showIcon title={t('eds.noKey')} />}
+          {certs.isPending && (
+            <Flex align="center" gap={12}>
+              <Spin size="small" />
+              <Flex vertical>
+                <Typography.Text>{t('eds.searchingKeys')}</Typography.Text>
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {t('eds.searchingKeysHint')}
+                </Typography.Text>
+              </Flex>
+            </Flex>
+          )}
+          {(certs.isError || (certs.isSuccess && !usable.length)) && (
+            <Alert
+              type="warning"
+              showIcon
+              title={certs.isError ? t(edsErrorKey(certs.error)) : t('eds.noKey')}
+              action={
+                <Button size="small" loading={certs.isFetching} onClick={() => void certs.refetch()}>
+                  {t('eds.retry')}
+                </Button>
+              }
+            />
+          )}
           {error && <Alert type="error" showIcon title={error} />}
 
           {usable.length > 1 && (

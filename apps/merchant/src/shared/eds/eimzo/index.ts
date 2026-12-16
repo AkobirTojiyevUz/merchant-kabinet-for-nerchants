@@ -1,7 +1,14 @@
 import dayjs from 'dayjs';
 import { env } from '@/config/env';
 import { EdsError, type Certificate, type EdsClient } from '../types';
-import { capiws, CapiwsCallError, CapiwsConnectionError, type CapiwsAnswer } from './capiws';
+import {
+  capiws,
+  CapiwsCallError,
+  CapiwsConnectionError,
+  CapiwsTimeoutError,
+  QUICK_TIMEOUT_MS,
+  type CapiwsAnswer,
+} from './capiws';
 
 /**
  * E-IMZO adapter for PFX keys (the keys legal entities keep in E-IMZO).
@@ -69,6 +76,7 @@ function ensureReady() {
 
 function toEdsError(e: unknown): EdsError {
   if (e instanceof EdsError) return e;
+  if (e instanceof CapiwsTimeoutError) return new EdsError('no_response', e.message);
   if (e instanceof CapiwsConnectionError) return new EdsError('not_installed', e.message);
   if (e instanceof CapiwsCallError) {
     // a wrong PFX password surfaces as a failed decryption of the private key
@@ -123,6 +131,8 @@ async function certificates(): Promise<Certificate[]> {
     const { certificates: list } = await capiws.call<CapiwsAnswer & { certificates: PfxEntry[] }>(
       'pfx',
       'list_all_certificates',
+      undefined,
+      QUICK_TIMEOUT_MS,
     );
     pfxFiles.clear();
     return list.flatMap((entry, i) => {

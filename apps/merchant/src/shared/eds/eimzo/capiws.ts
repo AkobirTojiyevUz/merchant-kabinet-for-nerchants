@@ -13,6 +13,9 @@ const endpoint = () =>
 /** Answers longer than this mean E-IMZO is stuck; the password window has no time limit, so be generous. */
 const TIMEOUT_MS = 5 * 60_000;
 
+/** Calls that never wait for the user (version, API-KEY, key list) get this much. */
+export const QUICK_TIMEOUT_MS = 60_000;
+
 export interface CapiwsAnswer {
   success: boolean;
   reason?: string;
@@ -35,7 +38,15 @@ export class CapiwsCallError extends Error {
   }
 }
 
-function send<T extends CapiwsAnswer>(command: object): Promise<T> {
+/** E-IMZO accepted the connection but did not answer in time — it is busy or waiting on a window of its own. */
+export class CapiwsTimeoutError extends Error {
+  constructor() {
+    super('E-IMZO did not answer in time');
+    this.name = 'CapiwsTimeoutError';
+  }
+}
+
+function send<T extends CapiwsAnswer>(command: object, timeoutMs = TIMEOUT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     if (!('WebSocket' in window)) {
       reject(new CapiwsConnectionError(null));
@@ -49,13 +60,17 @@ function send<T extends CapiwsAnswer>(command: object): Promise<T> {
       return;
     }
     let settled = false;
+    let opened = false;
     const timer = window.setTimeout(() => {
       settled = true;
       socket.close();
-      reject(new CapiwsConnectionError(null));
-    }, TIMEOUT_MS);
+      reject(opened ? new CapiwsTimeoutError() : new CapiwsConnectionError(null));
+    }, timeoutMs);
 
-    socket.onopen = () => socket.send(JSON.stringify(command));
+    socket.onopen = () => {
+      opened = true;
+      socket.send(JSON.stringify(command));
+    };
     socket.onmessage = (event: MessageEvent<string>) => {
       settled = true;
       window.clearTimeout(timer);
@@ -72,9 +87,11 @@ function send<T extends CapiwsAnswer>(command: object): Promise<T> {
 }
 
 export const capiws = {
-  version: () => send<CapiwsAnswer & { major: string; minor: string }>({ name: 'version' }),
+  version: () =>
+    send<CapiwsAnswer & { major: string; minor: string }>({ name: 'version' }, QUICK_TIMEOUT_MS),
   /** Flat list `[domain, key, domain, key, …]`; E-IMZO picks the pair for the page's host. */
-  apikey: (domainsAndKeys: string[]) => send({ name: 'apikey', arguments: domainsAndKeys }),
-  call: <T extends CapiwsAnswer>(plugin: string, name: string, args?: unknown[]) =>
-    send<T>({ plugin, name, ...(args && { arguments: args }) }),
+  apikey: (domainsAndKeys: string[]) =>
+    send({ name: 'apikey', arguments: domainsAndKeys }, QUICK_TIMEOUT_MS),
+  call: <T extends CapiwsAnswer>(plugin: string, name: string, args?: unknown[], timeoutMs?: number) =>
+    send<T>({ plugin, name, ...(args && { arguments: args }) }, timeoutMs),
 };
