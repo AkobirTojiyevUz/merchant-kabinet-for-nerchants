@@ -14,7 +14,7 @@ import {
   type NotificationFilter,
 } from './api';
 import styles from './Notifications.module.css';
-import { NOTIFICATION_TONE, useNotificationText } from './useNotificationText';
+import { notificationTone, useNotificationText } from './useNotificationText';
 
 function NotificationRow({
   n,
@@ -26,7 +26,7 @@ function NotificationRow({
   canAct: boolean;
 }) {
   const text = useNotificationText()(n);
-  const tone = NOTIFICATION_TONE[n.type];
+  const tone = notificationTone(n.type);
 
   return (
     <div

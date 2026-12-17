@@ -29,8 +29,6 @@ function CredentialsStep({
   const { t } = useTranslation('auth');
   const completeSignIn = useCompleteSignIn();
   const [form] = Form.useForm<Credentials>();
-  const identifier = Form.useWatch('identifier', form) ?? '';
-  const password = Form.useWatch('password', form) ?? '';
   const [error, setError] = useState<string | null>(notice);
 
   const proceed = (result: LoginResult) => {
@@ -57,19 +55,22 @@ function CredentialsStep({
       }}
     >
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
-      <Form.Item name="identifier" label={t('login.identifier')}>
+      <Form.Item
+        name="identifier"
+        label={t('login.identifier')}
+        rules={[{ required: true, whitespace: true, message: t('login.identifierRequired') }]}
+      >
         <Input placeholder={t('login.identifierPlaceholder')} autoComplete="username" autoFocus />
       </Form.Item>
-      <Form.Item name="password" label={t('login.password')}>
+      <Form.Item
+        name="password"
+        label={t('login.password')}
+        rules={[{ required: true, message: t('login.passwordRequired') }]}
+      >
         <Input.Password placeholder="••••••••••" autoComplete="current-password" />
       </Form.Item>
-      <Button
-        type="primary"
-        htmlType="submit"
-        block
-        loading={login.isPending}
-        disabled={identifier.trim().length < 4 || !password}
-      >
+      {/* Always enabled: Chrome hides an autofilled password from the page until the first click. */}
+      <Button type="primary" htmlType="submit" block loading={login.isPending}>
         {t('login.submit')}
       </Button>
       <Divider plain style={{ margin: '16px 0' }}>
@@ -153,10 +154,7 @@ function OtpStep({
         style={{ marginBottom: 16 }}
       />
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
-      <OtpField
-        autoSubmit
-        onResend={resend}
-      />
+      <OtpField autoSubmit onResend={resend} />
       <Flex gap={8} style={{ marginTop: 16 }}>
         <Button onClick={() => onBack()}>{t('otp.back')}</Button>
         <Button type="primary" htmlType="submit" loading={verify.isPending} style={{ flex: 1 }}>

@@ -6,7 +6,8 @@ import type { ISODate, Me } from '@/shared/types/domain';
 export interface AccountSession {
   id: string;
   device: string;
-  city: string;
+  /** Resolved from the IP; null when unknown (local networks), then the IP is shown. */
+  city: string | null;
   ip: string;
   /** How the session was opened: password, password + SMS, E-IMZO. */
   method: string;
@@ -17,7 +18,7 @@ export interface AccountSession {
 
 export interface SessionsInfo {
   sessions: AccountSession[];
-  lastLogin: { at: ISODate; city: string } | null;
+  lastLogin: { at: ISODate; city: string | null } | null;
 }
 
 export const accountApi = {

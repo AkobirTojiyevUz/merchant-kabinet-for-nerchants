@@ -93,7 +93,6 @@
     "conditions": "Условия",
     "conditionsUzcard": "3 мес. на кассе · 6 и 12 по QR · {{rate}}%",
     "conditionsIslamic": "{{terms}} мес. · 3 мес. по умолчанию",
-    "offerRow": "{{document}} v{{version}}",
     "offerOnce": "Подписывается один раз при первом подключении",
     "noteConnect": "Действует сразу после ответа процессинга. Подписывает владелец.",
     "noteDisable": "serviceId продукта отвяжутся от терминалов, договор останется действующим.",
@@ -109,7 +108,6 @@
   },
   "drawer": {
     "title": "Терминал {{tid}}",
-    "meta": "{{branch}} · {{bank}} · MID {{mid}} · {{model}}",
     "connect": "Подключить",
     "disable": "Отключить продукт",
     "operations": "Операции терминала",

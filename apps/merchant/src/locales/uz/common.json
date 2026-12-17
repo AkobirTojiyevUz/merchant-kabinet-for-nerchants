@@ -77,7 +77,8 @@
   },
   "product": {
     "bnpl": "UzCard BNPL",
-    "islamic": "Etik muddatli to‘lov"
+    "islamic": "Etik muddatli to‘lov",
+    "qrPayment": "QR orqali to‘lov (TezQR)"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",

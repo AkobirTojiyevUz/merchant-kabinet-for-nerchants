@@ -9,7 +9,6 @@
     "phone": "Telefon",
     "email": "E-mail",
     "lastLogin": "Oxirgi kirish",
-    "lastLoginValue": "{{date}} · {{city}}",
     "note": "Kirish — telefon yoki login va parol orqali. Ikki bosqichli autentifikatsiya yoqilgan bo‘lsa, paroldan keyin SMS-kod so‘raymiz.",
     "editEmail": "E-mailni o‘zgartirish",
     "emailSaved": "E-mail saqlandi",

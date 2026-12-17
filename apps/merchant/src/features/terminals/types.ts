@@ -58,7 +58,8 @@ export interface PreviewRow {
 export interface ChangePreview {
   rows: PreviewRow[];
   /** First Islamic connection: the product offer is signed in the same package. */
-  offerRequired: { version: string } | null;
+  /** `version` null: Dev has not published the product offer yet. */
+  offerRequired: { version: string | null } | null;
   ratePercent: number | null;
 }
 
@@ -78,9 +79,9 @@ export type ConditionOp =
 export interface NewTerminal {
   tid: string;
   mid: string;
-  model: string;
-  acquirerBank: string;
-  address: string;
+  model: string | null;
+  acquirerBank: string | null;
+  address: string | null;
 }
 
 export interface NewTerminals {

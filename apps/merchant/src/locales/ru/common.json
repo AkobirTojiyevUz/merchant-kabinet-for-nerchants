@@ -77,7 +77,8 @@
   },
   "product": {
     "bnpl": "UzCard BNPL",
-    "islamic": "Этическая рассрочка"
+    "islamic": "Этическая рассрочка",
+    "qrPayment": "Оплата по QR (TezQR)"
   },
   "offerDocument": {
     "platform": "Оферта платформы",

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { EventTimeline, QueryState, useAction } from '@uzcard/ui';
+import { EventTimeline, joinMeta, QueryState, useAction } from '@uzcard/ui';
 import { Alert, Button, Card, Drawer, Flex, Grid, Input, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -179,12 +179,12 @@ export function TerminalDrawer({ tid, branches, onClose }: Props) {
           <Flex vertical gap={20}>
             {terminal && (
               <Typography.Text type="secondary">
-                {t('drawer.meta', {
-                  branch: terminal.branch?.name ?? t('noBranch'),
-                  bank: terminal.acquirerBank,
-                  mid: terminal.mid,
-                  model: terminal.model,
-                })}
+                {joinMeta(
+                  terminal.branch?.name ?? t('noBranch'),
+                  terminal.acquirerBank,
+                  `MID ${terminal.mid}`,
+                  terminal.model,
+                )}
               </Typography.Text>
             )}
             <TerminalName key={details.terminal.name ?? ''} terminal={details.terminal} />

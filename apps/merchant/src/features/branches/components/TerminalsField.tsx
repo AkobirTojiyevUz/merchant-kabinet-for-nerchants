@@ -1,3 +1,4 @@
+import { joinMeta } from '@uzcard/ui';
 import { Checkbox, Empty, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
@@ -43,7 +44,7 @@ export function TerminalsField({ value = [], onChange, options, branchId, disabl
                 {movesFrom && <Pill tone="warning">{t('form.movesFrom', { branch: o.branchName })}</Pill>}
               </Flex>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {[
+                {joinMeta(
                   o.model,
                   o.address,
                   own
@@ -51,7 +52,7 @@ export function TerminalsField({ value = [], onChange, options, branchId, disabl
                     : o.branchName
                       ? t('form.currentlyIn', { branch: o.branchName })
                       : t('form.noBranch'),
-                ].join(' · ')}
+                )}
               </Typography.Text>
             </Flex>
           </label>

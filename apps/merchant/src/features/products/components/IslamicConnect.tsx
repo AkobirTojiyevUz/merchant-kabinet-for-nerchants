@@ -5,10 +5,11 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { terminalsApi } from '@/features/terminals/api';
 import { useProductChange, useTerminalRights } from '@/features/terminals/hooks';
-import { useTermLabel } from '@/features/terminals/labels';
+import { useOfferItem, useTermLabel } from '@/features/terminals/labels';
 import { DEFAULT_TERM } from '@/features/terminals/status';
 import type { PreviewRow, TerminalRow } from '@/features/terminals/types';
 import { useMerchantId } from '@/shared/session/useSession';
+import { useComingSoonPreview } from '@/shared/ui/comingSoonPreview';
 import type { InstallmentTerm } from '@/shared/types/domain';
 import type { ProductInfo } from '../types';
 import styles from '../products.module.css';
@@ -30,19 +31,22 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
   const { t } = useTranslation(['products', 'common', 'terminals']);
   const merchantId = useMerchantId();
   const termLabel = useTermLabel();
+  const offerLabel = useOfferItem();
   const rights = useTerminalRights();
   const [terms, setTerms] = useState<InstallmentTerm[]>(info.terms.filter((x) => x <= 6));
   const [picked, setPicked] = useState<string[] | null>(null);
 
   const allTids = useMemo(() => terminals.map((x) => x.tid), [terminals]);
   const request = { action: 'connect' as const, product: 'islamic' as const, tids: allTids };
+  const inPreview = useComingSoonPreview();
   const preview = useQuery({
     queryKey: ['terminals', merchantId, 'preview', request],
     queryFn: () => terminalsApi.preview(merchantId, request),
+    enabled: !inPreview,
   });
 
   const offer = preview.data?.offerRequired;
-  const offerItem = offer ? `${t('common:offerDocument.islamic')} v${offer.version}` : undefined;
+  const offerItem = offer ? offerLabel('islamic', offer.version) : undefined;
   const change = useProductChange(offerItem);
 
   const rows = preview.data?.rows ?? [];

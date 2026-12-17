@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
 import { terminalsApi } from '../api';
 import { useProductChange } from '../hooks';
-import { useProductName } from '../labels';
+import { useOfferItem, useProductName } from '../labels';
 import type { ChangeRequest, PreviewRow } from '../types';
 
 interface Props {
@@ -18,6 +18,7 @@ export function ReviewModal({ request, onClose }: Props) {
   const { t } = useTranslation(['terminals', 'common', 'ui']);
   const merchantId = useMerchantId();
   const productName = useProductName();
+  const offerLabel = useOfferItem();
 
   const preview = useQuery({
     queryKey: ['terminals', merchantId, 'preview', request],
@@ -27,13 +28,7 @@ export function ReviewModal({ request, onClose }: Props) {
   });
 
   const offer = preview.data?.offerRequired;
-  const offerItem =
-    offer && request
-      ? t('review.offerRow', {
-          document: t(`common:offerDocument.${request.product}`),
-          version: offer.version,
-        })
-      : undefined;
+  const offerItem = offer && request ? offerLabel(request.product, offer.version) : undefined;
   const change = useProductChange(offerItem);
 
   if (!request) return null;

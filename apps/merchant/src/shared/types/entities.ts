@@ -27,10 +27,11 @@ export interface Terminal {
   /** The merchant's own label («Касса 1»); null — the cabinet shows the TID. */
   name: string | null;
   mid: string;
-  model: string;
-  acquirerBank: string;
-  address: string;
-  mcc: string;
+  /** Filled from the bank's register; null until the bank sends it. */
+  model: string | null;
+  acquirerBank: string | null;
+  address: string | null;
+  mcc: string | null;
   branchId: string | null;
   /** Every catalogue code; null — not connected. */
   products: {
@@ -56,14 +57,15 @@ export type BranchPublication =
   | { state: 'archived' }
   | {
       state: 'unpublished';
-      reason: 'merchant_blocked' | 'hidden' | 'no_hours' | 'no_location' | 'no_active_terminal';
+      reason: 'merchant_blocked' | 'hidden' | 'no_hours' | 'no_location' | 'no_photo' | 'no_active_terminal';
     };
 
 export interface Branch {
   id: string;
   name: string;
   shortName: string;
-  city: string;
+  /** null until the merchant picks one (branches imported from the bank register). */
+  city: string | null;
   /** District key (`useBranchLabels().district`); null until the merchant picks one. */
   district: string | null;
   address: string;
@@ -100,7 +102,8 @@ export type NotificationType =
   | 'branch_unpublished'
   | 'terminal_active'
   | 'photo_rejected'
-  | 'logo_approved';
+  | 'logo_approved'
+  | 'first_login_branch';
 
 export interface MerchantNotification {
   id: string;

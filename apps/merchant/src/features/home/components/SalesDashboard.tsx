@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { OpsUnavailable } from '@/features/operations/OpsUnavailable';
 import { useMerchantId } from '@/shared/session/useSession';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
+import { useComingSoonPreview } from '@/shared/ui/comingSoonPreview';
 import { homeQueries } from '../api';
 import { DASHBOARD_PERIODS, type Dashboard, type DashboardPeriod, type Metric } from '../types';
 import { RecentSales } from './RecentSales';
@@ -84,7 +85,11 @@ export function SalesDashboard() {
   const [period, setPeriod] = useState<DashboardPeriod>(30);
   const [product, setProduct] = useState<ProductCode | ''>('');
   const [asTable, setAsTable] = useState(false);
-  const query = useQuery(homeQueries.dashboard(merchantId, { period, product: product || undefined }));
+  const preview = useComingSoonPreview();
+  const query = useQuery({
+    ...homeQueries.dashboard(merchantId, { period, product: product || undefined }),
+    enabled: !preview,
+  });
   const data = query.data;
   const currency = t('common:currency');
 

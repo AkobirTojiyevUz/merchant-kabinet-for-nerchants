@@ -1,6 +1,14 @@
 import { RightOutlined, SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatInn, LIST_PAGINATION, PageHeader, TABLE_SCROLL, useAction, useUrlFilters } from '@uzcard/ui';
+import {
+  formatInn,
+  joinMeta,
+  LIST_PAGINATION,
+  PageHeader,
+  TABLE_SCROLL,
+  useAction,
+  useUrlFilters,
+} from '@uzcard/ui';
 import {
   Button,
   Card,
@@ -37,8 +45,8 @@ const CHIPS: (OverallStatus | 'all')[] = ['all', ...LEGEND, 'none'];
 
 const matches = (row: TerminalRow, query: string) =>
   !query ||
-  [row.tid, row.name ?? '', row.mid, row.address, row.branch?.name ?? ''].some((v) =>
-    v.toLowerCase().includes(query.toLowerCase()),
+  [row.tid, row.name, row.mid, row.address, row.branch?.name].some((v) =>
+    v?.toLowerCase().includes(query.toLowerCase()),
   );
 
 function Legend() {
@@ -272,7 +280,7 @@ export function TerminalsPage() {
                   )}
                 </Typography.Text>
                 <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {[row.branch?.shortName ?? t('noBranch'), row.model, row.acquirerBank].join(' · ')}
+                  {joinMeta(row.branch?.shortName ?? t('noBranch'), row.model, row.acquirerBank)}
                 </Typography.Text>
                 <Flex gap={16} wrap>
                   {PRODUCTS.map((p) => (

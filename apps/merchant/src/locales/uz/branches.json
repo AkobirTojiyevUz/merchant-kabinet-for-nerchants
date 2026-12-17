@@ -31,6 +31,7 @@
   "reason": {
     "merchant_blocked": "merchant bloklangan",
     "no_hours": "ish vaqti ko‘rsatilmagan",
+    "no_photo": "tasdiqlangan fotosurat yo‘q",
     "no_location": "xaritada nuqta belgilanmagan",
     "no_active_terminal": "muddatli to‘lovni qabul qiladigan terminal yo‘q",
     "hidden": "siz tomoningizdan e’londan olingan"
@@ -95,6 +96,7 @@
     "notChosen": "tanlanmagan",
     "city": "Shahar",
     "district": "Tuman",
+    "cityPlaceholder": "Shaharni tanlang",
     "districtPlaceholder": "Tumanni tanlang",
     "address": "Manzil",
     "addressPlaceholder": "Xaritadagi nuqta bo‘yicha to‘ldiriladi",
@@ -153,6 +155,7 @@
     "notBlocked": "Merchant bloklanmagan",
     "hours": "Ish kunlaridagi ish vaqti ko‘rsatilgan",
     "location": "Xaritada nuqta qo‘yilgan",
+    "photo": "Moderator tasdiqlagan fotosurat bor",
     "terminal": "Muddatli to‘lovni qabul qiladigan terminal bor",
     "propagation": "O‘zgarishlar UZCARD ilovasida 15 daqiqa ichida paydo bo‘ladi.",
     "hidden": "Filialni siz e’londan olgansiz. Xaridorlar yana ko‘rishi uchun «E’lon qilish» tugmasini bosing."

@@ -256,13 +256,17 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                   </Col>
                   <Col xs={24} md={12}>
                     <Form.Item name="city" label={t('form.city')}>
-                      <Select options={CITIES.map((c) => ({ value: c.value, label: t(`city.${c.key}`) }))} />
+                      <Select
+                        placeholder={t('form.cityPlaceholder')}
+                        options={CITIES.map((c) => ({ value: c.value, label: t(`city.${c.key}`) }))}
+                      />
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={12}>
                     <Form.Item name="district" label={t('form.district')}>
                       <Select
                         allowClear
+                        disabled={!watched.city}
                         placeholder={t('form.districtPlaceholder')}
                         options={districtsOf(watched.city).map((key) => ({
                           value: key,
@@ -354,6 +358,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                 <PublicationChecklist
                   hours={watched.hours ?? initial.hours}
                   hasLocation={!!watched.location}
+                  hasPhoto={!!branch?.photos.some((p) => p.status === 'ok')}
                   terminalIds={currentTerminals}
                   options={options}
                   blocked={merchant?.status === 'blocked'}

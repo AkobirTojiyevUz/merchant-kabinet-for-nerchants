@@ -1,4 +1,4 @@
-import { feedback, MODAL_TABLE_SCROLL } from '@uzcard/ui';
+import { feedback, joinMeta, MODAL_TABLE_SCROLL } from '@uzcard/ui';
 import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -97,8 +97,8 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
               title: t('columns.terminal'),
               render: (tid: string) => <b className="mono">{tid}</b>,
             },
-            { key: 'model', render: (_, n) => `${n.model} · ${n.acquirerBank}` },
-            { key: 'address', dataIndex: 'address', title: t('columns.branch') },
+            { key: 'model', render: (_, n) => joinMeta(n.model, n.acquirerBank) },
+            { key: 'address', title: t('columns.branch'), render: (_, n) => n.address ?? '—' },
           ]}
         />
         <Form

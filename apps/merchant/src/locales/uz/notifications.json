@@ -16,9 +16,10 @@
       "cta": "Qayta urinish"
     },
     "offer_new_version": {
-      "title": "«UzCard BNPL» ofertasining yangi {{version}} versiyasi",
+      "title": "{{document}}: yangi {{version}} versiya",
       "body": "{{date}} gacha imzolang, aks holda mahsulot to‘xtatiladi.",
       "bodyExpired": "Imzolash muddati tugadi — mahsulot to‘xtatildi. Imzolang, terminallar «Faol» holatiga qaytadi.",
+      "bodyNoDate": "Yangi versiyani 30 kun ichida imzolang, aks holda mahsulot to‘xtatiladi.",
       "cta": "Imzolash"
     },
     "new_terminals": {
@@ -38,12 +39,22 @@
     },
     "photo_rejected": {
       "title": "«{{branch}}» filiali fotosurati rad etildi",
-      "body": "Moderator fotosuratni o‘tkazmadi. Uni almashtiring — qolgan fotosuratlar xaridorlarga ko‘rinadi.",
+      "body": "Moderator fotosuratni o‘tkazmadi{{reason}}. Uni almashtiring — qolgan fotosuratlar xaridorlarga ko‘rinadi.",
       "cta": "Almashtirish"
     },
     "logo_approved": {
       "title": "Logotip tasdiqlandi",
       "body": "Xaridorlar uni UZCARD ilovasida ko‘radi."
+    },
+    "first_login_branch": {
+      "title": "Filiallarni tekshiring",
+      "body": "Manzil, ish vaqti va fotosuratlar to‘g‘riligiga ishonch hosil qiling — xaridorlar sizni UZCARD ilovasida shular orqali topadi.",
+      "cta": "Filiallarga"
+    },
+    "unknown": {
+      "title": "Yangi bildirishnoma",
+      "body": "Tafsilotlar tegishli bo‘limda.",
+      "cta": "Ochish"
     }
   }
 }

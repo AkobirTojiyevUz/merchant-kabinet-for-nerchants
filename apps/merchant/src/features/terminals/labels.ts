@@ -28,6 +28,16 @@ export function useTermLabel() {
   return useCallback((term: InstallmentTerm) => t('conditions.term', { count: term }), [t]);
 }
 
+/** «Оферта «Этическая рассрочка» v1.0» line of the signing list; without a version when Dev has none yet. */
+export function useOfferItem() {
+  const { t } = useTranslation('common');
+  return useCallback(
+    (product: ProductCode, version: string | null) =>
+      [t(`offerDocument.${product}`), version && `v${version}`].filter(Boolean).join(' '),
+    [t],
+  );
+}
+
 export function useProductName() {
   const { t } = useTranslation('common');
   return useCallback((product: ProductCode) => t(`product.${product}`), [t]);

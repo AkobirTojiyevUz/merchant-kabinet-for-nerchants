@@ -8,6 +8,8 @@ import type { TerminalOption } from '../types';
 interface Props {
   hours: Hours;
   hasLocation: boolean;
+  /** At least one photo approved by the moderator. */
+  hasPhoto: boolean;
   terminalIds: string[];
   options: TerminalOption[];
   blocked: boolean;
@@ -20,6 +22,7 @@ interface Props {
 export function PublicationChecklist({
   hours,
   hasLocation,
+  hasPhoto,
   terminalIds,
   options,
   blocked,
@@ -33,6 +36,7 @@ export function PublicationChecklist({
     ...(blocked ? [{ key: 'blocked', label: t('checklist.notBlocked'), done: false }] : []),
     { key: 'hours', label: t('checklist.hours'), done: !!hours.weekdays },
     { key: 'location', label: t('checklist.location'), done: hasLocation },
+    { key: 'photo', label: t('checklist.photo'), done: hasPhoto },
     { key: 'terminal', label: t('checklist.terminal'), done: activeTerminal },
   ];
   const visible = !archived && !hidden && items.every((i) => i.done);

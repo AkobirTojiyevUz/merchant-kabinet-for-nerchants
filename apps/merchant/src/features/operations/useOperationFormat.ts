@@ -1,4 +1,4 @@
-import { formatDate, formatTiyin } from '@uzcard/ui';
+import { formatDate, formatTiyin, joinMeta } from '@uzcard/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Operation } from './types';
@@ -9,11 +9,19 @@ export function useOperationFormat() {
   return useMemo(
     () => ({
       amount: (op: Operation) => formatTiyin(op.amount, t('currency')),
+      // No product: a plain QR payment (TezQR) — not an installment, so no term either.
       product: (op: Operation) =>
-        [t(`product.${op.product}`), op.channel === 'qr' ? 'QR' : null].filter(Boolean).join(' · '),
-      term: (op: Operation) => t('months', { count: op.term }),
+        op.product
+          ? [t(`product.${op.product}`), op.channel === 'qr' ? 'QR' : null].filter(Boolean).join(' · ')
+          : t('product.qrPayment'),
+      term: (op: Operation) => (op.product && op.term ? t('months', { count: op.term }) : '—'),
+      /** Product and term in one line, without a dangling separator for QR payments. */
+      productTerm: (op: Operation) =>
+        op.product && op.term
+          ? `${[t(`product.${op.product}`), op.channel === 'qr' ? 'QR' : null].filter(Boolean).join(' · ')} · ${t('months', { count: op.term })}`
+          : t('product.qrPayment'),
       when: (op: Operation) => formatDate(op.at, 'short'),
-      place: (op: Operation) => [op.branchLabel, op.tid].filter(Boolean).join(' · '),
+      place: (op: Operation) => joinMeta(op.branchLabel, op.tid),
     }),
     [t],
   );

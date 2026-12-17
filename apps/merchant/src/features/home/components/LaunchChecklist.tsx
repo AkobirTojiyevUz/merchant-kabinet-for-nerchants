@@ -19,7 +19,12 @@ interface StepConfig {
 }
 
 const STEPS: Record<ChecklistStep, StepConfig> = {
-  offers: { sub: (t, { params }) => (params.date ? formatDate(params.date) : t('checklist.offers.pending')) },
+  // the date is when it was signed: an unsigned step may still carry the previous signature's date
+  offers: {
+    cta: { section: 'documents', label: (t) => t('checklist.open') },
+    sub: (t, { done, params }) =>
+      done && params.date ? formatDate(params.date) : t('checklist.offers.pending'),
+  },
   terminals: {
     cta: { section: 'terminals', label: (t) => t('checklist.open') },
     sub: (t, { params }) =>
@@ -35,7 +40,8 @@ const STEPS: Record<ChecklistStep, StepConfig> = {
     sub: (t, { params }) => t('checklist.branches.sub', { visible: params.visible, total: params.total }),
   },
   firstSale: {
-    sub: (t, { params }) => (params.date ? formatDate(params.date) : t('checklist.firstSale.pending')),
+    sub: (t, { done, params }) =>
+      done && params.date ? formatDate(params.date) : t('checklist.firstSale.pending'),
   },
   logo: {
     cta: { section: 'profile', label: (t) => t('checklist.add') },

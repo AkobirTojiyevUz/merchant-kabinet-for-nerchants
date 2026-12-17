@@ -84,7 +84,7 @@ function OperationCard({ op }: { op: Operation }) {
         <StatusBadge group="operation" value={op.status} />
       </Flex>
       <Flex justify="space-between" gap={8} style={{ marginTop: 8, fontSize: 13 }}>
-        <span>{`${f.product(op)} · ${f.term(op)}`}</span>
+        <span>{f.productTerm(op)}</span>
         <Typography.Text type="secondary" className="mono">
           {op.card}
         </Typography.Text>

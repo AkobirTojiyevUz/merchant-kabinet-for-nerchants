@@ -17,8 +17,8 @@ export type BranchInput = Pick<
 
 export interface TerminalOption {
   tid: string;
-  model: string;
-  address: string;
+  model: string | null;
+  address: string | null;
   branchId: string | null;
   branchName: string | null;
   /** UzCard BNPL status on the terminal. */

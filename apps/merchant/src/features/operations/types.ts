@@ -12,9 +12,10 @@ export interface Operation {
   rrn: string;
   /** Tiyin. */
   amount: number;
-  product: ProductCode;
+  /** null — a plain QR payment (TezQR), not an installment; `term` is 0 then. */
+  product: ProductCode | null;
   channel: 'card' | 'qr';
-  term: InstallmentTerm;
+  term: InstallmentTerm | 0;
   status: OperationStatus;
   card: string;
 }

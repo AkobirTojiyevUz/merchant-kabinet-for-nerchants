@@ -68,7 +68,25 @@ export function BranchesPage() {
     },
     // the address under the branch name is enough on a portrait tablet
     { title: t('columns.city'), key: 'place', responsive: ['lg'], render: (_, b) => labels.place(b) },
-    { title: t('columns.hours'), key: 'hours', width: 170, render: (_, b) => labels.hours(b.hours) ?? '—' },
+    {
+      title: t('columns.hours'),
+      key: 'hours',
+      width: 170,
+      render: (_, b) => {
+        const lines = labels.hoursList(b.hours);
+        return lines.length ? (
+          <Flex vertical>
+            {lines.map((line) => (
+              <span key={line} style={{ whiteSpace: 'nowrap' }}>
+                {line}
+              </span>
+            ))}
+          </Flex>
+        ) : (
+          '—'
+        );
+      },
+    },
     {
       title: t('columns.terminals'),
       responsive: ['lg'],

@@ -81,6 +81,10 @@ export function formatMoney(value: number, currency: string) {
 /** Backend amount (tiyin) as "5 000 000 сум". */
 export const formatTiyin = (tiyin: number, currency: string) => formatMoney(tiyinToSum(tiyin), currency);
 
+/** Secondary line «a · b · c»: missing parts (null, '', false) are left out, not printed as "null". */
+export const joinMeta = (...parts: (string | number | null | undefined | false)[]) =>
+  parts.filter((p) => p !== null && p !== undefined && p !== false && p !== '').join(' · ');
+
 /** 503 912 000 → "503,9 млн" style short numbers for KPI tiles. */
 export function formatCompact(value: number) {
   const { intl, compactUnits } = languageConfig(i18n.language);

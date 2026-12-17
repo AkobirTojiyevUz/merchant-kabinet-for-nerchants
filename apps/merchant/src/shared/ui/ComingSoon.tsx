@@ -2,6 +2,7 @@ import { ClockCircleOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PreviewContext } from './comingSoonPreview';
 
 const frame: CSSProperties = {
   position: 'relative',
@@ -71,7 +72,7 @@ export function ComingSoon({ children, title, description, minHeight = 360 }: Pr
   return (
     <section style={{ ...frame, minHeight }} aria-label={t('comingSoon.title')}>
       <div inert aria-hidden>
-        {children}
+        <PreviewContext.Provider value>{children}</PreviewContext.Provider>
       </div>
       <div style={glass}>
         <div style={label} role="status">

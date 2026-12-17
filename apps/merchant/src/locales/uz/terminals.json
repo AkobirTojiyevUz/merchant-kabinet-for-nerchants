@@ -93,7 +93,6 @@
     "conditions": "Shartlar",
     "conditionsUzcard": "Kassada 3 oy · QR orqali 6 va 12 · {{rate}}%",
     "conditionsIslamic": "{{terms}} oy · 3 oy standart",
-    "offerRow": "{{document}} v{{version}}",
     "offerOnce": "Birinchi ulanishda bir marta imzolanadi",
     "noteConnect": "Protsessing javobidan so‘ng darhol amal qiladi. Egasi imzolaydi.",
     "noteDisable": "Mahsulot serviceId’lari terminallardan uziladi, shartnoma amalda qoladi.",
@@ -109,7 +108,6 @@
   },
   "drawer": {
     "title": "Terminal {{tid}}",
-    "meta": "{{branch}} · {{bank}} · MID {{mid}} · {{model}}",
     "connect": "Ulash",
     "disable": "Mahsulotni o‘chirish",
     "operations": "Terminal operatsiyalari",

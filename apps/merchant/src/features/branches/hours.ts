@@ -28,7 +28,7 @@ export type DayLabel = Weekday | 'monSat' | 'daily';
  * Short schedule with equal days merged: "Ежедневно 10:00–21:00",
  * "Пн–Сб 09:00–20:00 · Вс выходной"; `null` when nothing is filled.
  */
-export function hoursSummary(hours: Hours, labels: Record<DayLabel, string>, dayOff: string) {
+export function hoursLines(hours: Hours, labels: Record<DayLabel, string>, dayOff: string) {
   const { weekdays, saturday, sunday } = hours;
   const groups: [DayLabel, string][] =
     weekdays && weekdays === saturday && saturday === sunday
@@ -42,5 +42,5 @@ export function hoursSummary(hours: Hours, labels: Record<DayLabel, string>, day
   const parts = groups
     .filter(([, value]) => value)
     .map(([label, value]) => `${labels[label]} ${value === DAY_OFF ? dayOff : value}`);
-  return parts.length ? parts.join(' · ') : null;
+  return parts;
 }

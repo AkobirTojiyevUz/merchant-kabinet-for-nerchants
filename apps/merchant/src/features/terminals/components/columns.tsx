@@ -1,3 +1,4 @@
+import { joinMeta } from '@uzcard/ui';
 import { Flex, Typography, type TableColumnType } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ export function useTerminalColumns(onOpen: (tid: string) => void) {
               )}
             </Typography.Link>
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {`${row.model} · ${row.acquirerBank}`}
+              {joinMeta(row.model, row.acquirerBank)}
             </Typography.Text>
           </Flex>
         ),
