@@ -1,12 +1,12 @@
 import { CheckCircleFilled, PhoneOutlined } from '@ant-design/icons';
-import { formatDate, formatInn, formatPhone, initials, normalizePhone, Pill, useAction } from '@uzcard/ui';
+import { formatDate, formatInn, formatPhone, initials, Pill } from '@uzcard/ui';
 import { Alert, Avatar, Button, Card, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { registrationApi } from '../../api';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
+import { useRegister, type Registered } from '../../lib/useRegister';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
 import { DeclineModal } from './DeclineModal';
@@ -54,7 +54,7 @@ function AgentPrepared({ agent }: { agent: NonNullable<RegistrationSession['agen
 /** Terminals found by INN are not connected at registration: that happens in the cabinet, product by product. */
 function TerminalsInfo({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common']);
-  const eligible = session.terminals?.filter((x) => x.eligible).length ?? 0;
+  const eligible = session.terminals.filter((x) => x.eligible).length;
   return (
     <Card title={t('products.title')}>
       <div className={styles.tile}>
@@ -69,7 +69,7 @@ function TerminalsInfo({ session }: { session: RegistrationSession }) {
 
 interface Props {
   session: RegistrationSession;
-  onRegistered: (token: string) => void;
+  onRegistered: (registered: Registered) => void;
 }
 
 /** «Заполните данные» — one form for new, manager-prepared, Islamic-client and no-terminal registrations. */
@@ -89,19 +89,7 @@ export function DataStep({ session, onRegistered }: Props) {
     loginAvailable: login.available,
     phoneVerified,
   });
-  const complete = useAction((v: RegistrationForm) =>
-    registrationApi.complete(session.id, {
-      name: v.name?.trim() ?? session.prefill.name,
-      brand: v.brand?.trim() ?? session.prefill.brand,
-      category: v.category ?? session.prefill.category,
-      phone: normalizePhone(v.phone ?? session.prefill.phone),
-      email: v.email ?? '',
-      login: v.login ?? defaultLogin(session.head),
-      password: v.password ?? '',
-      logoName: logo?.name ?? session.prefill.logoLabel,
-      platformOfferAccepted: !!v.accepted,
-    }),
-  );
+  const complete = useRegister(session, logo);
 
   const noTerminals = session.kind === 'noTerminals';
   const missingBadge = state.missing.length
@@ -125,7 +113,7 @@ export function DataStep({ session, onRegistered }: Props) {
       onFinish={() => {
         if (state.blocker) return;
         complete.mutate(form.getFieldsValue(true) as RegistrationForm, {
-          onSuccess: ({ token }) => onRegistered(token),
+          onSuccess: onRegistered,
         });
       }}
     >

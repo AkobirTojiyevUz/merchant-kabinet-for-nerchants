@@ -1,9 +1,7 @@
 variables:
   IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   DEV_VITE_API_URL: "/api/v1"
-  DEV_VITE_API_MOCK: "true"
   DEV_VITE_EIMZO_API_KEYS: ""
-  DEV_VITE_EDS: ""
 
 workflow:
   rules:
@@ -28,9 +26,7 @@ build:image:
       --dockerfile "$CI_PROJECT_DIR/Dockerfile"
       --build-arg "APP_BUILD=$CI_COMMIT_SHORT_SHA"
       --build-arg "VITE_API_URL=$DEV_VITE_API_URL"
-      --build-arg "VITE_API_MOCK=$DEV_VITE_API_MOCK"
       --build-arg "VITE_EIMZO_API_KEYS=$DEV_VITE_EIMZO_API_KEYS"
-      --build-arg "VITE_EDS=$DEV_VITE_EDS"
       --cache=true
       --cache-repo "$CI_REGISTRY_IMAGE/cache"
       --image-download-retry=3

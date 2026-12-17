@@ -1,9 +1,14 @@
-/** Entities shared by several cabinet features. Wire format = backend contract. */
+/**
+ * Entities shared by several cabinet features. Wire format = MERCHANT-BFF contract (camelCase),
+ * except ids: int64 ids arrive as numbers and are kept as strings (`shared/api.ts`).
+ */
 
+/** ISO 8601, UTC. Shown in Tashkent time (`formatDate`). */
 export type ISODate = string;
 
-export type ProductCode = 'uzcard' | 'islamic';
-export const PRODUCTS: readonly ProductCode[] = ['uzcard', 'islamic'];
+/** Catalogue codes (`GET /products`). Uzcard BNPL was `uzcard` before. */
+export type ProductCode = 'bnpl' | 'islamic';
+export const PRODUCTS: readonly ProductCode[] = ['bnpl', 'islamic'];
 
 export type OfferDocument = 'platform' | ProductCode;
 
@@ -26,30 +31,38 @@ export interface Membership {
   merchantId: string;
   legalName: string;
   inn: string;
+  merchantStatus: 'active' | 'blocked' | null;
   roleId: string;
   /** System role code, or null for a custom role (then `roleName` is shown). */
   systemRole: SystemRole | null;
   roleName: string;
+  owner: boolean;
   permissions: Permission[];
   /** `all`, or the branch ids this user is limited to (cashier = one). */
   scope: 'all' | string[];
   /** Short label of the only branch for scoped users, e.g. "Бунёдкор, 5". */
   scopeLabel: string | null;
+  /** Always null for now: offers live in the product service (see `context.pendingOffer`). */
   offerDeadline: ISODate | null;
+  /** Grows when the role or scope changes: the cabinet reloads `/me` and the context. */
+  rolesVersion: number;
 }
 
 export interface Me {
   id: string;
+  login: string | null;
   fullName: string;
   shortName: string;
-  phone: string;
-  login: string;
+  phone: string | null;
+  phoneMasked: string | null;
   email: string | null;
   twoFactor: boolean;
+  lastLoginAt: ISODate | null;
   memberships: Membership[];
 }
 
-export type OfferState = 'signing' | 'expired' | 'signed';
+/** `pending` — still within the signing period; `overdue` — the deadline passed. */
+export type OfferState = 'pending' | 'overdue';
 
 /** Live state of the selected legal entity: drives banners, badges and onboarding. */
 export interface MerchantContext {
@@ -70,7 +83,9 @@ export interface MerchantContext {
     unboundTerminals: number;
     preparedBy: string | null;
   } | null;
-  counters: { notifications: number; terminalsAttention: number };
+  /** `notifications` is null when the notification service did not answer. */
+  counters: { notifications: number | null; terminalsAttention: number };
+  /** Support contacts: shown instead of the chat while the chat is off. */
   support: { phone: string; hours: string; telegram: string };
 }
 

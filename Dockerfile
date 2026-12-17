@@ -6,12 +6,10 @@ COPY packages ./packages
 RUN npm ci --no-audit --fund=false
 COPY . .
 ARG VITE_API_URL
-ARG VITE_API_MOCK
 ARG VITE_EIMZO_API_KEYS=""
-ARG VITE_EDS=""
 ARG APP_BUILD
-ENV VITE_API_URL=${VITE_API_URL} VITE_API_MOCK=${VITE_API_MOCK} VITE_EIMZO_API_KEYS=${VITE_EIMZO_API_KEYS} VITE_EDS=${VITE_EDS}
-RUN test -n "$VITE_API_URL" && test -n "$VITE_API_MOCK" && npm run build -w @uzcard/merchant
+ENV VITE_API_URL=${VITE_API_URL} VITE_EIMZO_API_KEYS=${VITE_EIMZO_API_KEYS}
+RUN test -n "$VITE_API_URL" && npm run build -w @uzcard/merchant
 
 FROM nginx:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,8 +1,17 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { InstallmentTerm, ProductCode } from '@/shared/types/domain';
-import type { TerminalProduct } from '@/shared/types/entities';
+import type { TerminalProduct, TerminalReason } from '@/shared/types/entities';
 import type { HistoryEntry } from './types';
+
+const REASONS: readonly string[] = [
+  'processing_timeout',
+  'processing_rejected',
+  'approval_rejected',
+  'mcc_not_allowed',
+  'merchant_blocked',
+  'offer_expired',
+] satisfies TerminalReason[];
 
 /** Human text for a product status reason (code + params from the server). */
 export function useReasonText() {
@@ -28,11 +37,14 @@ export function useHistoryText() {
   const { t } = useTranslation('terminals');
   const productName = useProductName();
   return useCallback(
-    ({ event, params }: HistoryEntry) =>
-      t(`history.${event}`, {
+    ({ event, params }: HistoryEntry) => {
+      const text = t(`history.${event}`, {
         ...params,
         product: params.product ? productName(params.product as ProductCode) : '',
-      }),
+      });
+      const reason = params.reason as TerminalReason | undefined;
+      return reason && REASONS.includes(reason) ? `${text}: ${t(`reasonShort.${reason}`)}` : text;
+    },
     [t, productName],
   );
 }

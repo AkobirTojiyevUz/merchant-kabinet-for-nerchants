@@ -37,6 +37,7 @@ export function LocationField({ value, onChange, address, onAddress, invalid, di
     setNearby(null);
     try {
       const found = await branchesApi.reverseGeocode(point);
+      if (!found.address) return;
       if (!address.trim()) onAddress(found.address);
       else if (found.address !== address.trim()) setNearby(found.address);
     } catch {

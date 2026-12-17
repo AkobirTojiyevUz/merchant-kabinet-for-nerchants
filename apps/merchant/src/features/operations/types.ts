@@ -10,6 +10,7 @@ export interface Operation {
   branchLabel: string | null;
   tid: string;
   rrn: string;
+  /** Tiyin. */
   amount: number;
   product: ProductCode;
   channel: 'card' | 'qr';
@@ -38,7 +39,7 @@ export interface OperationFilters {
 export interface OperationsPage extends Paginated<Operation> {
   /** Operations are loaded from processing once a day. */
   dataAsOf: ISODate;
-  /** Successful operations within the filter. */
+  /** Successful operations within the filter; `amount` in tiyin. */
   totals: { count: number; amount: number };
   /** Filter options already limited to the caller's scope. */
   facets: {

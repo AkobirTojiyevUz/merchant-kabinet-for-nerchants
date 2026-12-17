@@ -4,7 +4,7 @@ import {
   ApiError,
   feedback,
   formatDate,
-  formatMoney,
+  formatTiyin,
   formatNumber,
   PageHeader,
   useAction,
@@ -73,7 +73,7 @@ export function OperationsPage() {
 
   const query = useQuery(operationQueries.list(merchantId, filters));
   const data = query.data;
-  const unavailable = query.error instanceof ApiError && query.error.code === 'ops_unavailable';
+  const unavailable = query.error instanceof ApiError && query.error.is('OPERATIONS_UNAVAILABLE');
 
   const exportCsv = useAction(() => operationsApi.exportCsv(merchantId, filters), {
     success: t('exported', { count: data?.total ?? 0 }),
@@ -207,7 +207,7 @@ export function OperationsPage() {
             {' · '}
             {t('turnover', {
               sales: formatNumber(data.totals.count),
-              amount: formatMoney(data.totals.amount, t('common:currency')),
+              amount: formatTiyin(data.totals.amount, t('common:currency')),
             })}
           </Typography.Text>
         )}

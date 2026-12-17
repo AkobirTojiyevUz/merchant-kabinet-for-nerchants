@@ -14,7 +14,7 @@ export const NO_ACCESS: Access = { isOwner: false, scoped: true, canSign: false,
 /** UI mirror of the backend permission model; the server re-checks every call. */
 export function accessFor(membership: Membership | null): Access {
   if (!membership) return NO_ACCESS;
-  const isOwner = membership.systemRole === 'owner';
+  const isOwner = membership.owner || membership.systemRole === 'owner';
   return {
     isOwner,
     scoped: membership.scope !== 'all',

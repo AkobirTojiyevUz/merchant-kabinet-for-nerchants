@@ -32,7 +32,7 @@
   "legend": {
     "active": "muddatli to‘lovni qabul qiladi",
     "error": "«Qayta urinish»ni bosing",
-    "rejected": "faoliyat turiga ruxsat yo‘q",
+    "rejected": "protsessing yoki Uzcard rad etdi",
     "suspended": "oferta imzolanmagan yoki bloklangan",
     "pending": "protsessing javobi kutilmoqda"
   },
@@ -43,7 +43,17 @@
     "processing_timeout": "Protsessing 3 urinishdan keyin javob bermadi. Xaridorlar hozircha muddatli to‘lovsiz to‘lamoqda.",
     "mcc_not_allowed": "Terminalning faoliyat turi (MCC {{mcc}}) muddatli to‘lov uchun ruxsat etilmagan. Faoliyat turini ekvayer-bank orqali o‘zgartiring.",
     "merchant_blocked": "Merchant ekvayer-bank arizasiga ko‘ra bloklangan.",
-    "offer_expired": "Oferta muddatida imzolanmagan. Imzolang — mahsulot darhol tiklanadi."
+    "offer_expired": "Oferta muddatida imzolanmagan. Imzolang — mahsulot darhol tiklanadi.",
+    "processing_rejected": "Protsessing ulanishni rad etdi. Sababini ekvayer-bankdan yoki Uzcard yordam xizmatidan bilib oling.",
+    "approval_rejected": "Uzcard mahsulot ulanishini ma’qullamadi. Savollar bo‘lsa — Uzcard yordam xizmatiga."
+  },
+  "reasonShort": {
+    "processing_timeout": "protsessing javob bermadi",
+    "mcc_not_allowed": "faoliyat turiga ruxsat yo‘q",
+    "merchant_blocked": "merchant bloklangan",
+    "offer_expired": "oferta imzolanmagan",
+    "processing_rejected": "protsessing rad etdi",
+    "approval_rejected": "Uzcard rad etdi"
   },
   "conditionsShort": "{{terms}} oy",
   "bulk": {
@@ -150,7 +160,8 @@
     "retry": "«{{product}}»ni qayta ulash",
     "applied": "Protsessing «{{product}}» qo‘llanganini tasdiqladi",
     "timeout": "Protsessing javob bermadi (3-urinish) · «{{product}}»",
-    "rejected": "Protsessing rad etdi: faoliyat turiga ruxsat yo‘q",
+    "approved": "«{{product}}» ulanishi ma’qullandi",
+    "rejected": "«{{product}}» bo‘yicha rad javobi",
     "condition_add": "{{term}} oylik shart qo‘shildi (ERI)",
     "condition_remove": "{{term}} oylik shart o‘chirildi (ERI)",
     "condition_swap": "{{term}} oylik shart {{newTerm}} oyga almashtirildi (ERI)",

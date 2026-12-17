@@ -41,8 +41,8 @@ export interface EdsClient {
   isAvailable: () => Promise<boolean>;
   certificates: () => Promise<Certificate[]>;
   /**
-   * Signs `data` (text, signed as UTF-8) and returns an attached PKCS#7 in base64.
+   * Signs `data` (text, signed as UTF-8; or bytes already in base64) and returns an attached PKCS#7 in base64.
    * The key password or PIN is asked by E-IMZO in its own window — never by the page.
    */
-  sign: (certificateId: string, data: string) => Promise<string>;
+  sign: (certificateId: string, data: string, encoding?: 'text' | 'base64') => Promise<string>;
 }

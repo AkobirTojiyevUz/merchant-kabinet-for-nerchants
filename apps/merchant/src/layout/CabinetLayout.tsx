@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { cabinetPath, NAV_GROUP_ORDER, SECTIONS } from '@/app/sections';
+import { features } from '@/config/env';
 import { SupportChat } from '@/features/support/SupportChat';
 import { useSession } from '@/shared/session/useSession';
 import { EntitySwitcher } from './EntitySwitcher';
@@ -25,7 +26,7 @@ function useNav(): NavGroup[] {
           path: `/cabinet/${s.path}`,
           icon: s.icon,
           label: t(`nav.${access.scoped && s.scopedLabel ? s.scopedLabel : s.key}`),
-          badge: s.badge ? merchant?.counters[s.badge] : undefined,
+          badge: (s.badge && merchant?.counters[s.badge]) ?? undefined,
         })),
     })).filter((g) => g.items.length);
   }, [access, merchant, t]);
@@ -88,7 +89,7 @@ export function CabinetLayout() {
       banner={<MerchantBanner />}
     >
       <Outlet />
-      <SupportChat />
+      {features.supportChat && <SupportChat />}
     </AppShell>
   );
 }

@@ -1,6 +1,6 @@
 import type { InstallmentTerm, ISODate, OfferDocument, ProductCode, ProductStatus } from './domain';
 
-/** Status as the server reports it: stored state with derived suspension already applied. */
+/** Product state of a terminal, from integration-hub: suspension (blocked merchant, expired offer) applied. */
 export interface TerminalProduct {
   status: ProductStatus;
   reason: TerminalReason | null;
@@ -8,7 +8,13 @@ export interface TerminalProduct {
   updatedAt: ISODate;
 }
 
-export type TerminalReason = 'processing_timeout' | 'mcc_not_allowed' | 'merchant_blocked' | 'offer_expired';
+export type TerminalReason =
+  | 'processing_timeout'
+  | 'processing_rejected'
+  | 'approval_rejected'
+  | 'mcc_not_allowed'
+  | 'merchant_blocked'
+  | 'offer_expired';
 
 export interface IslamicCondition {
   term: InstallmentTerm;
@@ -26,16 +32,11 @@ export interface Terminal {
   address: string;
   mcc: string;
   branchId: string | null;
+  /** Every catalogue code; null — not connected. */
   products: {
-    uzcard: TerminalProduct | null;
+    bnpl: TerminalProduct | null;
     islamic: (TerminalProduct & { conditions: IslamicCondition[] }) | null;
   };
-}
-
-export interface TerminalHistoryEntry {
-  at: ISODate;
-  text: string;
-  actor: string | null;
 }
 
 export type Weekday = 'weekdays' | 'saturday' | 'sunday';

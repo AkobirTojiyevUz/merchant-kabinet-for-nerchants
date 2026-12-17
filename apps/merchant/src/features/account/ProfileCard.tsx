@@ -58,7 +58,7 @@ export function ProfileCard({ me }: { me: Me }) {
           { key: 'name', label: t('profile.fullName'), children: me.fullName },
           { key: 'role', label: t('profile.role'), children: role },
           { key: 'login', label: t('profile.login'), children: me.login },
-          { key: 'phone', label: t('profile.phone'), children: formatPhone(me.phone) },
+          { key: 'phone', label: t('profile.phone'), children: me.phone ? formatPhone(me.phone) : (me.phoneMasked ?? '—') },
           {
             key: 'email',
             label: t('profile.email'),

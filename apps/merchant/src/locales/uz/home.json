@@ -68,11 +68,11 @@
     "week": "Hafta",
     "total": "Jami, mln so‘m",
     "series": {
-      "uzcard": "UZCARD",
+      "bnpl": "UZCARD",
       "islamic": "Etik"
     },
     "tipTotal": "Jami: {{value}} mln so‘m",
-    "tipSplit": "UZCARD: {{uzcard}} · Etik: {{islamic}}",
+    "tipSplit": "UZCARD: {{bnpl}} · Etik: {{islamic}}",
     "tipCount": "Savdolar: {{count}}",
     "ariaDay": "{{count}} kunlik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m",
     "ariaWeek": "{{count}} haftalik muddatli to‘lov aylanmasi: jami {{total}} mln so‘m"

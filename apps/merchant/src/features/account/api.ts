@@ -7,6 +7,10 @@ export interface AccountSession {
   id: string;
   device: string;
   city: string;
+  ip: string;
+  /** How the session was opened: password, password + SMS, E-IMZO. */
+  method: string;
+  createdAt: ISODate;
   lastSeenAt: ISODate;
   current: boolean;
 }
@@ -20,8 +24,8 @@ export const accountApi = {
   updateEmail: (email: string | null) => unwrap(http.put<Me>('/me', { email })),
   changePassword: (current: string, password: string) =>
     unwrap(http.post<void>('/me/password', { current, password })),
-  sendTwoFactorCode: (enabled: boolean) =>
-    unwrap(http.post<{ maskedPhone: string }>('/me/2fa/otp', { enabled })),
+  /** The code switches 2FA to the opposite of its current state. */
+  sendTwoFactorCode: () => unwrap(http.post<{ maskedPhone: string }>('/me/2fa/otp')),
   setTwoFactor: (enabled: boolean, code: string) => unwrap(http.post<Me>('/me/2fa', { enabled, code })),
   sessions: () => unwrap(http.get<SessionsInfo>('/me/sessions')),
   endOtherSessions: () => unwrap(http.delete<void>('/me/sessions/others')),

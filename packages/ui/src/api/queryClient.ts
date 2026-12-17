@@ -9,14 +9,33 @@ declare module '@tanstack/react-query' {
   }
 }
 
-export function describeError(error: unknown) {
+/**
+ * Text for an error. A known code gets the app's own text (`errors:<CODE>` — the tag without its
+ * `<service>.` prefix, values from `params`); otherwise the server's translated message, then a
+ * generic one. Server faults carry the correlation id so the user can quote it to support.
+ * `values` fill what only the caller knows.
+ */
+export function describeError(error: unknown, values?: Record<string, unknown>) {
   if (!(error instanceof ApiError)) return i18n.t('ui:state.unexpected');
-  if (error.code === 'network_error') return i18n.t('ui:state.networkError');
-  if (error.status === 403) return i18n.t('ui:state.forbidden');
-  return error.message || i18n.t('ui:state.unexpected');
+  if (error.tag === 'network_error') return i18n.t('ui:state.networkError');
+
+  const key = `errors:${error.tag.slice(error.tag.lastIndexOf('.') + 1)}`;
+  if (error.tag && i18n.exists(key)) return i18n.t(key, { ...error.params, ...values, defaultValue: '' });
+
+  const text =
+    error.status === 403
+      ? i18n.t('ui:state.forbidden')
+      : error.status === 429
+        ? i18n.t('ui:state.rateLimited')
+        : error.status === 503
+          ? i18n.t('ui:state.unavailable')
+          : error.message || i18n.t('ui:state.unexpected');
+  return error.status >= 500 && error.correlationId
+    ? `${text} ${i18n.t('ui:state.correlation', { id: error.correlationId })}`
+    : text;
 }
 
-/** Shared defaults: no retry on 4xx, global error toast for mutations (opt out with `meta.silent`). */
+/** Shared defaults: retry only what the server marks retryable, global error toast for mutations. */
 export function createQueryClient() {
   return new QueryClient({
     mutationCache: new MutationCache({
@@ -29,7 +48,8 @@ export function createQueryClient() {
         staleTime: 30_000,
         refetchOnWindowFocus: false,
         retry: (count, error) =>
-          !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 2,
+          count < 2 &&
+          (!(error instanceof ApiError) || error.tag === 'network_error' || (error.retryable && error.status !== 503)),
       },
     },
   });

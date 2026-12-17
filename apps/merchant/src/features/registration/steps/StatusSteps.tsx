@@ -10,31 +10,24 @@ import { usePause } from '../lib/usePause';
 import type { RegistrationSession } from '../types';
 import styles from '../registration.module.css';
 
-export function WaitStep({ session }: { session: RegistrationSession }) {
+/** No MID or terminal was found by INN: an operator checks the application; no cabinet yet. */
+export function ReviewStep({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common']);
-  const { pause } = usePause();
   const [openCallback, callbackModal] = useCallbackModal();
 
   return (
     <StepCard
-      title={t('wait.title')}
-      text={t('wait.text')}
-      actions={
-        <>
-          <Button onClick={openCallback}>{t('header.callMe')}</Button>
-          <Button type="link" onClick={pause}>
-            {t('wait.later')}
-          </Button>
-        </>
-      }
+      title={t('review.title')}
+      text={t('review.text')}
+      actions={<Button onClick={openCallback}>{t('header.callMe')}</Button>}
     >
       <ProgressRows
         rows={[
           { key: 'eds', label: t('wait.eds'), state: t('progress.done'), tone: 'success' },
           { key: 'req', label: t('wait.requisites'), state: t('progress.received'), tone: 'success' },
           {
-            key: 'terminals',
-            label: t('wait.terminals', { inn: formatInn(session.inn) }),
+            key: 'review',
+            label: t('review.operator', { inn: formatInn(session.inn) }),
             state: t('progress.requesting'),
             tone: 'warning',
             busy: true,
@@ -46,6 +39,30 @@ export function WaitStep({ session }: { session: RegistrationSession }) {
   );
 }
 
+/** The application was turned down by an operator or ran out of time: start again with the key. */
+export function ClosedStep({ session }: { session: RegistrationSession }) {
+  const { t } = useTranslation('registration');
+  const navigate = useNavigate();
+  const [openCallback, callbackModal] = useCallbackModal();
+  const rejected = session.status === 'rejected';
+
+  return (
+    <StepCard
+      title={t(rejected ? 'closed.rejectedTitle' : 'closed.expiredTitle')}
+      text={rejected ? (session.rejectReason ?? t('closed.rejectedText')) : t('closed.expiredText')}
+      actions={
+        <>
+          <Button type="primary" onClick={() => void navigate('/register')}>
+            {t('closed.again')}
+          </Button>
+          <Button onClick={openCallback}>{t('header.callMe')}</Button>
+        </>
+      }
+    >
+      {callbackModal}
+    </StepCard>
+  );
+}
 export function ResumeStep({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common', 'ui']);
   const { resume } = usePause();
@@ -77,14 +94,15 @@ export function ResumeStep({ session }: { session: RegistrationSession }) {
   );
 }
 
-export function ExistsStep({ session }: { session: RegistrationSession }) {
+/** The INN of the key already has a cabinet (onboarding.MERCHANT_EXISTS at start). */
+export function ExistsStep({ org, inn }: { org: string; inn: string }) {
   const { t } = useTranslation(['registration', 'common']);
   const navigate = useNavigate();
   const [openCallback, callbackModal] = useCallbackModal();
 
   return (
     <StepCard
-      title={t('exists.title', { org: session.legalName })}
+      title={t('exists.title', { org })}
       text={t('exists.text')}
       actions={
         <>
@@ -100,7 +118,7 @@ export function ExistsStep({ session }: { session: RegistrationSession }) {
     >
       <div className={styles.row}>
         <span className="muted">{t('exists.innFromKey')}</span>
-        <span className={styles.rowValue}>{formatInn(session.inn)}</span>
+        <span className={styles.rowValue}>{formatInn(inn)}</span>
       </div>
       {callbackModal}
     </StepCard>
@@ -124,7 +142,7 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
   const navigate = useNavigate();
   const { signIn } = useSession();
   const noTerminals = session.kind === 'noTerminals';
-  const terminals = session.terminals?.filter((x) => x.eligible).length ?? 0;
+  const terminals = session.terminals.filter((x) => x.eligible).length;
   const date = formatDate(session.registeredAt, 'dateTime');
   // an agent already added branches and attached terminals; the merchant only connects and invites
   const prepared = !!session.agent;

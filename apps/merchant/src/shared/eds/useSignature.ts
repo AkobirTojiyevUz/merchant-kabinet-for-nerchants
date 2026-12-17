@@ -1,23 +1,34 @@
 import { createContext, use } from 'react';
 import { EdsError } from './client';
 
+/** Text handed to E-IMZO, exactly as the server issued it. */
+export interface SignDocument {
+  /** Signing document id for an action; null for a challenge. */
+  id: string | null;
+  text: string;
+  /** `base64` — `text` already holds the bytes to sign (registration application). */
+  encoding?: 'text' | 'base64';
+}
+
 export interface SignRequest {
-  /** Lines shown under «Что подписываете». For a document they are also what the server puts into it. */
+  /** Lines shown under «Что подписываете»: the user's summary of the action. */
   items: string[];
   title?: string;
   /** Restrict keys to this organisation (owner signs only with the entity's key). */
   inn?: string;
   /**
-   * `auth` signs a one-time challenge of E-IMZO-SERVER (sign-in, registration start);
-   * `document` signs the text the server prepared for an action (offers, terminals, owner change).
+   * Fetches the text to sign once a key is chosen, so a 10-minute document is never stale:
+   * an E-IMZO-SERVER challenge, or the server's document for an action.
    */
-  purpose?: 'auth' | 'document';
+  document: () => Promise<SignDocument>;
 }
 
 export interface SignResult {
   /** Attached PKCS#7, base64. */
   signature: string;
   certificateId: string;
+  /** Id of the signed document (null for a challenge). */
+  documentId: string | null;
 }
 
 export const SignatureContext = createContext<{ sign: (request: SignRequest) => Promise<SignResult> } | null>(

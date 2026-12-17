@@ -76,12 +76,12 @@
     "toHome": "Bosh sahifaga"
   },
   "product": {
-    "uzcard": "UzCard BNPL",
+    "bnpl": "UzCard BNPL",
     "islamic": "Etik muddatli to‘lov"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",
-    "uzcard": "«UzCard BNPL» ofertasi",
+    "bnpl": "«UzCard BNPL» ofertasi",
     "islamic": "«Etik muddatli to‘lov» ofertasi"
   },
   "status": {

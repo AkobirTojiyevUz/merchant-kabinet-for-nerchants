@@ -39,7 +39,7 @@ export function TerminalsField({ value = [], onChange, options, branchId, disabl
                 <Typography.Text strong className="mono">
                   {o.tid}
                 </Typography.Text>
-                <StatusBadge group="productStatus" value={o.uzcard ?? 'none'} />
+                <StatusBadge group="productStatus" value={o.bnpl ?? 'none'} />
                 {movesFrom && <Pill tone="warning">{t('form.movesFrom', { branch: o.branchName })}</Pill>}
               </Flex>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>

@@ -1,13 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { describeError, feedback, useAction } from '@uzcard/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { feedback, useAction } from '@uzcard/ui';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isSignCancelled, useSignature } from '@/shared/eds/useSignature';
+import type { SignedAction, SigningAction } from '@/shared/eds/api';
+import { useSignedAction } from '@/shared/eds/useSignedAction';
 import { sessionKeys, useMerchantId, useSession } from '@/shared/session/useSession';
 import type { ProductCode } from '@/shared/types/domain';
 import { terminalQueries, terminalsApi } from './api';
 import { useProductName } from './labels';
-import type { ChangeRequest, ConditionOp } from './types';
+import type { ChangeRequest, ConditionOp, NewTerminalsConnect } from './types';
 
 /** What the current user may do with terminals in the selected entity. */
 export function useTerminalRights() {
@@ -38,35 +39,6 @@ export function useRefreshTerminals() {
   );
 }
 
-/**
- * Signs with the owner's key, then runs the request with the signature.
- * Closing the signature dialog is not an error and shows nothing.
- */
-export function useSignedMutation<TVars, TResult>(options: {
-  items: (vars: TVars) => string[];
-  run: (vars: TVars, signature: string) => Promise<TResult>;
-  success: (result: TResult, vars: TVars) => string;
-}) {
-  const { sign } = useSignature();
-  const { membership } = useSession();
-  const refresh = useRefreshTerminals();
-
-  return useMutation({
-    meta: { silent: true },
-    mutationFn: async (vars: TVars) => {
-      const { signature } = await sign({ items: options.items(vars), inn: membership?.inn });
-      return options.run(vars, signature);
-    },
-    onSuccess: async (result, vars) => {
-      feedback.success(options.success(result, vars));
-      await refresh();
-    },
-    onError: (error) => {
-      if (!isSignCancelled(error)) feedback.error(describeError(error));
-    },
-  });
-}
-
 export function useNewTerminals(enabled: boolean) {
   const merchantId = useMerchantId();
   return useQuery({ ...terminalQueries.fresh(merchantId), enabled });
@@ -87,14 +59,32 @@ export function useRetry() {
   );
 }
 
+/** Signed terminal action: success toast and fresh terminal state afterwards. */
+function useSignedTerminalAction<TVars, TResult>(options: {
+  signing: (vars: TVars) => SigningAction;
+  items: (vars: TVars) => string[];
+  run: (vars: TVars, signed: SignedAction) => Promise<TResult>;
+  success: (result: TResult, vars: TVars) => string;
+}) {
+  const refresh = useRefreshTerminals();
+  return useSignedAction({
+    ...options,
+    onSuccess: async (result: TResult, vars: TVars) => {
+      feedback.success(options.success(result, vars));
+      await refresh();
+    },
+  });
+}
+
 /** Connect / disable a product on several terminals with one signature. */
 export function useProductChange(offerItem?: string) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
   const productName = useProductName();
 
-  return useSignedMutation({
-    items: (request: ChangeRequest) => [
+  return useSignedTerminalAction({
+    signing: (request: ChangeRequest) => ({ action: 'productChange', params: request }),
+    items: (request) => [
       ...(offerItem ? [offerItem] : []),
       t('review.signItem', {
         action: t(`review.signAction.${request.action}`),
@@ -102,7 +92,7 @@ export function useProductChange(offerItem?: string) {
         tids: request.tids.join(', '),
       }),
     ],
-    run: (request, signature) => terminalsApi.applyChange(merchantId, { ...request, signature }),
+    run: (request, signed) => terminalsApi.applyChange(merchantId, request, signed),
     success: ({ applied }, request) =>
       request.action === 'connect'
         ? t('review.connected', { count: applied })
@@ -110,12 +100,14 @@ export function useProductChange(offerItem?: string) {
   });
 }
 
-export function useConditionChange(tid: string, termLabel: (term: number) => string) {
+/** Add, remove or swap a term of a conditional product (Islamic installment) on one terminal. */
+export function useConditionChange(tid: string, termLabel: (term: number) => string, product: ProductCode = 'islamic') {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
 
-  return useSignedMutation({
-    items: (change: ConditionOp) => [
+  return useSignedTerminalAction({
+    signing: (change: ConditionOp) => ({ action: 'conditionChange', params: { tid, product, ...change } }),
+    items: (change) => [
       change.op === 'swap'
         ? t('conditions.signSwap', { term: termLabel(change.term), newTerm: termLabel(change.newTerm), tid })
         : t(change.op === 'add' ? 'conditions.signAdd' : 'conditions.signRemove', {
@@ -123,7 +115,26 @@ export function useConditionChange(tid: string, termLabel: (term: number) => str
             tid,
           }),
     ],
-    run: (change, signature) => terminalsApi.changeCondition(merchantId, tid, { ...change, signature }),
+    run: (change, signed) => terminalsApi.changeCondition(merchantId, tid, product, change, signed),
     success: (_, change) => t(change.op === 'remove' ? 'conditions.removed' : 'conditions.applied', { tid }),
+  });
+}
+
+/** Take freshly found terminals into the cabinet, bind them and switch products on. */
+export function useConnectNewTerminals() {
+  const { t } = useTranslation('terminals');
+  const merchantId = useMerchantId();
+  const productName = useProductName();
+
+  return useSignedTerminalAction({
+    signing: (request: NewTerminalsConnect) => ({ action: 'terminalsConnect', params: request }),
+    items: (request) => [
+      t('fresh.signItem', {
+        tids: request.tids.join(', '),
+        products: request.products.map(productName).join(', '),
+      }),
+    ],
+    run: (request, signed) => terminalsApi.connectNew(merchantId, request, signed),
+    success: ({ connected }) => t('fresh.done', { count: connected }),
   });
 }

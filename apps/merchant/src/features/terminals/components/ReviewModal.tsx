@@ -103,7 +103,7 @@ export function ReviewModal({ request, onClose }: Props) {
                   key: 'conditions',
                   label: t('review.conditions'),
                   children:
-                    request.product === 'uzcard'
+                    request.product === 'bnpl'
                       ? t('review.conditionsUzcard', { rate: preview.data?.ratePercent ?? '' })
                       : t('review.conditionsIslamic', { terms }),
                 },

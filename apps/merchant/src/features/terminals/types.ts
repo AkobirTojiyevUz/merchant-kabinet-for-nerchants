@@ -25,6 +25,7 @@ export type HistoryEvent =
   | 'connect'
   | 'disable'
   | 'retry'
+  | 'approved'
   | 'applied'
   | 'timeout'
   | 'rejected'
@@ -88,8 +89,9 @@ export interface NewTerminals {
   products: ProductCode[];
 }
 
+/** Wire form: the same fields go into the `terminalsConnect` signing document. */
 export interface NewTerminalsConnect {
   tids: string[];
   products: ProductCode[];
-  branchId: string | null;
+  branchId: number | null;
 }

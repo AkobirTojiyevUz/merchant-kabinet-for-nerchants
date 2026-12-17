@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { cabinetPath, type SectionKey } from '@/app/sections';
 import { useSession } from '@/shared/session/useSession';
-import { openSupportChat } from '@/features/support/events';
 
 const OFFER_PAGES: SectionKey[] = ['home', 'terminals', 'products'];
 
@@ -28,7 +27,7 @@ export function MerchantBanner() {
         title={t('banner.blockedTitle')}
         description={t('banner.blockedBody', { reason: merchant.block?.reason ?? '' })}
         action={
-          <Button size="small" onClick={openSupportChat}>
+          <Button size="small" href={`tel:${merchant.support.phone.replace(/[^\d+]/g, '')}`}>
             {t('banner.blockedCta')}
           </Button>
         }
@@ -40,18 +39,18 @@ export function MerchantBanner() {
   if (!offer || access.scoped) return null;
   // A signing reminder belongs where the offer matters; an expired offer is shown everywhere.
   if (
-    offer.state === 'signing' &&
+    offer.state === 'pending' &&
     !OFFER_PAGES.some((section) => pathname.startsWith(cabinetPath(section)))
   ) {
     return null;
   }
 
-  const document = t(`product.${offer.document === 'platform' ? 'uzcard' : offer.document}`);
+  const document = t(`offerDocument.${offer.document}`);
   const values = { document, version: offer.version, date: formatDate(offer.deadline) };
   const toDocuments = () => void navigate(cabinetPath('documents'));
   const ownerNote = access.canSign ? '' : ` ${t('banner.ownerSigns')}`;
 
-  if (offer.state === 'signing') {
+  if (offer.state === 'pending') {
     return (
       <Alert
         type="warning"

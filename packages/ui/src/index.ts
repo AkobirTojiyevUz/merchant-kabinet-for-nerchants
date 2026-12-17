@@ -23,7 +23,16 @@ export {
 export { createI18n, uiResources } from './i18n/createI18n';
 export { useLocalizedName } from './i18n/useLocalizedName';
 
-export { ApiError, createHttp, createTokenStore, unwrap, type TokenStore } from './api/http';
+export {
+  ApiError,
+  createHttp,
+  createTokenStore,
+  refreshSession,
+  unwrap,
+  type ApiErrorBody,
+  type HttpOptions,
+  type TokenStore,
+} from './api/http';
 export { createQueryClient, describeError } from './api/queryClient';
 export { useAction } from './api/useAction';
 export { downloadFile, saveBlob } from './api/download';

@@ -1,4 +1,4 @@
-import type { InstallmentTerm, ProductCode, ProductStatus } from '@/shared/types/domain';
+import { PRODUCTS, type InstallmentTerm, type ProductCode, type ProductStatus } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
 
 export type CellStatus = ProductStatus | 'none' | 'nofit';
@@ -21,19 +21,20 @@ export const productOf = (t: Terminal, product: ProductCode) => t.products[produ
 export function cellStatus(t: Terminal, product: ProductCode): CellStatus {
   const state = productOf(t, product);
   if (state) return state.status;
-  return t.products.uzcard?.status === 'rejected' && product === 'islamic' ? 'nofit' : 'none';
+  return product === 'islamic' && isMccRejected(t) ? 'nofit' : 'none';
 }
 
 /** First present among both products by severity; «Без продуктов» otherwise. */
 export function overallStatus(t: Terminal): OverallStatus {
-  const statuses = [t.products.uzcard?.status, t.products.islamic?.status];
+  const statuses = PRODUCTS.map((p) => t.products[p]?.status);
   return OVERALL_ORDER.find((s) => statuses.includes(s)) ?? 'none';
 }
 
-export const isMccRejected = (t: Terminal) => t.products.uzcard?.status === 'rejected';
+/** Processing turned the MCC down: no installment product fits this terminal. */
+export const isMccRejected = (t: Terminal) =>
+  t.products.bnpl?.status === 'rejected' && t.products.bnpl.reason === 'mcc_not_allowed';
 
-export const isPending = (t: Terminal) =>
-  [t.products.uzcard, t.products.islamic].some((p) => p?.status === 'pending');
+export const isPending = (t: Terminal) => PRODUCTS.some((p) => t.products[p]?.status === 'pending');
 
 export interface ProductTotals {
   total: number;

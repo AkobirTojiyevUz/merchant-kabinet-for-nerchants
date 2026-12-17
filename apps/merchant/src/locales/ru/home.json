@@ -80,11 +80,11 @@
     "week": "Неделя",
     "total": "Всего, млн сум",
     "series": {
-      "uzcard": "UZCARD",
+      "bnpl": "UZCARD",
       "islamic": "Этическая"
     },
     "tipTotal": "Всего: {{value}} млн сум",
-    "tipSplit": "UZCARD: {{uzcard}} · Этическая: {{islamic}}",
+    "tipSplit": "UZCARD: {{bnpl}} · Этическая: {{islamic}}",
     "tipCount": "Продаж: {{count}}",
     "ariaDay": "Оборот в рассрочку по дням за {{count}} дн.: всего {{total}} млн сум",
     "ariaWeek": "Оборот в рассрочку по неделям, {{count}} нед.: всего {{total}} млн сум"

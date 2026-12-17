@@ -1,20 +1,20 @@
-import { formatNumber } from '@uzcard/ui';
+import { formatDate, formatNumber, tiyinToSum } from '@uzcard/ui';
 import { Flex, Table, Tooltip, Typography } from 'antd';
-import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Dashboard, SeriesPoint } from '../types';
 import styles from '../Home.module.css';
 
-const SERIES = ['uzcard', 'islamic'] as const;
-const SERIES_COLOR = { uzcard: 'var(--brand-primary)', islamic: 'var(--tone-warning-fg)' } as const;
+const SERIES = ['bnpl', 'islamic'] as const;
+const SERIES_COLOR = { bnpl: 'var(--brand-primary)', islamic: 'var(--tone-warning-fg)' } as const;
 const NICE_FACTORS = [1, 2, 2.5, 5, 10];
 const BAR = 10;
 const GAP = 4;
 const HEIGHT = 100;
 
-const millions = (value: number) => value / 1_000_000;
-const total = (p: SeriesPoint) => p.uzcard + p.islamic;
+/** Tiyin → millions of sum. */
+const millions = (tiyin: number) => tiyinToSum(tiyin) / 1_000_000;
+const total = (p: SeriesPoint) => p.bnpl + p.islamic;
 
 /** Top of the axis: twice the smallest round step (1, 2, 2.5, 5 × 10ⁿ) covering half the max. */
 function niceTop(max: number) {
@@ -36,8 +36,8 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
 
   const label = (p: SeriesPoint) =>
     granularity === 'week'
-      ? `${dayjs(p.from).format('DD.MM')}–${dayjs(p.to).format('DD.MM')}`
-      : dayjs(p.to).format('DD.MM.YYYY');
+      ? `${formatDate(p.from, 'dayMonth')}–${formatDate(p.to, 'dayMonth')}`
+      : formatDate(p.to);
   const mln = (value: number) => formatNumber(Math.round(millions(value) * 10) / 10);
 
   const top = useMemo(() => niceTop(Math.max(...series.map((p) => millions(total(p))), 0)), [series]);
@@ -103,7 +103,7 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
             />
           ))}
           {series.map((p, i) => {
-            const uz = y(p.uzcard);
+            const uz = y(p.bnpl);
             const isl = y(p.islamic);
             return (
               <Tooltip
@@ -113,7 +113,7 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
                     <b>{label(p)}</b>
                     <span>{t('chart.tipTotal', { value: mln(total(p)) })}</span>
                     {showLegend && (
-                      <span>{t('chart.tipSplit', { uzcard: mln(p.uzcard), islamic: mln(p.islamic) })}</span>
+                      <span>{t('chart.tipSplit', { bnpl: mln(p.bnpl), islamic: mln(p.islamic) })}</span>
                     )}
                     <span>{t('chart.tipCount', { count: p.count })}</span>
                   </Flex>
@@ -132,7 +132,7 @@ export function TurnoverChart({ data, showLegend, asTable }: Props) {
                     />
                   )}
                   <rect
-                    fill={SERIES_COLOR.uzcard}
+                    fill={SERIES_COLOR.bnpl}
                     x={i * (BAR + GAP)}
                     y={HEIGHT - uz}
                     width={BAR}

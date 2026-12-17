@@ -21,7 +21,7 @@ function useFacts() {
       label: t('fact.state'),
       value: totals.error ? t('fact.errors', { count: totals.error }) : t('fact.noErrors'),
     };
-    if (code === 'uzcard') {
+    if (code === 'bnpl') {
       return [
         {
           key: 'terminals',
@@ -57,7 +57,7 @@ function useFacts() {
 }
 
 export function ProductMark({ code }: { code: ProductCode }) {
-  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'uzcard' ? 'U' : 'E'}</span>;
+  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'bnpl' ? 'U' : 'E'}</span>;
 }
 
 function ProductCard({ code }: { code: ProductCode }) {
@@ -65,7 +65,7 @@ function ProductCard({ code }: { code: ProductCode }) {
   const navigate = useNavigate();
   const facts = useFacts();
   const { summary, totals, loading } = useProductData(code);
-  const connected = code === 'uzcard' || (summary?.offerSigned && totals.connected > 0);
+  const connected = code === 'bnpl' || (summary?.offerSigned && totals.connected > 0);
 
   return (
     <Card className={styles.card}>

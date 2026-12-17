@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ApiError, describeError, formatDate, formatPhone, QueryState } from '@uzcard/ui';
+import { ApiError, describeError, formatDate, QueryState } from '@uzcard/ui';
 import { Alert, Button, Descriptions, Form, Input, Result, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ interface AcceptValues {
 }
 
 function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
-  const { t } = useTranslation(['auth', 'common']);
+  const { t } = useTranslation(['auth', 'common', 'ui']);
   const completeSignIn = useCompleteSignIn();
   const [form] = Form.useForm<AcceptValues>();
   const values = Form.useWatch([], form) ?? {};
@@ -25,12 +25,13 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
   const loginOk = LOGIN_PATTERN.test(values.login ?? '');
 
   const accept = useMutation({
-    mutationFn: ({ login, password }: AcceptValues) => authApi.acceptInvite(token, login, password),
+    mutationFn: ({ login, password }: AcceptValues) =>
+      authApi.acceptInvite(token, password, invite.existingAccount ? undefined : login),
     meta: { silent: true },
-    onSuccess: ({ token: session }) => completeSignIn(session),
+    onSuccess: ({ accessToken }) => completeSignIn(accessToken),
     onError: (e, { login }) => {
-      if (e instanceof ApiError && e.code === 'login_taken') {
-        form.setFields([{ name: 'login', errors: [t('invite.loginTaken', { login })] }]);
+      if (e instanceof ApiError && e.is('AUTH_LOGIN_TAKEN', 'AUTH_LOGIN_INVALID')) {
+        form.setFields([{ name: 'login', errors: [describeError(e, { login })] }]);
       } else setError(describeError(e));
     },
   });
@@ -50,8 +51,31 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
           { key: 'until', label: t('invite.validUntil'), children: formatDate(invite.expiresAt, 'dateTime') },
         ]}
       />
-      <Typography.Paragraph>{t('invite.setCredentials')}</Typography.Paragraph>
+      <Typography.Paragraph>
+        {invite.existingAccount ? t('invite.existingAccount') : t('invite.setCredentials')}
+      </Typography.Paragraph>
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+      {invite.existingAccount ? (
+        <Form<AcceptValues>
+          layout="vertical"
+          requiredMark={false}
+          onFinish={(v) => {
+            setError(null);
+            accept.mutate(v);
+          }}
+        >
+          <Form.Item
+            name="password"
+            label={t('invite.currentPassword')}
+            rules={[{ required: true, message: t('ui:form.required') }]}
+          >
+            <Input.Password autoComplete="current-password" autoFocus />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" block loading={accept.isPending}>
+            {t('invite.submit')}
+          </Button>
+        </Form>
+      ) : (
       <Form<AcceptValues>
         form={form}
         layout="vertical"
@@ -65,7 +89,7 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
         <Form.Item
           name="login"
           label={t('invite.login')}
-          extra={t('invite.loginHint', { phone: formatPhone(invite.phone) })}
+          extra={t('invite.loginHint', { phone: invite.maskedPhone })}
           rules={[{ pattern: LOGIN_PATTERN, required: true, message: t('invite.loginInvalid') }]}
           normalize={(v: string) => v.toLowerCase()}
         >
@@ -82,6 +106,7 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
           {t('invite.submit')}
         </Button>
       </Form>
+      )}
       <Typography.Paragraph type="secondary" style={{ margin: '16px 0 0', fontSize: 13 }}>
         {t('invite.note')}
       </Typography.Paragraph>
@@ -92,15 +117,14 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
 function InviteProblem({ error }: { error: Error }) {
   const { t } = useTranslation('auth');
   const navigate = useNavigate();
-  const expired = error instanceof ApiError && error.status === 410;
-  const phone =
-    error instanceof ApiError && typeof error.details.phone === 'string' ? error.details.phone : '';
+  const expired = error instanceof ApiError && error.is('AUTH_INVITE_EXPIRED');
+  const phone = error instanceof ApiError ? String(error.params.maskedPhone ?? '') : '';
 
   return (
     <Result
       status={expired ? 'warning' : 'info'}
       title={expired ? t('invite.expiredTitle') : t('invite.notFoundTitle')}
-      subTitle={expired ? t('invite.expiredBody', { phone: formatPhone(phone) }) : t('invite.notFoundBody')}
+      subTitle={expired ? t('invite.expiredBody', { phone }) : t('invite.notFoundBody')}
       extra={<Button onClick={() => void navigate('/login')}>{t('backToLogin')}</Button>}
     />
   );

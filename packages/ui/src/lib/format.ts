@@ -1,18 +1,35 @@
 import dayjs from 'dayjs';
+import timezone from 'dayjs/plugin/timezone';
+import utc from 'dayjs/plugin/utc';
 import i18n from 'i18next';
 import { languageConfig } from '../i18n/languages';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+/** ISO 8601 in UTC, as the backend sends it (`2026-12-17T03:12:00Z`). */
 export type ISODate = string;
+
+/** Business days, periods and every time on screen follow Tashkent, whatever the browser's zone. */
+export const TIME_ZONE = 'Asia/Tashkent';
+
+/** A backend instant as Tashkent wall-clock time. */
+export const inTashkent = (value: ISODate) => dayjs.utc(value).tz(TIME_ZONE);
 
 const PATTERNS = {
   date: 'DD.MM.YYYY',
   dateTime: 'DD.MM.YYYY HH:mm',
   short: 'DD.MM HH:mm',
+  time: 'HH:mm',
+  dayMonth: 'DD.MM',
 } as const;
 
 export function formatDate(value: ISODate | null | undefined, pattern: keyof typeof PATTERNS = 'date') {
-  return value ? dayjs(value).format(PATTERNS[pattern]) : '—';
+  return value ? inTashkent(value).format(PATTERNS[pattern]) : '—';
 }
+
+/** Money travels in tiyin (integer); the UI shows sum. */
+export const tiyinToSum = (tiyin: number) => tiyin / 100;
 
 export function formatNumber(value: number) {
   return new Intl.NumberFormat(languageConfig(i18n.language).intl).format(value);
@@ -60,6 +77,9 @@ export const isCompletePhone = (phone: string) => normalizePhone(phone).length =
 export function formatMoney(value: number, currency: string) {
   return `${formatNumber(Math.round(value))} ${currency}`;
 }
+
+/** Backend amount (tiyin) as "5 000 000 сум". */
+export const formatTiyin = (tiyin: number, currency: string) => formatMoney(tiyinToSum(tiyin), currency);
 
 /** 503 912 000 → "503,9 млн" style short numbers for KPI tiles. */
 export function formatCompact(value: number) {

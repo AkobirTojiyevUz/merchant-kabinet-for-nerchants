@@ -29,7 +29,7 @@ function ProductView({ code }: { code: ProductCode }) {
 
   if (loading || !info) return <Skeleton active paragraph={{ rows: 8 }} />;
 
-  const connected = code === 'uzcard' || (!!summary?.offerSigned && totals.connected > 0);
+  const connected = code === 'bnpl' || (!!summary?.offerSigned && totals.connected > 0);
   const showWizard = code === 'islamic' && (!connected || wizard);
   const comingSoon = COMING_SOON.includes(code);
 
@@ -41,7 +41,7 @@ function ProductView({ code }: { code: ProductCode }) {
 
   const tableAction =
     rights.change &&
-    (code === 'uzcard' ? (
+    (code === 'bnpl' ? (
       <Button onClick={addTerminals}>{t('addTerminals')}</Button>
     ) : (
       <Button onClick={() => setWizard(true)}>{t('table.connectOthers')}</Button>
@@ -74,7 +74,7 @@ function ProductView({ code }: { code: ProductCode }) {
         }
         meta={!comingSoon && summary && <StatusBadge group="productAggregate" value={summary.aggregate} />}
         description={
-          code === 'uzcard'
+          code === 'bnpl'
             ? t('headline', { active: totals.active, total: totals.total })
             : t('description.islamic')
         }

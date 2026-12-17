@@ -1,11 +1,11 @@
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 
 /**
- * URL names of the product pages. The product code stays the backend's (`islamic`);
- * the address follows the name merchants see («Этическая рассрочка»).
+ * URL names of the product pages. The product code stays the backend's (`bnpl`, `islamic`);
+ * the address follows the name merchants see («UzCard BNPL», «Этическая рассрочка»).
  */
 const SLUGS: Record<ProductCode, string> = {
-  uzcard: 'uzcard',
+  bnpl: 'uzcard',
   islamic: 'ethical',
 };
 

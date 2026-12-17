@@ -1,4 +1,4 @@
-import { formatDate, formatMoney } from '@uzcard/ui';
+import { formatDate, formatTiyin } from '@uzcard/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Operation } from './types';
@@ -8,7 +8,7 @@ export function useOperationFormat() {
   const { t } = useTranslation('common');
   return useMemo(
     () => ({
-      amount: (op: Operation) => formatMoney(op.amount, t('currency')),
+      amount: (op: Operation) => formatTiyin(op.amount, t('currency')),
       product: (op: Operation) =>
         [t(`product.${op.product}`), op.channel === 'qr' ? 'QR' : null].filter(Boolean).join(' · '),
       term: (op: Operation) => t('months', { count: op.term }),

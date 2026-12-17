@@ -31,6 +31,9 @@
     "networkError": "Server bilan aloqa yo‘q. Internetni tekshiring.",
     "forbidden": "Bu amal uchun huquqingiz yetarli emas",
     "unexpected": "Nimadir noto‘g‘ri ketdi. Qaytadan urinib ko‘ring.",
+    "rateLimited": "So‘rovlar juda ko‘p. Birozdan keyin qayta urinib ko‘ring.",
+    "unavailable": "Xizmat vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko‘ring.",
+    "correlation": "(xato kodi: {{id}})",
     "saved": "Saqlandi",
     "copied": "Nusxa olindi",
     "sentForApproval": "Ikkinchi xodimga tasdiqlash uchun yuborildi"

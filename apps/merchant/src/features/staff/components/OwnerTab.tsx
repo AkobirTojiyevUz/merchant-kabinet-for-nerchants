@@ -1,10 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
-import { describeError, feedback, formatDate, formatInn, useAction } from '@uzcard/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { feedback, formatDate, formatInn } from '@uzcard/ui';
 import { Alert, Button, Card, Col, Flex, Radio, Row, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eds } from '@/shared/eds/client';
-import { isSignCancelled, useSignature } from '@/shared/eds/useSignature';
+import { useSignedAction } from '@/shared/eds/useSignedAction';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { Pill } from '@/shared/ui/StatusBadge';
 import { staffApi, staffKeys, staffQueries, type OwnerChangeInput } from '../api';
@@ -14,7 +14,6 @@ export function OwnerTab() {
   const { t } = useTranslation('staff');
   const merchantId = useMerchantId();
   const { membership } = useSession();
-  const { sign } = useSignature();
   const inn = membership?.inn ?? '';
   const members = useQuery(staffQueries.members(merchantId));
   const certs = useQuery({ queryKey: ['eds', 'certificates'], queryFn: eds.certificates, retry: false });
@@ -26,23 +25,21 @@ export function OwnerTab() {
   const chosen = usable.find((c) => c.id === certificateId);
   const innMismatch = !!chosen && chosen.inn !== inn;
 
-  const change = useAction((input: OwnerChangeInput) => staffApi.changeOwner(merchantId, input), {
-    invalidate: [staffKeys.all(merchantId)],
-    success: t('toast.ownerChanged'),
+  const queryClient = useQueryClient();
+  const change = useSignedAction({
+    signing: ({ input }: { input: OwnerChangeInput; holder: string }) => ({
+      action: 'ownerChange',
+      params: { previousOwner: input.previousOwner },
+    }),
+    items: ({ holder }) => [t('owner.signItem', { name: holder, inn: formatInn(inn) })],
+    run: ({ input }, signed) => staffApi.changeOwner(merchantId, { ...input, certificateId }, signed),
+    onSuccess: async () => {
+      feedback.success(t('toast.ownerChanged'));
+      await queryClient.invalidateQueries({ queryKey: staffKeys.all(merchantId) });
+    },
   });
 
-  const submit = async () => {
-    if (!chosen) return;
-    try {
-      const { signature, certificateId: signedWith } = await sign({
-        items: [t('owner.signItem', { name: chosen.holder, inn: formatInn(inn) })],
-        inn,
-      });
-      change.mutate({ certificateId: signedWith, signature, previousOwner });
-    } catch (error) {
-      if (!isSignCancelled(error)) feedback.error(describeError(error));
-    }
-  };
+  const submit = () => chosen && change.mutate({ input: { previousOwner }, holder: chosen.holder });
 
   return (
     <Row gutter={[16, 16]} align="top">
@@ -113,7 +110,7 @@ export function OwnerTab() {
               style={{ alignSelf: 'flex-start' }}
               disabled={!chosen || innMismatch}
               loading={change.isPending}
-              onClick={() => void submit()}
+              onClick={submit}
             >
               {t('owner.sign')}
             </Button>

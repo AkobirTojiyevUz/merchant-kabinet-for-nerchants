@@ -21,7 +21,8 @@ export interface TerminalOption {
   address: string;
   branchId: string | null;
   branchName: string | null;
-  uzcard: ProductStatus | null;
+  /** UzCard BNPL status on the terminal. */
+  bnpl: ProductStatus | null;
 }
 
 export interface ImportReport {
@@ -30,11 +31,12 @@ export interface ImportReport {
   rows: number;
   created: number;
   updated: number;
-  errors: { row: number; branch: string; message: string }[];
+  errors: { row: number; branch: string; code: string; message: string }[];
   uploadedAt: string;
 }
 
 /** Street address nearest to a map point. */
 export interface ReverseGeocode {
-  address: string;
+  /** Null when the point has no known address. */
+  address: string | null;
 }

@@ -91,7 +91,7 @@ function OffersTable() {
             </Button>
           )}
           <PdfButton
-            url={o.docNumber ? documentUrls.signed(o.docNumber) : documentUrls.offerText(o.id)}
+            url={o.docNumber ? documentUrls.signed(merchantId, o.docNumber) : documentUrls.offerText(o.id)}
             fileName={`${o.docNumber ?? o.id}.pdf`}
           />
         </Flex>

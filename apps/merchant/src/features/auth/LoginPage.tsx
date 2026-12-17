@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, describeError, feedback } from '@uzcard/ui';
 import { Alert, Button, Divider, Flex, Form, Input, Typography } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router';
 import { useSession } from '@/shared/session/useSession';
 import { authApi, type LoginResult } from './api';
 import { AuthCard } from './components/AuthCard';
+import { DevAccounts } from './components/DevAccounts';
 import { EdsLoginButton } from './components/EdsLoginButton';
 import { OtpField } from './components/OtpField';
 import { useCompleteSignIn } from './useCompleteSignIn';
@@ -32,11 +32,9 @@ function CredentialsStep({
   const identifier = Form.useWatch('identifier', form) ?? '';
   const password = Form.useWatch('password', form) ?? '';
   const [error, setError] = useState<string | null>(notice);
-  const [lockedUntil, setLockedUntil] = useState<string | null>(null);
-  const locked = !!lockedUntil && dayjs(lockedUntil).isAfter(dayjs());
 
   const proceed = (result: LoginResult) => {
-    if (result.next === 'done') completeSignIn(result.token);
+    if (result.next === 'done') completeSignIn(result.accessToken);
     else onOtp({ kind: 'otp', challengeId: result.challengeId, maskedPhone: result.maskedPhone });
   };
 
@@ -44,17 +42,8 @@ function CredentialsStep({
     mutationFn: ({ identifier: id, password: pwd }: Credentials) => authApi.login(id.trim(), pwd),
     meta: { silent: true },
     onSuccess: proceed,
-    onError: (e) => {
-      if (e instanceof ApiError && e.status === 423) {
-        const until = typeof e.details.lockedUntil === 'string' ? e.details.lockedUntil : '';
-        setLockedUntil(until);
-        setError(t('login.locked', { time: dayjs(until).format('HH:mm') }));
-      } else if (e instanceof ApiError && e.status === 401) {
-        setError(t('login.invalid', { count: Number(e.details.attemptsLeft ?? 0) }));
-      } else {
-        setError(describeError(e));
-      }
-    },
+    // Wrong login, wrong password and the 15-minute pause look the same on purpose.
+    onError: (e) => setError(describeError(e)),
   });
 
   return (
@@ -79,7 +68,7 @@ function CredentialsStep({
         htmlType="submit"
         block
         loading={login.isPending}
-        disabled={identifier.trim().length < 4 || !password || locked}
+        disabled={identifier.trim().length < 4 || !password}
       >
         {t('login.submit')}
       </Button>
@@ -92,6 +81,14 @@ function CredentialsStep({
           proceed(result);
         }}
         onError={setError}
+      />
+      <DevAccounts
+        disabled={login.isPending}
+        onPick={(account) => {
+          form.setFieldsValue({ identifier: account.login, password: account.password });
+          setError(null);
+          login.mutate({ identifier: account.login, password: account.password });
+        }}
       />
       <Flex vertical gap={8} style={{ marginTop: 16 }}>
         <Link to="/login/reset">{t('login.forgot')}</Link>
@@ -114,16 +111,30 @@ function OtpStep({
   const { t } = useTranslation('auth');
   const completeSignIn = useCompleteSignIn();
   const [error, setError] = useState<string | null>(null);
+  // A resent code comes with its own challenge; the old one stops working.
+  const [challenge, setChallenge] = useState(step);
 
   const verify = useMutation({
-    mutationFn: (code: string) => authApi.verifyOtp(step.challengeId, code),
+    mutationFn: (code: string) => authApi.verifyOtp(challenge.challengeId, code),
     meta: { silent: true },
-    onSuccess: ({ token }) => completeSignIn(token),
+    onSuccess: ({ accessToken }) => completeSignIn(accessToken),
     onError: (e) => {
-      if (e instanceof ApiError && e.status === 410) onBack(t('otp.expired'));
-      else setError(e instanceof ApiError && e.status === 400 ? t('otp.invalid') : describeError(e));
+      if (e instanceof ApiError && e.is('AUTH_CHALLENGE_EXPIRED')) onBack(describeError(e));
+      else setError(describeError(e));
     },
   });
+
+  const resend = () =>
+    authApi
+      .resendOtp(challenge.challengeId)
+      .then((next) => {
+        setChallenge({ kind: 'otp', ...next });
+        feedback.success(t('otp.resent'));
+      })
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.is('AUTH_CHALLENGE_EXPIRED')) onBack(describeError(e));
+        else feedback.error(describeError(e));
+      });
 
   return (
     <Form<{ code: string }>
@@ -138,13 +149,13 @@ function OtpStep({
         type="info"
         showIcon
         title={t('otp.title')}
-        description={t('otp.body', { phone: step.maskedPhone })}
+        description={t('otp.body', { phone: challenge.maskedPhone })}
         style={{ marginBottom: 16 }}
       />
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
       <OtpField
         autoSubmit
-        onResend={() => authApi.resendOtp(step.challengeId).then(() => feedback.success(t('otp.resent')))}
+        onResend={resend}
       />
       <Flex gap={8} style={{ marginTop: 16 }}>
         <Button onClick={() => onBack()}>{t('otp.back')}</Button>

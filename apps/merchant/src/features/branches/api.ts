@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
-import { http, merchantPath } from '@/shared/api';
+import { http, merchantPath, numericId } from '@/shared/api';
+import type { ProductStatus } from '@/shared/types/domain';
 import type { Branch, BranchPhoto } from '@/shared/types/entities';
 import type {
   BranchFilter,
@@ -21,7 +22,10 @@ export const branchesApi = {
   update: (m: string, id: string, input: BranchInput) =>
     unwrap(http.put<Branch>(path(m, `/branches/${id}`), input)),
   archive: (m: string, id: string, moveTerminalsTo: string | null) =>
-    unwrap(http.post<Branch>(path(m, `/branches/${id}/archive`), { moveTerminalsTo })),
+    unwrap(http.post<Branch>(path(m, `/branches/${id}/archive`), {
+      moveTerminalsTo: moveTerminalsTo ? numericId(moveTerminalsTo) : undefined,
+    })),
+
   restore: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/restore`))),
   publish: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/publish`))),
   unpublish: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/unpublish`))),
@@ -34,9 +38,15 @@ export const branchesApi = {
   deletePhoto: (m: string, id: string, photoId: string) =>
     unwrap(http.delete<BranchPhoto[]>(path(m, `/branches/${id}/photos/${photoId}`))),
   reorderPhotos: (m: string, id: string, ids: string[]) =>
-    unwrap(http.put<BranchPhoto[]>(path(m, `/branches/${id}/photos/order`), { ids })),
+    unwrap(http.put<BranchPhoto[]>(path(m, `/branches/${id}/photos/order`), { ids: ids.map(numericId) })),
 
-  terminals: (m: string) => unwrap(http.get<TerminalOption[]>(path(m, '/branch-terminals'))),
+
+  terminals: (m: string) =>
+    unwrap(http.get<(TerminalOption & { uzcard?: ProductStatus | null })[]>(path(m, '/branch-terminals'))).then(
+      // Dev still names the BNPL status `uzcard`.
+      (rows) => rows.map(({ uzcard, ...row }) => ({ ...row, bnpl: row.bnpl ?? uzcard ?? null })),
+    ),
+
   reverseGeocode: (point: { lat: number; lng: number }) =>
     unwrap(http.get<ReverseGeocode>('/geo/reverse', { params: point })),
 

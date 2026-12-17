@@ -8,25 +8,34 @@ import { registrationKeys, registrationQueries } from '../api';
 import { RegistrationSteps } from '../components/RegistrationSteps';
 import { usePause } from '../lib/usePause';
 import { DataStep } from '../steps/data/DataStep';
-import { DeclinedStep, ExistsStep, ResumeStep, SuccessStep, WaitStep } from '../steps/StatusSteps';
+import { ClosedStep, DeclinedStep, ResumeStep, ReviewStep, SuccessStep } from '../steps/StatusSteps';
+import type { Registered } from '../lib/useRegister';
 import type { RegistrationSession } from '../types';
 import styles from '../registration.module.css';
 
-type View = 'wait' | 'resume' | 'exists' | 'data' | 'success' | 'declined';
+type View = 'resume' | 'data' | 'review' | 'closed' | 'success' | 'declined';
 
 function viewOf(session: RegistrationSession, paused: boolean): View {
-  if (session.status === 'registered') return 'success';
-  if (session.status === 'declined') return 'declined';
-  if (paused) return 'resume';
-  if (session.status === 'fetching') return 'wait';
-  return session.kind === 'exists' ? 'exists' : 'data';
+  switch (session.status) {
+    case 'registered':
+      return 'success';
+    case 'declined':
+      return 'declined';
+    case 'review':
+      return 'review';
+    case 'rejected':
+    case 'expired':
+      return 'closed';
+    default:
+      return paused ? 'resume' : 'data';
+  }
 }
 
 const STEP_INDEX: Record<View, 0 | 1 | 2> = {
-  wait: 0,
   resume: 0,
-  exists: 0,
   data: 1,
+  review: 1,
+  closed: 1,
   declined: 1,
   success: 2,
 };
@@ -55,20 +64,20 @@ export function SessionPage() {
   const { paused } = usePause();
   const [token, setToken] = useState<string | null>(null);
 
-  if (query.error instanceof ApiError && query.error.status === 404) return <NotFound />;
+  if (query.error instanceof ApiError && query.error.is('ONBOARDING_SESSION_NOT_FOUND')) return <NotFound />;
 
   return (
     <QueryState query={query}>
       {(session) => {
         const view = viewOf(session, paused);
-        const registered = (value: string) => {
+        const registered = ({ token: value }: Registered) => {
           setToken(value);
           void queryClient.invalidateQueries({ queryKey: registrationKeys.session(sessionId) });
         };
         const steps = {
-          wait: <WaitStep session={session} />,
           resume: <ResumeStep session={session} />,
-          exists: <ExistsStep session={session} />,
+          review: <ReviewStep session={session} />,
+          closed: <ClosedStep session={session} />,
           data: <DataStep session={session} onRegistered={registered} />,
           success: <SuccessStep session={session} token={token} />,
           declined: <DeclinedStep />,

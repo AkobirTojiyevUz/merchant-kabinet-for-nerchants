@@ -1,6 +1,7 @@
-import { describeError, feedback, useAction } from '@uzcard/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { feedback } from '@uzcard/ui';
 import { useTranslation } from 'react-i18next';
-import { isSignCancelled, useSignature } from '@/shared/eds/useSignature';
+import { useSignedAction } from '@/shared/eds/useSignedAction';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import type { OfferRecord } from '@/shared/types/entities';
 import { documentKeys, documentsApi } from './api';
@@ -9,30 +10,23 @@ import { documentKeys, documentsApi } from './api';
 export function useOfferSigning() {
   const { t } = useTranslation(['documents', 'common']);
   const merchantId = useMerchantId();
-  const { membership, refreshContext } = useSession();
-  const { sign } = useSignature();
+  const queryClient = useQueryClient();
+  const { refreshContext } = useSession();
 
-  const submit = useAction(
-    ({ id, signature }: { id: string; signature: string }) => documentsApi.sign(merchantId, id, signature),
-    {
-      invalidate: [documentKeys.all(merchantId)],
-      success: (offer) => t('toast.signed', { version: offer.version }),
+  const signing = useSignedAction({
+    signing: (offer: OfferRecord) => ({ action: 'offerSign', params: { offerId: offer.id } }),
+    items: (offer) => [
+      t('signItem', { document: t(`common:offerDocument.${offer.document}`), version: offer.version }),
+    ],
+    run: (offer, signed) => documentsApi.sign(merchantId, offer.id, signed),
+    onSuccess: async (offer) => {
+      feedback.success(t('toast.signed', { version: offer.version }));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: documentKeys.all(merchantId) }),
+        refreshContext(),
+      ]);
     },
-  );
+  });
 
-  const start = async (offer: OfferRecord) => {
-    try {
-      const { signature } = await sign({
-        items: [
-          t('signItem', { document: t(`common:offerDocument.${offer.document}`), version: offer.version }),
-        ],
-        inn: membership?.inn,
-      });
-      submit.mutate({ id: offer.id, signature }, { onSuccess: () => void refreshContext() });
-    } catch (error) {
-      if (!isSignCancelled(error)) feedback.error(describeError(error));
-    }
-  };
-
-  return { start, pending: submit.isPending };
+  return { start: (offer: OfferRecord) => signing.mutate(offer), pending: signing.isPending };
 }

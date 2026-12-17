@@ -31,6 +31,7 @@ export type DashboardPeriod = 7 | 30 | 90;
 export const DASHBOARD_PERIODS: readonly DashboardPeriod[] = [7, 30, 90];
 
 export interface Metric {
+  /** Amounts in tiyin; counts and shares as is. */
   value: number;
   /** Change vs the previous period: percent, or percentage points for shares. */
   delta: number | null;
@@ -39,7 +40,8 @@ export interface Metric {
 export interface SeriesPoint {
   from: ISODate;
   to: ISODate;
-  uzcard: number;
+  /** Turnover in tiyin. */
+  bnpl: number;
   islamic: number;
   count: number;
 }
@@ -49,6 +51,7 @@ export interface Dashboard {
   granularity: 'day' | 'week';
   kpis: { turnover: Metric; count: Metric; average: Metric; qrShare: Metric };
   series: SeriesPoint[];
+  /** `amount` in tiyin. */
   branches: { branchId: string | null; label: string; amount: number; share: number }[];
   terms: { term: InstallmentTerm; share: number }[];
   recent: Operation[];

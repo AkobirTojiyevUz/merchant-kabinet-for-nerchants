@@ -27,7 +27,7 @@ export function PublicationChecklist({
   hidden = false,
 }: Props) {
   const { t } = useTranslation('branches');
-  const activeTerminal = options.some((o) => terminalIds.includes(o.tid) && o.uzcard === 'active');
+  const activeTerminal = options.some((o) => terminalIds.includes(o.tid) && o.bnpl === 'active');
 
   const items = [
     ...(blocked ? [{ key: 'blocked', label: t('checklist.notBlocked'), done: false }] : []),

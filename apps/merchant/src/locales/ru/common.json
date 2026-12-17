@@ -76,12 +76,12 @@
     "toHome": "На главную"
   },
   "product": {
-    "uzcard": "UzCard BNPL",
+    "bnpl": "UzCard BNPL",
     "islamic": "Этическая рассрочка"
   },
   "offerDocument": {
     "platform": "Оферта платформы",
-    "uzcard": "Оферта «UzCard BNPL»",
+    "bnpl": "Оферта «UzCard BNPL»",
     "islamic": "Оферта «Этическая рассрочка»"
   },
   "status": {

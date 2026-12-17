@@ -1,8 +1,9 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
-import { ApiError, describeError } from '@uzcard/ui';
+import { describeError } from '@uzcard/ui';
 import { Button } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { edsApi } from '@/shared/eds/api';
 import { EdsError } from '@/shared/eds/client';
 import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
 import { authApi, type LoginResult } from '../api';
@@ -22,17 +23,13 @@ export function EdsLoginButton({
   const { sign } = useSignature();
   const [busy, setBusy] = useState(false);
 
-  const describe = (error: unknown) => {
-    if (error instanceof EdsError) return t(`common:${edsErrorKey(error)}`);
-    if (error instanceof ApiError && error.status === 404) return t('eds.notLinked');
-    if (error instanceof ApiError && error.status === 401) return t('eds.rejected');
-    return describeError(error);
-  };
+  const describe = (error: unknown) =>
+    error instanceof EdsError ? t(`common:${edsErrorKey(error)}`) : describeError(error);
 
   const signIn = async () => {
     setBusy(true);
     try {
-      const { signature } = await sign({ purpose: 'auth', items: [t('eds.signItem')] });
+      const { signature } = await sign({ items: [t('eds.signItem')], document: edsApi.challenge });
       onResult(await authApi.loginWithEds(signature));
     } catch (error) {
       if (!isSignCancelled(error)) onError(describe(error));

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { feedback, maskPhone, Pill } from '@uzcard/ui';
+import { feedback, Pill } from '@uzcard/ui';
 import { Button, Card, Flex, Form, Modal, Switch, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,7 @@ function ConfirmModal({ enable, phone, onClose }: { enable: boolean; phone: stri
   const [sent, setSent] = useState(false);
 
   const send = useMutation({
-    mutationFn: () => accountApi.sendTwoFactorCode(enable),
+    mutationFn: () => accountApi.sendTwoFactorCode(),
     onSuccess: () => {
       feedback.info(t('twoFactor.sent'));
       setSent(true);
@@ -57,7 +57,7 @@ function ConfirmModal({ enable, phone, onClose }: { enable: boolean; phone: stri
         </Form>
       ) : (
         <Button type="primary" block loading={send.isPending} onClick={() => send.mutate()}>
-          {t('twoFactor.send', { phone: maskPhone(phone) })}
+          {t('twoFactor.send', { phone })}
         </Button>
       )}
     </Modal>
@@ -87,7 +87,7 @@ export function TwoFactorCard({ me }: { me: Me }) {
             <Flex vertical>
               <Typography.Text>{t('twoFactor.otpRow')}</Typography.Text>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {t('twoFactor.otpRowHint', { phone: maskPhone(me.phone) })}
+                {t('twoFactor.otpRowHint', { phone: me.phoneMasked ?? '' })}
               </Typography.Text>
             </Flex>
             <Pill tone="success">{t('twoFactor.enabledBadge')}</Pill>
@@ -95,7 +95,7 @@ export function TwoFactorCard({ me }: { me: Me }) {
         )}
       </Flex>
       {pending !== null && (
-        <ConfirmModal enable={pending} phone={me.phone} onClose={() => setPending(null)} />
+        <ConfirmModal enable={pending} phone={me.phoneMasked ?? ''} onClose={() => setPending(null)} />
       )}
     </Card>
   );

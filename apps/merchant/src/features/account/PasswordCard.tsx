@@ -29,8 +29,10 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       onClose();
     },
     onError: (e) => {
-      if (e instanceof ApiError && e.code === 'wrong_password')
-        form.setFields([{ name: 'current', errors: [e.message] }]);
+      if (e instanceof ApiError && e.is('ACCOUNT_PASSWORD_WRONG'))
+        form.setFields([{ name: 'current', errors: [describeError(e)] }]);
+      else if (e instanceof ApiError && e.is('ACCOUNT_PASSWORD_SAME', 'AUTH_PASSWORD_WEAK'))
+        form.setFields([{ name: 'password', errors: [describeError(e)] }]);
       else setError(describeError(e));
     },
   });

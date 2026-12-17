@@ -3,11 +3,13 @@ import type { ISODate } from '@/shared/types/domain';
 /**
  * Registration path decided by the server from the INN in the key:
  * plain sign-up, prepared by an Uzcard manager, existing Islamic installment client
- * (signature only), INN already on the platform, or no terminals at the acquirer yet.
+ * (signature only), or no terminals at the acquirer yet (an operator checks the application).
+ * An INN already on the platform is refused at start (`onboarding.MERCHANT_EXISTS`).
  */
-export type RegistrationKind = 'new' | 'agent' | 'islamic' | 'exists' | 'noTerminals';
+export type RegistrationKind = 'new' | 'agent' | 'islamic' | 'noTerminals';
 
-export type SessionStatus = 'fetching' | 'data' | 'registered' | 'declined';
+/** `review` — with an operator (no MID or terminal found); `rejected` comes with `rejectReason`. */
+export type SessionStatus = 'data' | 'review' | 'registered' | 'rejected' | 'expired' | 'declined';
 
 export interface ProcessingTerminal {
   tid: string;
@@ -32,8 +34,7 @@ export interface RegistrationSession {
   legalName: string;
   head: string;
   headShort: string;
-  /** null while processing is still being asked for terminals */
-  terminals: ProcessingTerminal[] | null;
+  terminals: ProcessingTerminal[];
   acquirers: string[];
   prefill: {
     /** «Наименование компании»: the certificate's organisation name without legal form and quotes. */
@@ -50,6 +51,7 @@ export interface RegistrationSession {
   };
   agent: AgentPreparation | null;
   registeredAt: ISODate | null;
+  rejectReason: string | null;
 }
 
 /** Tags the server attaches to keys it recognises (shown next to the certificate). */
@@ -74,22 +76,47 @@ export interface RegistrationForm {
   accepted: boolean;
 }
 
+/** Form fields written into the application before the director signs it. */
+export interface ApplicationInput {
+  name: string;
+  brand?: string;
+  category: string;
+  phone: string;
+  email?: string;
+}
+
+/** Canonical application: `document` (base64) is what E-IMZO signs; `text` is for reading. */
+export interface ApplicationDocument {
+  document: string;
+  text: string;
+  version: number;
+}
+
 /**
  * Only the platform offer is accepted at registration; a product offer is signed
  * with ЭЦП when the merchant first connects a terminal to that product.
  */
 export interface CompletePayload {
-  name: string;
-  brand: string;
-  category: string;
-  phone: string;
-  email: string;
+  /** Director's attached PKCS#7 over the application document. */
+  pkcs7: string;
   login: string;
   password: string;
-  logoName: string | null;
   platformOfferAccepted: boolean;
 }
 
+/** `review` — no cabinet yet (`merchantId` null); `existingOwner` — the person already had a login. */
+export interface CompleteResult {
+  status: SessionStatus;
+  merchantId: string | null;
+  login: string | null;
+  existingOwner: boolean;
+}
+
+export interface OtpSent {
+  maskedPhone: string;
+  expiresIn: number;
+  resendIn: number;
+}
 export type DeclineReason = 'rate' | 'notNow' | 'later';
 
 export const DECLINE_REASONS: readonly DeclineReason[] = ['rate', 'notNow', 'later'];

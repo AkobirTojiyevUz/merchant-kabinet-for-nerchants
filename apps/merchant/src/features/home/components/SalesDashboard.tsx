@@ -1,6 +1,6 @@
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, describeError, formatCompact, formatDate, formatNumber } from '@uzcard/ui';
+import { ApiError, describeError, formatCompact, formatDate, formatNumber, tiyinToSum } from '@uzcard/ui';
 import {
   Button,
   Card,
@@ -111,7 +111,7 @@ export function SalesDashboard() {
   );
 
   if (query.isError && !data) {
-    const down = query.error instanceof ApiError && query.error.code === 'ops_unavailable';
+    const down = query.error instanceof ApiError && query.error.is('SALES_UNAVAILABLE');
     return (
       <Flex vertical gap={16}>
         {header}
@@ -141,9 +141,9 @@ export function SalesDashboard() {
   }
 
   const kpis: { key: KpiKey; value: string; points?: boolean; note?: string }[] = [
-    { key: 'turnover', value: `${formatCompact(data.kpis.turnover.value)} ${currency}` },
+    { key: 'turnover', value: `${formatCompact(tiyinToSum(data.kpis.turnover.value))} ${currency}` },
     { key: 'count', value: formatNumber(data.kpis.count.value) },
-    { key: 'average', value: `${formatCompact(data.kpis.average.value)} ${currency}` },
+    { key: 'average', value: `${formatCompact(tiyinToSum(data.kpis.average.value))} ${currency}` },
     { key: 'qrShare', value: `${data.kpis.qrShare.value}%`, points: true, note: t('kpis.qrNote') },
   ];
   const topBranch = Math.max(...data.branches.map((b) => b.amount), 1);
@@ -193,7 +193,7 @@ export function SalesDashboard() {
                 rows={data.branches.map((b) => ({
                   key: b.branchId ?? 'none',
                   label: b.label,
-                  value: t('mln', { value: formatNumber(Math.round(b.amount / 100_000) / 10) }),
+                  value: t('mln', { value: formatNumber(Math.round(tiyinToSum(b.amount) / 100_000) / 10) }),
                   percent: b.share,
                   bar: Math.round((b.amount / topBranch) * 100),
                 }))}

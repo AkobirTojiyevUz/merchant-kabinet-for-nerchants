@@ -180,9 +180,9 @@ const createPkcs7 = (keyId: string, data64: string) =>
     .call<CapiwsAnswer & { pkcs7_64: string }>('pkcs7', 'create_pkcs7', [data64, keyId, 'no'])
     .then((answer) => answer.pkcs7_64);
 
-async function sign(certificateId: string, data: string): Promise<string> {
+async function sign(certificateId: string, data: string, encoding: 'text' | 'base64' = 'text'): Promise<string> {
   await ensureReady();
-  const data64 = utf8ToBase64(data);
+  const data64 = encoding === 'base64' ? data : utf8ToBase64(data);
   try {
     const { keyId, cached } = await keyIdFor(certificateId);
     try {

@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
-import { http, merchantPath } from '@/shared/api';
+import { http, merchantPath, numericId } from '@/shared/api';
+import { signedRequest, type SignedAction } from '@/shared/eds/api';
 import type { ISODate, Permission, SystemRole } from '@/shared/types/domain';
 
 export type MemberStatus = 'active' | 'invited' | 'expired' | 'blocked';
@@ -57,18 +58,23 @@ export interface RoleInput {
 }
 
 export interface OwnerChangeInput {
-  certificateId: string;
-  signature: string;
+  /** Where the current owner goes: stays as a manager or loses access. */
   previousOwner: 'manager' | 'disabled';
 }
+
+/** Branch ids travel as numbers. */
+const toWire = <T extends { scope: MemberInput['scope'] }>(input: T) => ({
+  ...input,
+  scope: input.scope === 'all' ? 'all' : input.scope.map(numericId),
+});
 
 const p = merchantPath;
 
 export const staffApi = {
   members: (m: string) => unwrap(http.get<Member[]>(p(m, '/members'))),
-  invite: (m: string, input: MemberInput) => unwrap(http.post<Member>(p(m, '/invites'), input)),
+  invite: (m: string, input: MemberInput) => unwrap(http.post<Member>(p(m, '/invites'), toWire(input))),
   update: (m: string, id: string, input: Omit<MemberInput, 'phone'>) =>
-    unwrap(http.put<Member>(p(m, `/members/${id}`), input)),
+    unwrap(http.put<Member>(p(m, `/members/${id}`), toWire(input))),
   resend: (m: string, id: string) => unwrap(http.post<Member>(p(m, `/members/${id}/resend`))),
   setBlocked: (m: string, id: string, blocked: boolean) =>
     unwrap(http.post<Member>(p(m, `/members/${id}/${blocked ? 'block' : 'unblock'}`))),
@@ -80,8 +86,9 @@ export const staffApi = {
   deleteRole: (m: string, id: string) => unwrap(http.delete<void>(p(m, `/roles/${id}`))),
 
   log: (m: string) => unwrap(http.get<StaffLogEntry[]>(p(m, '/staff-log'))),
-  changeOwner: (m: string, input: OwnerChangeInput) =>
-    unwrap(http.post<Member>(p(m, '/owner-change'), input)),
+  /** Signed by the new director; `certificateId` is informational only. */
+  changeOwner: (m: string, input: OwnerChangeInput & { certificateId?: string }, signed: SignedAction) =>
+    unwrap(http.post<Member>(p(m, '/owner-change'), { ...input, ...signed }, signedRequest(signed))),
 };
 
 export const staffKeys = {

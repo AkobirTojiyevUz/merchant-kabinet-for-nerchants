@@ -109,7 +109,20 @@
   },
   "signItems": {
     "login": "UzCard Connect platformasiga kirish",
-    "consent": "STIR bo‘yicha rekvizitlar va terminallarni olishga rozilik"
+    "consent": "STIR bo‘yicha rekvizitlar va terminallarni olishga rozilik",
+    "application": "{{org}} ning UzCard Connect platformasiga ulanish arizasi"
+  },
+  "review": {
+    "title": "Ariza operator tekshiruvida",
+    "text": "STIR bo‘yicha MID yoki terminal topilmadi, shuning uchun arizani operator tekshiradi. Natija SMS orqali keladi — sahifani yopsangiz ham bo‘ladi.",
+    "operator": "STIR {{inn}} bo‘yicha operator tekshiruvi"
+  },
+  "closed": {
+    "rejectedTitle": "Ariza rad etildi",
+    "rejectedText": "Operator arizani rad etdi. Savollar bo‘lsa — qo‘ng‘iroq so‘rang.",
+    "expiredTitle": "Ariza muddati tugadi",
+    "expiredText": "Ariza uzoq vaqt to‘ldirilmadi va yopildi. ERI kaliti bilan qaytadan boshlang.",
+    "again": "Qaytadan boshlash"
   },
   "callback": {
     "title": "Menga qo‘ng‘iroq qiling",
@@ -149,6 +162,7 @@
   },
   "anotherKey": "Boshqa kalitni tanlash",
   "data": {
+    "logoLater": "Kabinet ochildi, lekin logotip yuklanmadi — uni «Profil» bo‘limida qayta yuklang.",
     "title": "Ma’lumotlarni to‘ldiring",
     "text": "ERI imzosi tekshirildi. Rekvizitlar va terminallarni kalit va protsessingdan oldik — ma’lumotlarni to‘ldiring va «Ro‘yxatdan o‘tish» tugmasini bosing.",
     "orgCaption": "Tashkilot · ERI sertifikatidan",

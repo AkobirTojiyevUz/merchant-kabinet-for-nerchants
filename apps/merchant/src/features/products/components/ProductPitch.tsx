@@ -14,7 +14,7 @@ function TermsDetails({ info }: { info: ProductInfo }) {
       { key: 'card', terms: info.posTerms },
       { key: 'qr', terms: info.qrTerms },
     ] as const
-  ).filter((w) => info.code === 'uzcard' && w.terms.length);
+  ).filter((w) => info.code === 'bnpl' && w.terms.length);
 
   return (
     <Flex vertical gap={16}>

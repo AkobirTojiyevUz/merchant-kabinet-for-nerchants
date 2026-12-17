@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { http, lastMerchant, merchantPath, tokens } from '@/shared/api';
+import { http, lastMerchant, merchantPath, restoreSession, tokens } from '@/shared/api';
 import type { Me, MerchantContext } from '@/shared/types/domain';
 import { accessFor } from './access';
 import { SessionContext, sessionKeys, type SessionValue } from './useSession';
@@ -10,15 +10,32 @@ const fetchMe = () => unwrap(http.get<Me>('/me'));
 const fetchContext = (merchantId: string) =>
   unwrap(http.get<MerchantContext>(merchantPath(merchantId, '/context')));
 
+/**
+ * `restoring` — no access token in this tab yet, but the HttpOnly refresh cookie may still hold
+ * a session (new tab, reopened browser): it is traded for a token before anything is shown.
+ */
+type TokenState = 'restoring' | 'present' | 'absent';
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const [hasToken, setHasToken] = useState(() => !!tokens.get());
+  const [tokenState, setTokenState] = useState<TokenState>(() => (tokens.get() ? 'present' : 'restoring'));
   const [preferred, setPreferred] = useState(lastMerchant.get);
+
+  useEffect(() => {
+    if (tokenState !== 'restoring') return;
+    let alive = true;
+    void restoreSession().then((token) => {
+      if (alive) setTokenState(token ? 'present' : 'absent');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tokenState]);
 
   const meQuery = useQuery({
     queryKey: sessionKeys.me,
     queryFn: fetchMe,
-    enabled: hasToken,
+    enabled: tokenState === 'present',
     staleTime: Infinity,
   });
   const me = meQuery.data ?? null;
@@ -37,14 +54,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   });
 
   const reset = useCallback(() => {
-    setHasToken(false);
+    setTokenState('absent');
     queryClient.clear();
   }, [queryClient]);
 
   useEffect(() => tokens.onExpire(reset), [reset]);
 
   const status: SessionValue['status'] =
-    !hasToken || meQuery.isError ? 'anonymous' : me ? 'authenticated' : 'checking';
+    tokenState === 'absent' || meQuery.isError ? 'anonymous' : me ? 'authenticated' : 'checking';
 
   const value = useMemo<SessionValue>(
     () => ({
@@ -56,10 +73,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       access: accessFor(membership),
       signIn(token) {
         tokens.set(token);
-        setHasToken(true);
+        setTokenState('present');
         void queryClient.invalidateQueries({ queryKey: sessionKeys.me });
       },
       async signOut() {
+        // Ends the session on the server and drops the refresh cookie; silent if it is already gone.
         await http.post('/auth/logout').catch(() => undefined);
         tokens.clear();
         reset();

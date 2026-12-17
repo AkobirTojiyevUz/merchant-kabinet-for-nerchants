@@ -3,10 +3,9 @@ import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography }
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useMerchantId } from '@/shared/session/useSession';
+import { numericId } from '@/shared/api';
 import type { ProductCode } from '@/shared/types/domain';
-import { terminalsApi } from '../api';
-import { useNewTerminals, useSignedMutation } from '../hooks';
+import { useConnectNewTerminals, useNewTerminals } from '../hooks';
 import { useProductName } from '../labels';
 import type { BranchOption, NewTerminal, NewTerminalsConnect } from '../types';
 
@@ -42,7 +41,6 @@ type ModalValues = Pick<NewTerminalsConnect, 'products'> & { branchId: string };
 /** Connect freshly found terminals: products, branch and one signature. */
 export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
   const { t } = useTranslation(['terminals', 'ui']);
-  const merchantId = useMerchantId();
   const navigate = useNavigate();
   const productName = useProductName();
   const fresh = useNewTerminals(open);
@@ -53,21 +51,12 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
   const items = fresh.data?.items ?? [];
   const tids = selected ?? items.map((n) => n.tid);
 
-  const connect = useSignedMutation({
-    items: (request: NewTerminalsConnect) => [
-      t('fresh.signItem', {
-        tids: request.tids.join(', '),
-        products: request.products.map(productName).join(', '),
-      }),
-    ],
-    run: (request, signature) => terminalsApi.connectNew(merchantId, { ...request, signature }),
-    success: ({ connected }) => t('fresh.done', { count: connected }),
-  });
+  const connect = useConnectNewTerminals();
 
   const submit = ({ products, branchId: target }: ModalValues) => {
     const toNewBranch = target === NEW_BRANCH;
     connect.mutate(
-      { products, tids, branchId: toNewBranch ? null : target },
+      { products, tids, branchId: toNewBranch ? null : numericId(target) },
       {
         onSuccess: () => {
           onClose();
@@ -117,7 +106,7 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
           layout="vertical"
           requiredMark={false}
           initialValues={{
-            products: ['uzcard'] satisfies ProductCode[],
+            products: ['bnpl'] satisfies ProductCode[],
             branchId: branches[0]?.id ?? NEW_BRANCH,
           }}
           onFinish={submit}

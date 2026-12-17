@@ -14,6 +14,8 @@ export interface ProductInfo {
   issuerLimits: { bank: string; maxTerm: InstallmentTerm }[];
   offerId: string;
   offerVersion: string;
+  /** `AUTO` — connects right away; `PRODUCT_APPROVAL` — Uzcard approves each connection. */
+  connectionMode: 'AUTO' | 'PRODUCT_APPROVAL' | null;
 }
 
 export type ProductAggregate = 'active' | 'pending' | 'error' | 'suspended' | 'none';

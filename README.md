@@ -7,7 +7,6 @@ apps/
   merchant/      merchant ilovasi                                       → http://localhost:5174
 packages/
   ui/            @uzcard/ui — design tokens, tema, i18n, API klient, umumiy komponentlar
-  mock-kit/      @uzcard/mock-kit — mock backend yordamchilari (faqat dev)
 docs/            integratsiya hujjatlari (E-IMZO)
 vite.shared.ts   umumiy Vite sozlamasi
 env.d.ts         VITE_* o‘zgaruvchilar turlari
@@ -38,7 +37,6 @@ Node.js 22+. Kutubxona versiyalari aniq belgilangan (pinned). TypeScript 6.0 da:
 | TanStack Query          | 5.108   |
 | i18next / react-i18next | 27 / 18 |
 | Axios                   | 1.21    |
-| MSW                     | 3.0     |
 | Vite                    | 8.4     |
 
 ## Ranglar va dizayn (design tokens)
@@ -79,39 +77,33 @@ src/
   features/<x>/ bo‘lim: sahifalar, komponentlar, api.ts (so‘rovlar + query key’lar), types.ts, routes.ts
   shared/       ilova ichidagi umumiy narsalar: http, sessiya va ruxsatlar, domen turlari
   locales/      tarjimalar
-  mocks/        backend tayyor bo‘lguncha MSW mock: seed, holat, handlerlar
 ```
 
 Qo‘shimcha:
 
 - `shared/session` — foydalanuvchi, yuridik shaxslar (bir foydalanuvchi bir nechta STIR’da turli rolda), tanlangan shaxs, ruxsatlar (`access.ts`). Har bir kabinet so‘rovi `/merchants/{id}/…` ko‘rinishida tanlangan shaxsga bog‘langan.
-- `shared/eds` — E-IMZO (ERI) imzosi. Default — haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket), mock rejimida simulyator (`registerEdsClient`). Har qanday imzolanadigan amal `useSignature().sign({ items, purpose })` orqali; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
+- `shared/eds` — E-IMZO (ERI) imzosi. Haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket). Imzoli amallar `useSignedAction` orqali: server hujjat beradi (`POST /merchants/{id}/signing-documents`), E-IMZO uni o‘zgartirmasdan imzolaydi, so‘rovga `signingDocumentId` + `signature` qo‘shiladi; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
 
-## Mock API → real backend
+## Backend (MERCHANT-BFF)
 
-So‘rovlar `VITE_API_URL` ga ketadi. Backend tayyor bo‘lmaguncha MSW javob beradi.
+So‘rovlar `VITE_API_URL` (`/api/v1`) ga ketadi. Lokal ishlaganda Vite ularni `VITE_API_PROXY` ga uzatadi (`apps/merchant/.env.development`, default — Dev: `https://merchant-cabinet.qrpay.uz`); cookie domeni va `Origin` proksida moslanadi. Kontrakt: Swagger «MERCHANT-BFF: Merchant kabineti».
 
 ```bash
-# apps/merchant/.env.local
-VITE_API_MOCK=false
+# apps/merchant/.env.development.local — boshqa backend bilan ishlash uchun
 VITE_API_PROXY=http://localhost:8080
 ```
 
-Mock handlerlar (`apps/merchant/src/mocks/handlers/*.ts`) backend uchun shartnoma: URL, metod, so‘rov/javob tuzilmasi, xato kodlari (`{ code, message, details }`). Mock holati brauzer sessiyasida saqlanadi (yangi tab — boshlang‘ich holat).
+Qoidalar bitta joyda — `packages/ui/src/api/http.ts` va `apps/merchant/src/shared/api.ts`:
 
-## Demo akkauntlar (faqat mock rejimi)
-
-Parol hamma uchun `Komron` (`apps/merchant/src/mocks/core/seed.ts` → `DEMO_PASSWORD`), SMS kodi — istalgan 6 raqam. ERI: parol so‘ralmaydi (haqiqiy E-IMZO o‘z oynasida so‘raydi); «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` sifatida kiradi.
-
-| Login / telefon                  | Kim                                                                                                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Komron` / +998 90 123 45 67     | 3 ta yuridik shaxs: «Пример Савдо» (egasi, oferta muddati), «Пример Логистик» (egasi, birinchi kirish — filial yo‘q), «Karimov Trade» (buxgalter, merchant bloklangan) |
-| `d.yusupova` / +998 93 555 12 34 | buxgalter, 2FA yoqilgan (SMS kodi)                                                                                                                                     |
-| `s.rakhimov`                     | kassir, bitta filial                                                                                                                                                   |
-| `m.norova`                       | «Старший кассир» (maxsus rol), ikki filial                                                                                                                             |
-
+- Javob konverti `{success, data, error}` shu yerda ochiladi; xato `ApiError` (`tag`, `params`, `correlationId`). Matn `describeError` orqali `errors:<KOD>` dan (`locales/*/errors.json`), bo‘lmasa server matni; 5xx da xato kodi (correlationId) qo‘shiladi.
+- Access token (5 daqiqa) `sessionStorage` da; 401 da bitta umumiy `POST /auth/refresh` (`mc_rt` HttpOnly cookie + `X-CSRF-Token` = `XSRF-TOKEN` cookie) va so‘rov bir marta takrorlanadi. Sahifa ochilganda sessiya refresh cookie orqali jim tiklanadi.
+- Har yozuvchi so‘rovga `Idempotency-Key` (UUID), takrorda o‘sha kalit; imzoli amallarda kalit — `signingDocumentId`.
+- int64 id’lar javobda satrga aylantiriladi, yuborishda `numericId()`.
+- Pul tiyinda keladi (`formatTiyin`, `tiyinToSum`), vaqt UTC — ekranda Toshkent vaqti (`formatDate`).
+- BNPL mahsulot kodi `bnpl` (URL `/products/uzcard` qoladi). Dev hali ba’zi javoblarda `uzcard` qaytaradi — o‘qishda ikkalasi qabul qilinadi.
+- Backendda hali yo‘q qismlar (503): terminallar sinxronlash va yangi terminallarni ulash, materiallar, oferta/imzo PDF’lari, yordam chati. Chat `config/env.ts` → `features.supportChat` bilan yashirilgan, o‘rniga yordam telefoni.
 ## Qoidalar
 
-- Mahsulot nomi: «Исламская рассрочка» / «Islomiy muddatli to‘lov» (`ProductCode = 'islamic'`). «Акции» bo‘limi yo‘q.
+- Mahsulot nomlari: «UzCard BNPL» (`bnpl`), «Этическая рассрочка» / «Etik muddatli to‘lov» (`islamic`). «Акции» bo‘limi yo‘q.
 - Faqat egasi ERI bilan imzolaydi.
 - Ruxsatlar UI’da yashirish uchun; yakuniy tekshiruv backendda.

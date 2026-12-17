@@ -1,10 +1,9 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, formatInn } from '@uzcard/ui';
+import { describeError, formatDate, formatInn } from '@uzcard/ui';
 import { Alert, Button, Flex, Modal, Radio, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { edsApi } from './api';
 import { eds, EdsError, type Certificate } from './client';
 import { edsErrorKey, SignatureContext, type SignRequest, type SignResult } from './useSignature';
 
@@ -32,11 +31,6 @@ function CertificateLabel({ cert }: { cert: Certificate }) {
   );
 }
 
-/** The text to sign: a fresh challenge for sign-in, the server's own document for an action. */
-const dataToSign = (request: SignRequest) =>
-  request.purpose === 'auth'
-    ? edsApi.challenge().then((r) => r.challenge)
-    : edsApi.document(request.items).then((r) => r.document);
 
 function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void }) {
   const { t } = useTranslation('common');
@@ -57,12 +51,13 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
     setBusy(true);
     setError(null);
     try {
-      const data = await dataToSign(request);
-      const signature = await eds.sign(certificateId, data);
-      pending.resolve({ signature, certificateId });
+      const document = await request.document();
+      const signature = await eds.sign(certificateId, document.text, document.encoding);
+      pending.resolve({ signature, certificateId, documentId: document.id });
       onDone();
     } catch (e) {
-      setError(t(edsErrorKey(e)));
+      // The document comes from our API, the signature from E-IMZO: each explains its own failure.
+      setError(e instanceof EdsError ? t(edsErrorKey(e)) : describeError(e));
     } finally {
       setBusy(false);
     }
@@ -161,7 +156,7 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
 
 /**
  * Renders the «Подпись ЭЦП · E-IMZO» dialog on demand. Features call
- * `useSignature().sign({ items })` and get a PKCS#7 signature to attach to their request.
+ * `useSignature().sign({ items, document })` and get a PKCS#7 signature to attach to their request.
  */
 export function SignatureProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);

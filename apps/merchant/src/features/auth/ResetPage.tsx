@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
 import {
-  ApiError,
   describeError,
   feedback,
   formatPhone,
@@ -67,8 +66,7 @@ function CodeStep({ phone, onChangePhone }: { phone: string; onChangePhone: () =
       feedback.success(t('reset.done'));
       void navigate('/login', { replace: true });
     },
-    onError: (e) =>
-      setError(e instanceof ApiError && e.status === 400 ? t('reset.invalidCode') : describeError(e)),
+    onError: (e) => setError(describeError(e)),
   });
 
   return (

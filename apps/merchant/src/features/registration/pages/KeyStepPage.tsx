@@ -1,16 +1,18 @@
 import { CheckCircleFilled, CopyOutlined, WarningFilled } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
+import { ApiError, describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
 import { Alert, Button, Card, Flex, Radio, Skeleton, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { edsApi } from '@/shared/eds/api';
 import { eds, type Certificate } from '@/shared/eds/client';
 import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
 import { RegistrationSteps } from '../components/RegistrationSteps';
 import { TariffFacts } from '../components/TariffFacts';
+import { ExistsStep } from '../steps/StatusSteps';
 import type { KeyTag } from '../types';
 import styles from '../registration.module.css';
 
@@ -46,7 +48,9 @@ function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | und
   );
 }
 
-function KeyChooser() {
+type Organisation = { org: string; inn: string };
+
+function KeyChooser({ onExists }: { onExists: (organisation: Organisation) => void }) {
   const { t } = useTranslation(['registration', 'common']);
   const navigate = useNavigate();
   const { sign } = useSignature();
@@ -70,14 +74,16 @@ function KeyChooser() {
     setBusy(true);
     try {
       const { signature } = await sign({
-        purpose: 'auth',
         items: [t('signItems.login'), t('signItems.consent')],
         inn: chosen.inn ?? undefined,
+        document: edsApi.challenge,
       });
       const session = await registrationApi.start(signature);
       void navigate(`/register/${session.id}`);
     } catch (error) {
-      if (!isSignCancelled(error)) feedback.error(describeError(error));
+      if (error instanceof ApiError && error.is('MERCHANT_EXISTS'))
+        onExists({ org: chosen.orgName ?? chosen.holder, inn: chosen.inn ?? '' });
+      else if (!isSignCancelled(error)) feedback.error(describeError(error));
     } finally {
       setBusy(false);
     }
@@ -170,6 +176,16 @@ function KeyChooser() {
 
 export function KeyStepPage() {
   const { t } = useTranslation('registration');
+  const [exists, setExists] = useState<Organisation | null>(null);
+
+  if (exists) {
+    return (
+      <div className={styles.stack}>
+        <RegistrationSteps current={0} />
+        <ExistsStep {...exists} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.stack}>
@@ -184,7 +200,7 @@ export function KeyStepPage() {
               </Typography.Title>
             </div>
             <TariffFacts layout="tiles" />
-            <KeyChooser />
+            <KeyChooser onExists={setExists} />
           </Flex>
         </Card>
 

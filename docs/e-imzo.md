@@ -81,10 +81,10 @@ sequenceDiagram
   S->>V: sertifikat holati (OCSP)
   S-->>B: {status: 1, subjectCertificateInfo}
   Note over B: PINFL (1.2.860.3.16.1.2) bo‘yicha foydalanuvchini topadi,<br/>sessiya ochadi
-  B-->>F: {next: 'done', token}
+  B-->>F: {next: 'done', accessToken} + mc_rt cookie
 ```
 
-Ro‘yxatdan o‘tish xuddi shunday, faqat oxirgi so‘rov `POST /api/v1/registration/sessions {pkcs7}`; tashkilot rekvizitlari (`1.2.860.3.16.1.1` — yuridik INN, `O`, `CN`) sertifikatdan olinadi.
+Ro‘yxatdan o‘tish xuddi shunday, faqat oxirgi so‘rov `POST /api/v1/registration/sessions {pkcs7}`; tashkilot rekvizitlari (`1.2.860.3.16.1.1` — yuridik INN, `O`, `CN`) sertifikatdan olinadi. Forma to‘ldirilgach `POST /registration/sessions/{id}/signing-document` ariza hujjatini (`document`, base64) qaytaradi; rahbar uni imzolaydi va imzo `POST …/complete {pkcs7, login, password, platformOfferAccepted}` ga ketadi. Javobda token yo‘q — front darhol `POST /auth/login` qiladi.
 
 ## 4. Hujjat imzolash ketma-ketligi
 
@@ -95,11 +95,11 @@ sequenceDiagram
   participant B as Backend
   participant S as E-IMZO-SERVER
 
-  F->>B: POST /api/v1/eds/documents {items}
-  B-->>F: {document} — imzolanadigan aniq matn
-  F->>E: create_pkcs7(base64(document), keyId, 'no')
+  F->>B: POST /api/v1/merchants/{id}/signing-documents {action, params}
+  B-->>F: {id, text, expiresAt} — imzolanadigan aniq matn (10 daqiqa, bir martalik)
+  F->>E: create_pkcs7(base64(text), keyId, 'no')
   E-->>F: PKCS#7 attached
-  F->>B: amal so‘rovi {…, signature: pkcs7}
+  F->>B: amal so‘rovi {…, signingDocumentId: id, signature: pkcs7} + Idempotency-Key: id
   B->>S: POST /frontend/timestamp/pkcs7
   S-->>B: pkcs7 + timestamp
   B->>S: POST /backend/pkcs7/verify/attached
@@ -109,19 +109,21 @@ sequenceDiagram
 
 Muhim: backend `pkcs7Info.documentBase64` ni o‘zi bergan matn bilan **bayt-bayt** solishtiradi (bitta probel, BOM yoki boshqa qator oxiri ham farq qiladi).
 
+Amallar va `params` (amal so‘rovidagi maydonlarning o‘zi): `offerSign {offerId}`, `productChange {action, product, tids, terms}`, `conditionChange {tid, product, op, term, newTerm}`, `terminalsConnect {tids, products, branchId}`, `ownerChange {previousOwner}` (yangi rahbar imzolaydi). Amal xato bilan tugasa — yangi hujjat olinib qayta imzolanadi. Frontda bularning hammasi bitta `useSignedAction` (`shared/eds/useSignedAction.ts`) orqali.
+
 ## 5. Frontend tuzilishi
 
 ```
 apps/merchant/src/shared/eds/
   types.ts               Certificate, EdsClient, EdsError (kodlar)
-  client.ts              eds — faol klient (default: haqiqiy E-IMZO; mock rejimda simulyator)
+  client.ts              eds — E-IMZO klienti
   eimzo/capiws.ts        E-IMZO bilan WebSocket transport (vendor e-imzo.js o‘rniga, Promise + TS)
   eimzo/index.ts         adapter: versiya, API-KEY, sertifikatlar, load_key → keyId keshi, create_pkcs7
-  api.ts                 GET /eds/challenge, POST /eds/documents
+  api.ts                 GET /eds/challenge, POST /merchants/{id}/signing-documents
   SignatureProvider.tsx  «Подпись ЭЦП · E-IMZO» dialogi (parol maydoni YO‘Q)
-  useSignature.ts        sign({ items, purpose, inn }) hook, xato matnlari
+  useSignature.ts        sign({ items, inn, document }) hook, xato matnlari
+  useSignedAction.ts     imzoli amal: hujjat → E-IMZO → so‘rov (signingDocumentId + signature)
 apps/merchant/src/features/auth/components/EdsLoginButton.tsx   «Войти с ключом ЭЦП»
-apps/merchant/src/mocks/eds.ts                                   demo kalitlar + E-IMZO-SERVER simulyatori
 ```
 
 ### Parolni 6 soat eslab qolish (qo‘llanma 1.3)
@@ -147,10 +149,10 @@ apps/merchant/src/mocks/eds.ts                                   demo kalitlar +
 | Metod va yo‘l                   | Body                | Javob                             | Backend ichida                                                       |
 | ------------------------------- | ------------------- | --------------------------------- | -------------------------------------------------------------------- |
 | `GET /eds/challenge`            | —                   | `{challenge}`, `no-store`         | `GET /frontend/challenge`                                            |
-| `POST /eds/documents`           | `{items: string[]}` | `{document}`                      | imzolanadigan matnni yasaydi va saqlaydi                             |
-| `POST /auth/eds`                | `{pkcs7}`           | `LoginResult` / 401 / 404         | `POST /backend/auth`; PINFL bo‘yicha foydalanuvchi; 404 `not_linked` |
-| `POST /registration/sessions`   | `{pkcs7}`           | `RegistrationSession` / 401 / 422 | `POST /backend/auth`; yuridik INN yo‘q → 422 `not_organisation`      |
-| amal endpointlari (`signature`) | `{…, signature}`    | —                                 | timestamp → verify/attached → matn va INN solishtiruvi → arxiv       |
+| `POST /merchants/{id}/signing-documents` | `{action, params}` | `{id, text, expiresAt}`  | amal uchun kanonik matn (10 daqiqa, bir martalik)                    |
+| `POST /auth/eds`                | `{pkcs7}`           | `LoginResult` / 401 / 404         | `POST /backend/auth`; PINFL bo‘yicha foydalanuvchi; 404 `merchant.AUTH_EDS_NOT_LINKED` |
+| `POST /registration/sessions`   | `{pkcs7}`           | `RegistrationSession` / 409 / 422 | `POST /backend/auth`; yuridik INN yo‘q → 422 `merchant.ONBOARDING_NOT_ORGANISATION` |
+| amal endpointlari               | `{…, signingDocumentId, signature}` | —                  | timestamp → verify/attached → matn va INN solishtiruvi → arxiv       |
 
 E-IMZO-SERVER ga har so‘rovda sarlavhalar: `X-Real-IP: <foydalanuvchi IP>`, `Host: <sayt domeni>`. Body — xom base64 (JSON emas).
 
@@ -202,16 +204,13 @@ Nginx: E-IMZO-SERVER tashqariga ochilmaydi; agar `/frontend` ni to‘g‘ridan-t
 
 ## 8. Lokal ishlab chiqish va test
 
-1. Mock rejim (`VITE_API_MOCK=true`): E-IMZO kerak emas — `mocks/eds.ts` 7 ta demo kalit beradi va E-IMZO-SERVER ni simulyatsiya qiladi (challenge TTL, bir martalik ishlatish, status −10/−20). «Войти с ключом ЭЦП» → «Каримов Алишер Бахромович» kaliti `komron` foydalanuvchisiga kiradi.
-2. Haqiqiy E-IMZO + mock backend (`VITE_API_MOCK=true`, `VITE_EDS=eimzo` — `apps/merchant/.env.development.local` ga yozing):
-   - Kalitlar ro‘yxati, parol oynasi va imzo — haqiqiy E-IMZO dan. Mock backend PKCS#7 ichidan imzolovchi sertifikatini (CN, O, INN, PINFL, muddat) va challenge ni o‘qiydi (`mocks/pkcs7.ts`). **Imzoning kriptografik tekshiruvi yo‘q** — buni faqat E-IMZO-SERVER qiladi.
+1. Haqiqiy E-IMZO + Dev backend (`VITE_API_PROXY`, default `https://merchant-cabinet.qrpay.uz`):
    - Yangi kalit bilan avval «Регистрация» dan o‘ting: ro‘yxatdan o‘tgach shu kalit bilan «Войти с ключом ЭЦП» ishlaydi. Ro‘yxatdan o‘tmagan kalit → «ключ не привязан» (to‘g‘ri xatti-harakat).
-3. Haqiqiy E-IMZO + haqiqiy backend (`VITE_API_MOCK=false`, `VITE_API_PROXY=<backend>`):
    - E-IMZO ni [e-imzo.soliq.uz](https://e-imzo.soliq.uz/) dan o‘rnating, test PFX fayllarni `C:\DSKEYS` ga qo‘ying.
    - `http://localhost:5174` da API-KEY avtomatik (kodga kiritilgan).
    - Test domenida — E-IMZO tray → «Режим разработчика».
    - ID-karta emulyatori: tray → Разработка → Эмулятор ID-карты → `wss://test.e-imzo.uz/idcard-emulator`; test kalit: `https://test.e-imzo.uz/registrator/public/ckc.html`. Faqat test uchun.
-4. Windows da E-IMZO ishga tushmasa (administrator sifatida): `netsh int ipv4 set dynamicport tcp start=1025 num=64510`.
+2. Windows da E-IMZO ishga tushmasa (administrator sifatida): `netsh int ipv4 set dynamicport tcp start=1025 num=64510`.
 
 ## 9. Production uchun tekshiruv ro‘yxati
 
