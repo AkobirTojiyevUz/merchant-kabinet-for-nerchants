@@ -5,7 +5,6 @@ import {
   BookOutlined,
   EnvironmentOutlined,
   FileTextOutlined,
-  GiftOutlined,
   HomeOutlined,
   IdcardOutlined,
   MobileOutlined,
@@ -21,7 +20,7 @@ import { routes as branchRoutes } from '@/features/branches/routes';
 import { routes as documentRoutes } from '@/features/documents/routes';
 import { routes as guideRoutes } from '@/features/guide/routes';
 import { routes as homeRoutes } from '@/features/home/routes';
-import { analyticsRoutes, promoRoutes } from '@/features/loyalty/routes';
+import { analyticsRoutes } from '@/features/loyalty/routes';
 import { routes as merchandisingRoutes } from '@/features/merchandising/routes';
 import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { routes as operationRoutes } from '@/features/operations/routes';
@@ -35,7 +34,6 @@ export type SectionKey =
   | 'home'
   | 'notifications'
   | 'operations'
-  | 'promos'
   | 'analytics'
   | 'terminals'
   | 'products'
@@ -94,14 +92,6 @@ export const SECTIONS: Section[] = [
     group: { full: 'sales', scoped: 'myBranch' },
     scopedLabel: 'operationsScoped',
     routes: operationRoutes,
-  },
-  {
-    key: 'promos',
-    path: 'loyalty/promos',
-    icon: <GiftOutlined />,
-    visible: fullOnly,
-    group: { full: 'loyalty' },
-    routes: promoRoutes,
   },
   {
     key: 'analytics',

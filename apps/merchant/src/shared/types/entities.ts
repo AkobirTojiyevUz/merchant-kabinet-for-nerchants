@@ -95,15 +95,18 @@ export interface OfferRecord {
   changes: { clause: string; title: string; text: string }[];
 }
 
+/** `new_terminals` and `logo_approved` are in the contract but not sent yet. */
 export type NotificationType =
-  | 'terminal_error'
-  | 'offer_new_version'
-  | 'new_terminals'
-  | 'branch_unpublished'
   | 'terminal_active'
+  | 'terminal_error'
+  | 'new_terminals'
   | 'photo_rejected'
-  | 'logo_approved'
-  | 'first_login_branch';
+  | 'branch_unpublished'
+  | 'first_login_branch'
+  | 'offer_new_version'
+  | 'offer_reminder'
+  | 'merchant_blocked'
+  | 'logo_approved';
 
 export interface MerchantNotification {
   id: string;

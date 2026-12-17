@@ -11,6 +11,7 @@ export type ProductCode = 'bnpl' | 'islamic';
 export const PRODUCTS: readonly ProductCode[] = ['bnpl', 'islamic'];
 
 export type OfferDocument = 'platform' | ProductCode;
+export const OFFER_DOCUMENTS: readonly OfferDocument[] = ['platform', ...PRODUCTS];
 
 export type InstallmentTerm = 3 | 6 | 12;
 

@@ -25,7 +25,13 @@ function readAccounts(): DevAccount[] {
 const ACCOUNTS = readAccounts();
 
 /** One button per test account: fills the form and signs in. */
-export function DevAccounts({ onPick, disabled }: { onPick: (account: DevAccount) => void; disabled?: boolean }) {
+export function DevAccounts({
+  onPick,
+  disabled,
+}: {
+  onPick: (account: DevAccount) => void;
+  disabled?: boolean;
+}) {
   const { t } = useTranslation('auth');
   if (!ACCOUNTS.length) return null;
 

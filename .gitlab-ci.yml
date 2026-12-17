@@ -2,6 +2,7 @@ variables:
   IMAGE: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
   DEV_VITE_API_URL: "/api/v1"
   DEV_VITE_EIMZO_API_KEYS: ""
+  DEV_VITE_YANDEX_MAPS_API_KEY: ""
 
 workflow:
   rules:
@@ -27,6 +28,7 @@ build:image:
       --build-arg "APP_BUILD=$CI_COMMIT_SHORT_SHA"
       --build-arg "VITE_API_URL=$DEV_VITE_API_URL"
       --build-arg "VITE_EIMZO_API_KEYS=$DEV_VITE_EIMZO_API_KEYS"
+      --build-arg "VITE_YANDEX_MAPS_API_KEY=$DEV_VITE_YANDEX_MAPS_API_KEY"
       --cache=true
       --cache-repo "$CI_REGISTRY_IMAGE/cache"
       --image-download-retry=3

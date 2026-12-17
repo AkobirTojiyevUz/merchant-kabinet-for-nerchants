@@ -1,33 +1,30 @@
 import { formatDate, type Tone } from '@uzcard/ui';
-import dayjs from 'dayjs';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { OfferDocument } from '@/shared/types/domain';
+import { OFFER_DOCUMENTS, type OfferDocument } from '@/shared/types/domain';
 import type { MerchantNotification, NotificationType } from '@/shared/types/entities';
 
 export const NOTIFICATION_TONE: Record<NotificationType, Tone> = {
-  terminal_error: 'error',
-  offer_new_version: 'warning',
-  new_terminals: 'info',
-  branch_unpublished: 'warning',
   terminal_active: 'success',
+  terminal_error: 'error',
+  new_terminals: 'info',
   photo_rejected: 'danger',
-  logo_approved: 'success',
+  branch_unpublished: 'warning',
   first_login_branch: 'info',
+  offer_new_version: 'warning',
+  offer_reminder: 'warning',
+  merchant_blocked: 'danger',
+  logo_approved: 'success',
 };
 
 /** Tone of any type, including ones this build does not know yet. */
 export const notificationTone = (type: string): Tone => NOTIFICATION_TONE[type as NotificationType] ?? 'info';
 
-const DOCUMENTS: Record<string, OfferDocument> = {
-  platform: 'platform',
-  bnpl: 'bnpl',
-  uzcard: 'bnpl',
-  islamic: 'islamic',
-};
+const isDocument = (value: string | undefined): value is OfferDocument =>
+  OFFER_DOCUMENTS.includes(value as OfferDocument);
 
-/** `deadline` is meant to be an ISO date; anything else is not shown as one. */
-const asDate = (value: string | undefined) => (value && dayjs(value).isValid() ? formatDate(value) : '');
+/** Offer notices share their body and action; only the title differs. */
+type OfferNotice = 'offer_new_version' | 'offer_reminder';
 
 interface NotificationText {
   title: string;
@@ -41,17 +38,17 @@ export function useNotificationText() {
 
   return useCallback(
     (n: MerchantNotification): NotificationText => {
-      const document = DOCUMENTS[(n.params.document ?? 'platform').toLowerCase()];
+      const { document } = n.params;
       const values = {
         tid: n.params.tid ?? '',
         version: n.params.version ?? '',
         branch: n.params.branch ?? '',
         reason: n.params.reason ? `: ${n.params.reason}` : '',
         count: Number(n.params.count ?? 0),
-        date: asDate(n.params.deadline),
-        document: document ? t(`common:offerDocument.${document}`) : (n.params.document ?? ''),
+        date: n.params.deadline ? formatDate(n.params.deadline) : '',
+        document: isDocument(document) ? t(`common:offerDocument.${document}`) : (document ?? ''),
       };
-      const plain = (type: NotificationType, cta: boolean) => ({
+      const plain = (type: Exclude<NotificationType, OfferNotice>, cta: boolean) => ({
         title: t(`type.${type}.title`, values),
         body: t(`type.${type}.body`, values),
         cta: cta ? t(`type.${type}.cta` as 'type.terminal_error.cta') : null,
@@ -66,17 +63,20 @@ export function useNotificationText() {
           return plain(n.type, true);
         case 'terminal_active':
         case 'logo_approved':
+        case 'merchant_blocked':
           return plain(n.type, false);
         case 'offer_new_version':
+        case 'offer_reminder':
+          // `state` and `deadline` come only while the version still waits for a signature.
           return {
-            title: t('type.offer_new_version.title', values),
+            title: t(`type.${n.type}.title`, values),
             body:
-              n.params.state === 'expired' || n.params.state === 'overdue'
-                ? t('type.offer_new_version.bodyExpired')
+              n.params.state === 'expired'
+                ? t('type.offer.bodyExpired')
                 : values.date
-                  ? t('type.offer_new_version.body', values)
-                  : t('type.offer_new_version.bodyNoDate'),
-            cta: t('type.offer_new_version.cta'),
+                  ? t('type.offer.body', values)
+                  : t('type.offer.bodyNoDate'),
+            cta: t('type.offer.cta'),
           };
         default:
           // A type added on the server before this build knows it: say something useful, never break the page.

@@ -35,7 +35,10 @@ const dashboard = (merchantId: string, filters: DashboardFilters) =>
 
 export const homeQueries = {
   overview: (merchantId: string) =>
-    queryOptions({ queryKey: ['overview', merchantId], queryFn: (): Promise<Overview> => overview(merchantId) }),
+    queryOptions({
+      queryKey: ['overview', merchantId],
+      queryFn: (): Promise<Overview> => overview(merchantId),
+    }),
   dashboard: (merchantId: string, filters: DashboardFilters) =>
     queryOptions({
       queryKey: ['dashboard', merchantId, filters],

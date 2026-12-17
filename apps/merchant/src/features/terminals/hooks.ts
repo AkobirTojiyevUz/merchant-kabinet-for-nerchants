@@ -101,7 +101,11 @@ export function useProductChange(offerItem?: string) {
 }
 
 /** Add, remove or swap a term of a conditional product (Islamic installment) on one terminal. */
-export function useConditionChange(tid: string, termLabel: (term: number) => string, product: ProductCode = 'islamic') {
+export function useConditionChange(
+  tid: string,
+  termLabel: (term: number) => string,
+  product: ProductCode = 'islamic',
+) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
 

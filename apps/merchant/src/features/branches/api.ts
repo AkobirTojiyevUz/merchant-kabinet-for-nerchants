@@ -22,9 +22,11 @@ export const branchesApi = {
   update: (m: string, id: string, input: BranchInput) =>
     unwrap(http.put<Branch>(path(m, `/branches/${id}`), input)),
   archive: (m: string, id: string, moveTerminalsTo: string | null) =>
-    unwrap(http.post<Branch>(path(m, `/branches/${id}/archive`), {
-      moveTerminalsTo: moveTerminalsTo ? numericId(moveTerminalsTo) : undefined,
-    })),
+    unwrap(
+      http.post<Branch>(path(m, `/branches/${id}/archive`), {
+        moveTerminalsTo: moveTerminalsTo ? numericId(moveTerminalsTo) : undefined,
+      }),
+    ),
 
   restore: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/restore`))),
   publish: (m: string, id: string) => unwrap(http.post<Branch>(path(m, `/branches/${id}/publish`))),
@@ -40,9 +42,10 @@ export const branchesApi = {
   reorderPhotos: (m: string, id: string, ids: string[]) =>
     unwrap(http.put<BranchPhoto[]>(path(m, `/branches/${id}/photos/order`), { ids: ids.map(numericId) })),
 
-
   terminals: (m: string) =>
-    unwrap(http.get<(TerminalOption & { uzcard?: ProductStatus | null })[]>(path(m, '/branch-terminals'))).then(
+    unwrap(
+      http.get<(TerminalOption & { uzcard?: ProductStatus | null })[]>(path(m, '/branch-terminals')),
+    ).then(
       // Dev still names the BNPL status `uzcard`.
       (rows) => rows.map(({ uzcard, ...row }) => ({ ...row, bnpl: row.bnpl ?? uzcard ?? null })),
     ),

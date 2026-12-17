@@ -76,36 +76,36 @@ function InviteForm({ token, invite }: { token: string; invite: InviteInfo }) {
           </Button>
         </Form>
       ) : (
-      <Form<AcceptValues>
-        form={form}
-        layout="vertical"
-        requiredMark={false}
-        initialValues={{ login: invite.suggestedLogin }}
-        onFinish={(v) => {
-          setError(null);
-          accept.mutate({ ...v, login: v.login.trim().toLowerCase() });
-        }}
-      >
-        <Form.Item
-          name="login"
-          label={t('invite.login')}
-          extra={t('invite.loginHint', { phone: invite.maskedPhone })}
-          rules={[{ pattern: LOGIN_PATTERN, required: true, message: t('invite.loginInvalid') }]}
-          normalize={(v: string) => v.toLowerCase()}
+        <Form<AcceptValues>
+          form={form}
+          layout="vertical"
+          requiredMark={false}
+          initialValues={{ login: invite.suggestedLogin }}
+          onFinish={(v) => {
+            setError(null);
+            accept.mutate({ ...v, login: v.login.trim().toLowerCase() });
+          }}
         >
-          <Input autoComplete="username" autoFocus />
-        </Form.Item>
-        <PasswordFields extra={[{ key: 'login', label: t('invite.loginOk'), done: loginOk }]} />
-        <Button
-          type="primary"
-          htmlType="submit"
-          block
-          loading={accept.isPending}
-          disabled={!loginOk || !passwordReady(values)}
-        >
-          {t('invite.submit')}
-        </Button>
-      </Form>
+          <Form.Item
+            name="login"
+            label={t('invite.login')}
+            extra={t('invite.loginHint', { phone: invite.maskedPhone })}
+            rules={[{ pattern: LOGIN_PATTERN, required: true, message: t('invite.loginInvalid') }]}
+            normalize={(v: string) => v.toLowerCase()}
+          >
+            <Input autoComplete="username" autoFocus />
+          </Form.Item>
+          <PasswordFields extra={[{ key: 'login', label: t('invite.loginOk'), done: loginOk }]} />
+          <Button
+            type="primary"
+            htmlType="submit"
+            block
+            loading={accept.isPending}
+            disabled={!loginOk || !passwordReady(values)}
+          >
+            {t('invite.submit')}
+          </Button>
+        </Form>
       )}
       <Typography.Paragraph type="secondary" style={{ margin: '16px 0 0', fontSize: 13 }}>
         {t('invite.note')}

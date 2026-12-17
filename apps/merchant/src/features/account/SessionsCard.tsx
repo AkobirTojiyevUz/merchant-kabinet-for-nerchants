@@ -39,7 +39,7 @@ export function SessionsCard() {
                 <Flex vertical style={{ flex: 1 }}>
                   <Typography.Text strong>{s.device}</Typography.Text>
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {joinMeta(s.city ?? s.ip, formatDate(s.lastSeenAt, 'dateTime'))}
+                    {joinMeta(s.ip, formatDate(s.lastSeenAt, 'dateTime'))}
                   </Typography.Text>
                 </Flex>
                 {s.current && <Pill tone="info">{t('sessions.current')}</Pill>}

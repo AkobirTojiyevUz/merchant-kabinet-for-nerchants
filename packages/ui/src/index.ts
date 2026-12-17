@@ -24,11 +24,13 @@ export { createI18n, uiResources } from './i18n/createI18n';
 export { useLocalizedName } from './i18n/useLocalizedName';
 
 export {
+  accessTokenOf,
   ApiError,
   createHttp,
   createTokenStore,
   refreshSession,
   unwrap,
+  type AccessTokenBody,
   type ApiErrorBody,
   type HttpOptions,
   type TokenStore,

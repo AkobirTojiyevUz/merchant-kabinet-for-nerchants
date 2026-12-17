@@ -22,14 +22,18 @@ export function describeError(error: unknown, values?: Record<string, unknown>) 
   const key = `errors:${error.tag.slice(error.tag.lastIndexOf('.') + 1)}`;
   if (error.tag && i18n.exists(key)) return i18n.t(key, { ...error.params, ...values, defaultValue: '' });
 
+  // The admin BFF translates its messages from the error dictionary: a specific one beats a generic line.
+  const generic = /\.(FORBIDDEN|UNAUTHORIZED|RATE_LIMITED|UNAVAILABLE)$/.test(error.tag);
   const text =
-    error.status === 403
-      ? i18n.t('ui:state.forbidden')
-      : error.status === 429
-        ? i18n.t('ui:state.rateLimited')
-        : error.status === 503
-          ? i18n.t('ui:state.unavailable')
-          : error.message || i18n.t('ui:state.unexpected');
+    error.message && !generic && error.status < 500
+      ? error.message
+      : error.status === 403
+        ? i18n.t('ui:state.forbidden')
+        : error.status === 429
+          ? i18n.t('ui:state.rateLimited')
+          : error.status === 503
+            ? i18n.t('ui:state.unavailable')
+            : error.message || i18n.t('ui:state.unexpected');
   return error.status >= 500 && error.correlationId
     ? `${text} ${i18n.t('ui:state.correlation', { id: error.correlationId })}`
     : text;

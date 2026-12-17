@@ -16,11 +16,16 @@
       "cta": "Qayta urinish"
     },
     "offer_new_version": {
-      "title": "{{document}}: yangi {{version}} versiya",
+      "title": "{{document}}: yangi {{version}} versiya"
+    },
+    "offer_reminder": {
+      "title": "{{document}}: {{version}} versiyani imzolang"
+    },
+    "offer": {
       "body": "{{date}} gacha imzolang, aks holda mahsulot to‘xtatiladi.",
       "bodyExpired": "Imzolash muddati tugadi — mahsulot to‘xtatildi. Imzolang, terminallar «Faol» holatiga qaytadi.",
-      "bodyNoDate": "Yangi versiyani 30 kun ichida imzolang, aks holda mahsulot to‘xtatiladi.",
-      "cta": "Imzolash"
+      "bodyNoDate": "Yangi versiya bilan «Hujjatlar» bo‘limida tanishing.",
+      "cta": "Ochish"
     },
     "new_terminals": {
       "title_one": "Yangi terminal topildi",
@@ -30,7 +35,7 @@
     },
     "branch_unpublished": {
       "title": "«{{branch}}» filiali e’lon qilinmagan",
-      "body": "Ish vaqti ko‘rsatilmagan — to‘ldiring, u ilovada paydo bo‘ladi.",
+      "body": "Filial UZCARD ilovasida xaridorlarga ko‘rinmayapti. Uni oching va yetishmayotgan ma’lumotlarni to‘ldiring.",
       "cta": "To‘ldirish"
     },
     "terminal_active": {
@@ -50,6 +55,10 @@
       "title": "Filiallarni tekshiring",
       "body": "Manzil, ish vaqti va fotosuratlar to‘g‘riligiga ishonch hosil qiling — xaridorlar sizni UZCARD ilovasida shular orqali topadi.",
       "cta": "Filiallarga"
+    },
+    "merchant_blocked": {
+      "title": "Tashkilot bloklandi",
+      "body": "Muddatli to‘lov qabul qilish va filiallarni ko‘rsatish to‘xtatildi. Sababi bosh sahifada; savollar bo‘lsa Uzcard qo‘llab-quvvatlash xizmatiga murojaat qiling."
     },
     "unknown": {
       "title": "Yangi bildirishnoma",

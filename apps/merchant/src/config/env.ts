@@ -12,6 +12,8 @@ export const env = {
   apiUrl: import.meta.env.VITE_API_URL || '/api/v1',
   /** E-IMZO API-KEYs issued by НИЦ НТ for production domains; localhost keys are built in. */
   eimzoApiKeys: parseApiKeys(import.meta.env.VITE_EIMZO_API_KEYS),
+  /** Yandex Maps JS API key, bound to the site's domains (not a secret); empty works for development. */
+  yandexMapsApiKey: import.meta.env.VITE_YANDEX_MAPS_API_KEY ?? '',
 } as const;
 
 /** Parts the backend has not opened yet (they answer 503): hidden until switched on here. */

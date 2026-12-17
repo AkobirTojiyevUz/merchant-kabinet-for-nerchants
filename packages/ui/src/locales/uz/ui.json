@@ -54,7 +54,8 @@
   },
   "fourEyes": {
     "hint": "Xavfli amal: boshqa xodim tasdiqlagandan keyin bajariladi.",
-    "ownAction": "Muallif o‘z amalini tasdiqlay olmaydi."
+    "ownAction": "Muallif o‘z amalini tasdiqlay olmaydi.",
+    "sent": "So‘rov yuborildi: amal boshqa xodim tasdiqlagandan keyin bajariladi."
   },
   "language": {
     "label": "Interfeys tili"

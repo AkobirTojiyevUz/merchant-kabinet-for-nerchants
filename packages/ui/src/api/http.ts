@@ -28,6 +28,21 @@ interface Envelope<T = unknown> {
   error: ApiErrorBody | null;
 }
 
+type FieldError = { field: string; code: string; message?: string };
+
+/** The admin BFF still sends validation fields as JSON text in `params.fields`. */
+function fieldsOf(params: Record<string, string>): FieldError[] {
+  if (!params.fields) return [];
+  try {
+    const parsed: unknown = JSON.parse(params.fields);
+    return Array.isArray(parsed)
+      ? parsed.filter((f): f is FieldError => !!f && typeof f === 'object' && 'field' in f)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export class ApiError extends Error {
   readonly status: number;
   /** `tag` of the server error, or `network_error` / `http_error` when there is no envelope. */
@@ -44,7 +59,7 @@ export class ApiError extends Error {
     this.status = status;
     this.tag = body.tag ?? (status ? 'http_error' : 'network_error');
     this.params = body.params ?? {};
-    this.fieldErrors = body.errors ?? [];
+    this.fieldErrors = body.errors?.length ? body.errors : fieldsOf(this.params);
     this.retryable = body.retryable ?? false;
     this.correlationId = body.correlationId ?? null;
   }
@@ -106,6 +121,15 @@ export interface HttpOptions {
 
 const WRITE_METHODS = new Set(['post', 'put', 'patch', 'delete']);
 
+/** Token answer of sign-in and refresh: the cabinet BFF names it in camelCase, the admin BFF in snake_case. */
+export interface AccessTokenBody {
+  accessToken?: string;
+  access_token?: string;
+}
+
+export const accessTokenOf = (body: AccessTokenBody | null | undefined) =>
+  body?.accessToken ?? body?.access_token ?? null;
+
 const isEnvelope = (body: unknown): body is Envelope =>
   !!body && typeof body === 'object' && 'success' in body && ('data' in body || 'error' in body);
 
@@ -150,11 +174,13 @@ export function createHttp(baseURL: string, tokens: TokenStore, options: HttpOpt
   const refresh = () => {
     if (!options.refreshPath) return Promise.resolve(null);
     refreshing ??= http
-      .post<{ accessToken: string }>(options.refreshPath, undefined, { headers: { Authorization: '' } })
+      .post<AccessTokenBody>(options.refreshPath, undefined, { headers: { Authorization: '' } })
       .then(
         (res) => {
-          tokens.set(res.data.accessToken);
-          return res.data.accessToken;
+          const token = accessTokenOf(res.data);
+          if (!token) return null;
+          tokens.set(token);
+          return token;
         },
         () => null,
       )

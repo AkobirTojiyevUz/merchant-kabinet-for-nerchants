@@ -1,6 +1,6 @@
 import { EditOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, formatPhone, joinMeta, useAction } from '@uzcard/ui';
+import { formatDate, formatPhone, useAction } from '@uzcard/ui';
 import { Button, Card, Descriptions, Flex, Form, Input, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -84,7 +84,7 @@ export function ProfileCard({ me }: { me: Me }) {
           {
             key: 'last',
             label: t('profile.lastLogin'),
-            children: lastLogin ? joinMeta(formatDate(lastLogin.at, 'dateTime'), lastLogin.city) : '—',
+            children: lastLogin ? formatDate(lastLogin.at, 'dateTime') : '—',
           },
         ]}
       />

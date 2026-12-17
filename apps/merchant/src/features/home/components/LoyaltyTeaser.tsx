@@ -1,4 +1,4 @@
-import { BarChartOutlined, GiftOutlined, PrinterOutlined } from '@ant-design/icons';
+import { BarChartOutlined, PrinterOutlined } from '@ant-design/icons';
 import { Button, Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -7,7 +7,6 @@ import styles from '../Home.module.css';
 
 const LINKS = [
   { key: 'analytics', icon: <BarChartOutlined /> },
-  { key: 'promos', icon: <GiftOutlined /> },
   { key: 'merchandising', icon: <PrinterOutlined /> },
 ] as const;
 
