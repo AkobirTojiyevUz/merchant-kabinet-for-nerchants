@@ -69,8 +69,9 @@
 
 .panelTitle {
   margin: 0 0 6px !important;
-  font-size: 24px !important;
-  font-weight: 700 !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
 }
 
 .panelBack {

@@ -44,7 +44,7 @@
   min-height: 38px;
   padding-block: 8px;
   line-height: 1.35;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .nav :global(.ant-menu-title-content) {
@@ -53,7 +53,7 @@
 
 .nav :global(.ant-menu-item-selected) {
   position: relative;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* a brand bar on the left edge: the current section is found at a glance */
@@ -73,7 +73,9 @@
 
 .nav :global(.ant-menu-item-group-title) {
   padding: var(--space-md) var(--space-lg) var(--space-xxs);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 

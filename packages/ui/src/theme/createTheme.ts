@@ -40,7 +40,7 @@ export function createTheme(brand: Brand): ThemeConfig {
       colorWarning: neutral.warning,
       fontFamily: typography.fontFamily,
       fontSize: typography.fontSize,
-      fontWeightStrong: 600,
+      fontWeightStrong: 700,
       lineHeight: 1.5,
       borderRadius: radii.sm,
       borderRadiusSM: radii.sm,

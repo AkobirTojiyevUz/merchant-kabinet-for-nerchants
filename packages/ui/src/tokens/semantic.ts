@@ -73,9 +73,9 @@ export const typography = {
     "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   fontSize: 14,
   /** Page title, card title, table header and caption sizes. */
-  pageTitle: 24,
-  sectionTitle: 16,
-  tableHeader: 13,
+  pageTitle: 28,
+  sectionTitle: 17,
+  tableHeader: 14,
   caption: 12,
 } as const;
 

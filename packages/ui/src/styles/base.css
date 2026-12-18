@@ -14,7 +14,13 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   /* digits of equal width: amounts and dates line up in columns */
+  /* Manrope reads thin on white at 400: body copy sits at 500, as on hissaadmin's dark canvas */
+  font-weight: 500;
   font-feature-settings: 'tnum' 1;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -76,7 +82,7 @@ h4.ant-typography {
 .ant-table-thead > tr > th.ant-table-cell {
   border-bottom-color: var(--color-border-header) !important;
   color: var(--color-text-strong);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -165,7 +171,7 @@ h4.ant-typography {
 }
 
 .ant-descriptions-item-label {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Plain (unbordered) descriptions read as a two-column list: aligned muted labels, no trailing colons. */
@@ -182,7 +188,7 @@ h4.ant-typography {
 .ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-content {
   min-width: 0;
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
