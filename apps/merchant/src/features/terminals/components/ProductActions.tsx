@@ -66,11 +66,12 @@ function RetryButton({
   );
 }
 
-/** Retry buttons for every product in error — all a list row needs. */
+/** Retry buttons for every product in error — all a list row needs. Clicks stay here and don't open the row. */
 export function RetryActions({ terminal }: { terminal: Terminal }) {
   const failing = PRODUCTS.filter((p) => productOf(terminal, p)?.status === 'error');
+  if (!failing.length) return null;
   return (
-    <Flex gap={6} justify="flex-end">
+    <Flex gap={6} wrap onClick={(e) => e.stopPropagation()}>
       {failing.map((p) => (
         <RetryButton key={p} terminal={terminal} product={p} size="small" />
       ))}

@@ -1,17 +1,6 @@
-import {
-  Button,
-  Card,
-  Empty,
-  Flex,
-  Grid,
-  Pagination,
-  Result,
-  Spin,
-  Table,
-  Typography,
-  type TableProps,
-} from 'antd';
-import { describeError, TABLE_SCROLL } from '@uzcard/ui';
+import { CellText, DataTable, describeError, EmptyState, Panel } from '@uzcard/ui';
+import { Button, Flex, Result, type TableProps } from 'antd';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import type { Operation, OperationsPage } from './types';
@@ -23,130 +12,103 @@ interface Props {
   error: Error | null;
   onRetry: () => void;
   onPage: (page: number, pageSize: number) => void;
+  /** Status tabs and filters, shown inside the card above the rows. */
+  toolbar?: ReactNode;
 }
 
 function useColumns(): TableProps<Operation>['columns'] {
   const { t } = useTranslation('operations');
   const f = useOperationFormat();
+  // the sticky header fixes the table layout: every column but «place» has a planned width
   return [
-    { title: t('columns.date'), key: 'at', render: (_, op) => f.when(op), width: 120 },
+    { title: t('columns.date'), key: 'at', render: (_, op) => f.when(op), width: 140 },
     {
       title: t('columns.place'),
       key: 'place',
       render: (_, op) => (
-        <Flex vertical>
-          <span>{op.branchLabel ?? '—'}</span>
-          <Typography.Text type="secondary" className="mono" style={{ fontSize: 12 }}>
-            {op.tid}
-          </Typography.Text>
-        </Flex>
+        <CellText primary={op.branchLabel ?? '—'} secondary={<span className="mono">{op.tid}</span>} />
       ),
     },
-    { title: 'RRN', dataIndex: 'rrn', className: 'mono', responsive: ['lg'] },
+    { title: 'RRN', dataIndex: 'rrn', className: 'mono', responsive: ['lg'], width: 140 },
     {
       title: t('columns.amount'),
       key: 'amount',
       align: 'right',
+      width: 160,
       render: (_, op) => <b className="mono">{f.amount(op)}</b>,
     },
     {
       title: t('columns.product'),
       key: 'product',
-      render: (_, op) => (
-        <Flex vertical>
-          <span>{f.product(op)}</span>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {f.term(op)}
-          </Typography.Text>
-        </Flex>
-      ),
+      width: 200,
+      render: (_, op) => <CellText primary={f.product(op)} secondary={f.term(op)} />,
     },
     {
       title: t('columns.status'),
       dataIndex: 'status',
+      width: 150,
       render: (status: Operation['status']) => <StatusBadge group="operation" value={status} />,
     },
-    { title: t('columns.card'), dataIndex: 'card', className: 'mono', responsive: ['lg'] },
+    { title: t('columns.card'), dataIndex: 'card', className: 'mono', responsive: ['lg'], width: 170 },
   ];
 }
 
-function OperationCard({ op }: { op: Operation }) {
+/** Phone row: amount and status on top, when / where and product under it. */
+function OperationBlock({ op }: { op: Operation }) {
   const f = useOperationFormat();
   return (
-    <Card size="small">
+    <Flex vertical gap={6}>
       <Flex justify="space-between" align="start" gap={8}>
-        <Flex vertical>
-          <b className="mono">{f.amount(op)}</b>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {`${f.when(op)} · ${f.place(op)}`}
-          </Typography.Text>
-        </Flex>
+        <CellText
+          strong
+          primary={<span className="mono">{f.amount(op)}</span>}
+          secondary={`${f.when(op)} · ${f.place(op)}`}
+        />
         <StatusBadge group="operation" value={op.status} />
       </Flex>
-      <Flex justify="space-between" gap={8} style={{ marginTop: 8, fontSize: 13 }}>
-        <span>{f.productTerm(op)}</span>
-        <Typography.Text type="secondary" className="mono">
-          {op.card}
-        </Typography.Text>
-      </Flex>
-      <Typography.Text type="secondary" className="mono" style={{ fontSize: 12 }}>
-        {`RRN ${op.rrn}`}
-      </Typography.Text>
-    </Card>
+      <CellText
+        primary={f.productTerm(op)}
+        secondary={<span className="mono">{`${op.card} · RRN ${op.rrn}`}</span>}
+      />
+    </Flex>
   );
 }
 
-/** Operations as a table on desktop and as stacked cards on phones. */
-export function OperationsList({ page, loading, error, onRetry, onPage }: Props) {
+/** Operations as a sticky-header table on desktop and as stacked rows on phones, in one card. */
+export function OperationsList({ page, loading, error, onRetry, onPage, toolbar }: Props) {
   const { t } = useTranslation(['operations', 'ui']);
-  const screens = Grid.useBreakpoint();
   const columns = useColumns();
 
   if (error && !page) {
     return (
-      <Card>
+      <Panel>
         <Result
           status="warning"
           title={t('ui:state.loadFailed')}
           subTitle={describeError(error)}
           extra={<Button onClick={onRetry}>{t('ui:actions.reload')}</Button>}
         />
-      </Card>
-    );
-  }
-
-  const empty = <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('empty')} />;
-  const pagination = {
-    current: page?.page ?? 1,
-    pageSize: page?.pageSize ?? 20,
-    total: page?.total ?? 0,
-    showSizeChanger: true,
-    onChange: onPage,
-    showTotal: (count: number) => t('ui:pagination.total', { count }),
-  };
-
-  if (!screens.md) {
-    return (
-      <Spin spinning={loading}>
-        <Flex vertical gap={8}>
-          {page?.items.length ? page.items.map((op) => <OperationCard key={op.id} op={op} />) : empty}
-          {!!page?.total && <Pagination {...pagination} simple style={{ alignSelf: 'center' }} />}
-        </Flex>
-      </Spin>
+      </Panel>
     );
   }
 
   return (
-    <Card styles={{ body: { padding: 0 } }}>
-      <Table<Operation>
-        rowKey="id"
-        columns={columns}
-        dataSource={page?.items}
-        loading={loading}
-        locale={{ emptyText: empty }}
-        scroll={TABLE_SCROLL}
-        pagination={pagination}
-      />
-    </Card>
+    <DataTable<Operation>
+      rowKey="id"
+      columns={columns!}
+      rows={page?.items}
+      loading={loading}
+      toolbar={toolbar}
+      empty={<EmptyState title={t('empty')} compact />}
+      renderMobile={(op) => <OperationBlock op={op} />}
+      pagination={{
+        current: page?.page ?? 1,
+        pageSize: page?.pageSize ?? 20,
+        total: page?.total ?? 0,
+        showSizeChanger: true,
+        onChange: onPage,
+        showTotal: (count: number) => t('ui:pagination.total', { count }),
+      }}
+    />
   );
 }

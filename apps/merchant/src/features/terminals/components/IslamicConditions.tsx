@@ -1,12 +1,14 @@
-import { Button, Flex, Select, Table, Typography } from 'antd';
+import { Button, Flex, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Caption } from '@uzcard/ui';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import type { InstallmentTerm } from '@/shared/types/domain';
 import type { IslamicCondition } from '@/shared/types/entities';
 import { useConditionChange } from '../hooks';
 import { useTermLabel } from '../labels';
 import { useProductInfo } from '@/features/products/api';
+import styles from './IslamicConditions.module.css';
 
 interface Props {
   tid: string;
@@ -27,37 +29,22 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
   return (
     <Flex vertical gap={12}>
       <Typography.Text strong>{t('conditions.title')}</Typography.Text>
-      <Table<IslamicCondition>
-        size="small"
-        rowKey="term"
-        pagination={false}
-        dataSource={conditions}
-        columns={[
-          { key: 'term', title: t('conditions.columns.term'), render: (_, c) => termLabel(c.term) },
-          {
-            key: 'rate',
-            title: t('conditions.columns.rate'),
-            render: () => <span className="muted">{t('conditions.rate')}</span>,
-          },
-          {
-            key: 'source',
-            title: t('conditions.columns.source'),
-            render: (_, c) => t(`conditions.source.${c.source}`),
-          },
-          {
-            key: 'status',
-            title: t('conditions.columns.status'),
-            render: (_, c) => <StatusBadge group="condition" value={c.status} />,
-          },
-          {
-            key: 'actions',
-            title: t('conditions.columns.actions'),
-            align: 'right',
-            render: (_, c) => {
-              if (c.source === 'default') return <span className="muted">{t('conditions.locked')}</span>;
-              if (!editable || c.status !== 'active') return null;
-              return (
-                <Flex gap={6} justify="flex-end" wrap>
+      <div className={styles.list}>
+        {conditions.map((c) => (
+          <div key={c.term} className={styles.row}>
+            <div className={styles.term}>
+              <span className={styles.termName}>{termLabel(c.term)}</span>
+              <Caption>
+                {t('conditions.rate')} · {t(`conditions.source.${c.source}`)}
+              </Caption>
+            </div>
+            <StatusBadge group="condition" value={c.status} />
+            {c.source === 'default' ? (
+              <Caption>{t('conditions.locked')}</Caption>
+            ) : (
+              editable &&
+              c.status === 'active' && (
+                <div className={styles.actions}>
                   {free[0] && (
                     <Button
                       size="small"
@@ -69,12 +56,12 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
                   <Button size="small" danger onClick={() => change.mutate({ op: 'remove', term: c.term })}>
                     {t('conditions.remove')}
                   </Button>
-                </Flex>
-              );
-            },
-          },
-        ]}
-      />
+                </div>
+              )
+            )}
+          </div>
+        ))}
+      </div>{' '}
       {editable && free.length > 0 && (
         <Flex gap={8} wrap>
           <Select<InstallmentTerm>
@@ -96,9 +83,7 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
           </Button>
         </Flex>
       )}
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('conditions.note')}
-      </Typography.Text>
+      <Caption>{t('conditions.note')}</Caption>
     </Flex>
   );
 }

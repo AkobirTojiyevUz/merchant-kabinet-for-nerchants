@@ -1,4 +1,5 @@
-import { Flex, Tag, Tooltip, Typography } from 'antd';
+import { Caption, Pill, type Tone } from '@uzcard/ui';
+import { Flex, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode, type ProductStatus as Status } from '@/shared/types/domain';
@@ -27,26 +28,18 @@ export function ProductStatus({ terminal, product, withReason = true }: Props) {
   return (
     <Flex vertical gap={4} align="start">
       <StatusBadge group="productStatus" value={cellStatus(terminal, product)} />
-      {product === 'islamic' && terms && (
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {t('conditionsShort', { terms })}
-        </Typography.Text>
-      )}
-      {reason && (
-        <Typography.Text type="secondary" style={{ fontSize: 12, maxWidth: 280 }}>
-          {reason}
-        </Typography.Text>
-      )}
+      {product === 'islamic' && terms && <Caption>{t('conditionsShort', { terms })}</Caption>}
+      {reason && <Caption style={{ maxWidth: 280 }}>{reason}</Caption>}
     </Flex>
   );
 }
 
-const TAG_COLORS: Record<Status, string> = {
-  active: 'green',
-  pending: 'gold',
-  error: 'red',
-  rejected: 'default',
-  suspended: 'orange',
+const TAG_TONES: Record<Status, Tone> = {
+  active: 'success',
+  pending: 'warning',
+  error: 'danger',
+  rejected: 'neutral',
+  suspended: 'suspended',
 };
 
 /** Compact list cell: one tag per connected product, the reason in a tooltip. */
@@ -61,11 +54,7 @@ export function ProductTags({ terminal }: { terminal: Terminal }) {
 
   if (!statesKnown(terminal)) return <StatusBadge group="productStatus" value="unknown" />;
   if (!present.length) {
-    return (
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('noProducts')}
-      </Typography.Text>
-    );
+    return <Caption>{t('noProducts')}</Caption>;
   }
 
   return (
@@ -79,11 +68,7 @@ export function ProductTags({ terminal }: { terminal: Terminal }) {
         ]
           .filter(Boolean)
           .join(' · ');
-        const tag = (
-          <Tag color={TAG_COLORS[state.status]} style={{ marginInlineEnd: 0 }}>
-            {label}
-          </Tag>
-        );
+        const tag = <Pill tone={TAG_TONES[state.status]}>{label}</Pill>;
         const reason = reasonText(state);
         return reason ? (
           <Tooltip key={product} title={reason}>

@@ -1,27 +1,19 @@
-import { RightOutlined, SearchOutlined, SyncOutlined } from '@ant-design/icons';
+import { RightOutlined, SyncOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Caption,
+  CellText,
+  DataTable,
+  FilterBar,
   formatInn,
   joinMeta,
-  LIST_PAGINATION,
   PageHeader,
-  TABLE_SCROLL,
+  Panel,
   useAction,
   useUrlFilters,
+  ViewTabs,
 } from '@uzcard/ui';
-import {
-  Button,
-  Card,
-  Flex,
-  Grid,
-  Input,
-  List,
-  Segmented,
-  Select,
-  Table,
-  Typography,
-  type TableProps,
-} from 'antd';
+import { Button, Flex, Select, type TableProps } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
@@ -30,7 +22,7 @@ import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import { terminalQueries, terminalsApi } from './api';
 import { useTerminalColumns } from './components/columns';
 import { NewTerminalsCard, NewTerminalsModal } from './components/NewTerminals';
-import { ProductStatus } from './components/ProductStatus';
+import { ProductTags } from './components/ProductStatus';
 import { RetryActions } from './components/ProductActions';
 import { ReviewModal } from './components/ReviewModal';
 import { StatesUnknown } from './components/StatesUnknown';
@@ -53,11 +45,11 @@ const matches = (row: TerminalRow, query: string) =>
 function Legend() {
   const { t } = useTranslation('terminals');
   return (
-    <Flex gap={12} wrap style={{ fontSize: 12 }}>
+    <Flex gap={16} wrap>
       {LEGEND.map((s) => (
-        <Flex key={s} gap={6} align="center">
+        <Flex key={s} gap={8} align="center">
           <StatusBadge group="productStatus" value={s} />
-          <span className="muted">{t(`legend.${s}`)}</span>
+          <Caption>{t(`legend.${s}`)}</Caption>
         </Flex>
       ))}
     </Flex>
@@ -81,18 +73,19 @@ function BulkBar({
   );
 
   return (
-    <Card size="small">
-      <Flex gap={12} align="center" wrap>
-        <Flex vertical style={{ flex: 1, minWidth: 220 }}>
-          <Typography.Text strong>{t('bulk.selected', { count: selected.length })}</Typography.Text>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {selected.length ? branches : t('bulk.hint')}
-          </Typography.Text>
-        </Flex>
+    <Panel
+      title={t('bulk.selected', { count: selected.length })}
+      description={selected.length ? branches : t('bulk.hint')}
+      extra={
+        <Button type="link" onClick={onClear} disabled={!selected.length}>
+          {t('bulk.clear')}
+        </Button>
+      }
+    >
+      <Flex gap={8} wrap>
         {actions.map(({ product, action }) => (
           <Button
             key={`${action}-${product}`}
-            size="small"
             danger={action === 'disable'}
             type={action === 'connect' && product === 'islamic' ? 'primary' : 'default'}
             disabled={!selected.length}
@@ -101,11 +94,29 @@ function BulkBar({
             {t(`bulk.${action}`, { product: productName(product) })}
           </Button>
         ))}
-        <Button size="small" type="link" onClick={onClear}>
-          {t('bulk.clear')}
-        </Button>
       </Flex>
-    </Card>
+    </Panel>
+  );
+}
+
+/** Phone row: name and TID, branch and model, then one status per product. */
+function TerminalBlock({ row }: { row: TerminalRow }) {
+  const { t } = useTranslation('terminals');
+  return (
+    <Flex vertical gap={10}>
+      <CellText
+        strong
+        primary={row.name ?? <span className="mono">{row.tid}</span>}
+        secondary={
+          <>
+            {row.name && <span className="mono">{row.tid} · </span>}
+            {joinMeta(row.branch?.shortName ?? t('noBranch'), row.model, row.acquirerBank)}
+          </>
+        }
+      />
+      <ProductTags terminal={row} />
+      <RetryActions terminal={row} />
+    </Flex>
   );
 }
 
@@ -114,7 +125,6 @@ export function TerminalsPage() {
   const merchantId = useMerchantId();
   const { membership, access } = useSession();
   const rights = useTerminalRights();
-  const screens = Grid.useBreakpoint();
   const refresh = useRefreshTerminals();
   const [filters, setFilters] = useUrlFilters(FILTERS);
   const [bulk, setBulk] = useState(false);
@@ -126,6 +136,7 @@ export function TerminalsPage() {
   const all = useMemo(() => query.data?.items ?? [], [query.data]);
   const branches = useMemo(() => query.data?.branches ?? [], [query.data]);
   const statesUnknown = query.data?.productStatesAvailable === false;
+  const selecting = bulk && !statesUnknown;
 
   const searched = useMemo(
     () => all.filter((r) => matches(r, filters.q) && (!filters.branch || r.branch?.id === filters.branch)),
@@ -145,30 +156,42 @@ export function TerminalsPage() {
   const open = useCallback((tid: string) => setFilters({ tid }), [setFilters]);
   const columns = useTerminalColumns(open);
 
+  // sticky headers use a fixed table layout, so every column but the widest gets a planned width
   const tableColumns: TableProps<TerminalRow>['columns'] = [
-    columns.terminal,
-    columns.branch,
-    columns.products,
+    { ...columns.terminal, width: '30%' },
+    { ...columns.branch, width: '26%' },
     {
-      key: 'actions',
-      align: 'right',
+      ...columns.products,
       render: (_, row) => (
-        <Flex gap={6} justify="flex-end" align="center">
+        <Flex vertical gap={8} align="start">
+          {columns.products.render(_, row)}
           <RetryActions terminal={row} />
-          <Button
-            type="text"
-            icon={<RightOutlined />}
-            aria-label={t('openCard')}
-            onClick={() => open(row.tid)}
-          />
         </Flex>
+      ),
+    },
+    {
+      key: 'open',
+      align: 'right',
+      width: 64,
+      className: 'uz-cell--actions',
+      render: (_, row) => (
+        <Button
+          type="text"
+          icon={<RightOutlined />}
+          aria-label={t('openCard')}
+          onClick={(e) => {
+            e.stopPropagation();
+            open(row.tid);
+          }}
+        />
       ),
     },
   ];
 
-  const chipOptions = CHIPS.filter((c) => c === 'all' || c === filters.status || counts.get(c)).map((c) => ({
-    value: c,
-    label: `${t(`chip.${c}`)} ${counts.get(c) ?? 0}`,
+  const tabs = CHIPS.filter((c) => c === 'all' || c === filters.status || counts.get(c)).map((c) => ({
+    key: c,
+    label: t(`chip.${c}`),
+    count: counts.get(c) ?? 0,
   }));
 
   return (
@@ -183,16 +206,8 @@ export function TerminalsPage() {
         extra={
           rights.manage && (
             <>
-              <Button
-                icon={<SyncOutlined />}
-                loading={sync.isPending}
-                onClick={() => sync.mutate(undefined, { onSuccess: () => void refresh() })}
-              >
-                {t('sync')}
-              </Button>
               {rights.change && !statesUnknown && (
                 <Button
-                  type={bulk ? 'primary' : 'default'}
                   onClick={() => {
                     setBulk(!bulk);
                     setSelectedKeys([]);
@@ -201,6 +216,14 @@ export function TerminalsPage() {
                   {bulk ? t('bulkDone') : t('bulkStart')}
                 </Button>
               )}
+              <Button
+                type="primary"
+                icon={<SyncOutlined />}
+                loading={sync.isPending}
+                onClick={() => sync.mutate(undefined, { onSuccess: () => void refresh() })}
+              >
+                {t('sync')}
+              </Button>
             </>
           )
         }
@@ -211,35 +234,7 @@ export function TerminalsPage() {
         <NewTerminalsCard count={fresh.data.items.length} onOpen={() => setFilters({ new: '1' })} />
       )}
 
-      <Flex gap={8} wrap>
-        <Input
-          prefix={<SearchOutlined />}
-          placeholder={t('search')}
-          value={filters.q}
-          onChange={(e) => setFilters({ q: e.target.value })}
-          allowClear
-          style={{ width: 320, maxWidth: '100%' }}
-        />
-        {branches.length > 1 && (
-          <Select
-            value={filters.branch}
-            onChange={(branch) => setFilters({ branch })}
-            style={{ width: 240, maxWidth: '100%' }}
-            options={[
-              { value: '', label: t('allBranches') },
-              ...branches.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-          />
-        )}
-      </Flex>
-      <Segmented
-        value={filters.status || 'all'}
-        onChange={(status) => setFilters({ status: status === 'all' ? '' : status })}
-        options={chipOptions}
-        style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
-      />
-
-      {bulk && !statesUnknown && (
+      {selecting && (
         <BulkBar
           selected={all.filter((r) => selectedKeys.includes(r.tid))}
           onAction={(action, product) => setReview({ action, product, tids: selectedKeys })}
@@ -247,57 +242,43 @@ export function TerminalsPage() {
         />
       )}
 
-      {screens.md ? (
-        <Card styles={{ body: { padding: 0 } }}>
-          <Table<TerminalRow>
-            rowKey="tid"
-            columns={tableColumns}
-            dataSource={rows}
-            loading={query.isPending}
-            pagination={LIST_PAGINATION}
-            scroll={TABLE_SCROLL}
-            locale={{ emptyText: t('empty') }}
-            rowSelection={
-              bulk && !statesUnknown
-                ? { selectedRowKeys: selectedKeys, onChange: (keys) => setSelectedKeys(keys as string[]) }
-                : undefined
-            }
-          />
-        </Card>
-      ) : (
-        <List
-          loading={query.isPending}
-          dataSource={rows}
-          pagination={LIST_PAGINATION}
-          locale={{ emptyText: t('empty') }}
-          renderItem={(row) => (
-            <Card size="small" style={{ marginBottom: 8 }} onClick={() => open(row.tid)} hoverable>
-              <Flex vertical gap={8}>
-                <Typography.Text strong style={{ fontSize: 16 }}>
-                  {row.name ?? <span className="mono">{row.tid}</span>}
-                  {row.name && (
-                    <span className="mono muted" style={{ fontWeight: 400, fontSize: 13 }}>
-                      {' '}
-                      {row.tid}
-                    </span>
-                  )}
-                </Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {joinMeta(row.branch?.shortName ?? t('noBranch'), row.model, row.acquirerBank)}
-                </Typography.Text>
-                <Flex gap={16} wrap>
-                  {PRODUCTS.map((p) => (
-                    <ProductStatus key={p} terminal={row} product={p} withReason={false} />
-                  ))}
-                </Flex>
-                <div onClick={(e) => e.stopPropagation()}>
-                  <RetryActions terminal={row} />
-                </div>
-              </Flex>
-            </Card>
-          )}
-        />
-      )}
+      <DataTable<TerminalRow>
+        rowKey="tid"
+        columns={tableColumns}
+        rows={rows}
+        loading={query.isPending}
+        empty={t('empty')}
+        onRowClick={selecting ? undefined : (row) => open(row.tid)}
+        renderMobile={(row) => <TerminalBlock row={row} />}
+        rowSelection={
+          selecting
+            ? { selectedRowKeys: selectedKeys, onChange: (keys) => setSelectedKeys(keys as string[]) }
+            : undefined
+        }
+        toolbar={
+          <>
+            <ViewTabs
+              tabs={tabs}
+              value={(filters.status || 'all') as OverallStatus | 'all'}
+              onChange={(status) => setFilters({ status: status === 'all' ? '' : status })}
+            />
+            <FilterBar search={filters.q} onSearch={(q) => setFilters({ q })} searchPlaceholder={t('search')}>
+              {branches.length > 1 && (
+                <Select
+                  value={filters.branch}
+                  onChange={(branch) => setFilters({ branch })}
+                  style={{ width: 240 }}
+                  popupMatchSelectWidth={false}
+                  options={[
+                    { value: '', label: t('allBranches') },
+                    ...branches.map((b) => ({ value: b.id, label: b.name })),
+                  ]}
+                />
+              )}
+            </FilterBar>
+          </>
+        }
+      />
 
       <Legend />
 

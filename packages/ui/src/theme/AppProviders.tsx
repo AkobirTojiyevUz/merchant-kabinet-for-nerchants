@@ -7,7 +7,13 @@ import { feedback } from '../lib/feedback';
 import type { Brand } from '../tokens/brands';
 import { createTheme } from './createTheme';
 import { cssVariables } from './cssVariables';
+import '../styles/fonts.css';
 import '../styles/base.css';
+
+/** Every table cell gets `uz-cell`: base.css draws the column grid lines between neighbours. */
+const TABLE_CONFIG = {
+  classNames: { header: { cell: 'uz-cell' }, body: { cell: 'uz-cell' } },
+};
 
 function FeedbackBridge() {
   const { message } = AntApp.useApp();
@@ -28,7 +34,7 @@ export function AppProviders({ brand, queryClient, children }: Props) {
   const variables = useMemo(() => cssVariables(brand), [brand]);
 
   return (
-    <ConfigProvider theme={theme} locale={languageConfig(i18n.language).antd}>
+    <ConfigProvider theme={theme} locale={languageConfig(i18n.language).antd} table={TABLE_CONFIG}>
       <style>{variables}</style>
       <AntApp>
         <FeedbackBridge />

@@ -1,6 +1,6 @@
 import { FilePdfOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { LANGUAGES, PageHeader } from '@uzcard/ui';
+import { Caption, LANGUAGES, PageHeader } from '@uzcard/ui';
 import { Button, Card, Col, Flex, Row, Skeleton, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { downloadFile } from '@/shared/api';
@@ -30,9 +30,7 @@ function Materials() {
             <Flex key={m.id} align="center" justify="space-between" gap={12} wrap className={styles.material}>
               <Flex vertical>
                 <Typography.Text>{t(`materials.items.${m.id}`)}</Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {m.format}
-                </Typography.Text>
+                <Caption>{m.format}</Caption>
               </Flex>
               <Flex gap={8} wrap>
                 {LANGUAGES.map((lang) => (

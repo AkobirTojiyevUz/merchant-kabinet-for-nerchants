@@ -1,6 +1,6 @@
 import { FilePdfOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, PageHeader, QueryState } from '@uzcard/ui';
+import { Caption, formatDate, PageHeader, QueryState } from '@uzcard/ui';
 import { Alert, Button, Card, Col, Descriptions, Flex, Row, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
@@ -109,9 +109,7 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
                   >
                     {t('view.sign')}
                   </Button>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {t('view.signerNote', { entity: membership?.legalName ?? '' })}
-                  </Typography.Text>
+                  <Caption>{t('view.signerNote', { entity: membership?.legalName ?? '' })}</Caption>
                 </Flex>
               ) : (
                 <Alert type="info" title={t('view.ownerOnly')} style={{ marginTop: 16 }} />

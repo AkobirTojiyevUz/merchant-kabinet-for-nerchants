@@ -1,6 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, PageHeader, QueryState, useAction } from '@uzcard/ui';
-import { Button, Card, Empty, Flex, Segmented, Typography } from 'antd';
+import { BellOutlined } from '@ant-design/icons';
+import {
+  Caption,
+  EmptyState,
+  formatDate,
+  PageHeader,
+  Panel,
+  QueryState,
+  useAction,
+  ViewTabs,
+} from '@uzcard/ui';
+import { Button, Flex, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -37,19 +47,16 @@ function NotificationRow({
       onKeyDown={(e) => e.key === 'Enter' && onOpen(n, false)}
     >
       <span className={styles.dot} style={{ background: `var(--tone-${tone}-fg)` }} aria-hidden />
-      <Flex vertical gap={2} style={{ flex: 1, minWidth: 0 }}>
+      <Flex vertical gap={2} className={styles.content}>
         <Typography.Text strong={!n.read}>{text.title}</Typography.Text>
-        <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-          {text.body}
-        </Typography.Text>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {formatDate(n.createdAt, 'dateTime')}
-        </Typography.Text>
+        <span className={styles.body}>{text.body}</span>
+
+        <Caption>{formatDate(n.createdAt, 'dateTime')}</Caption>
       </Flex>
       {canAct && n.actionable && n.link && text.cta && (
         <Button
           size="small"
-          type="primary"
+          className={styles.action}
           onClick={(e) => {
             e.stopPropagation();
             onOpen(n, true);
@@ -101,29 +108,30 @@ export function NotificationsPage() {
         }
       />
 
-      <Segmented<NotificationFilter>
-        value={filter}
-        onChange={setFilter}
-        options={NOTIFICATION_FILTERS.map((f) => ({
-          value: f,
-          label: f === 'all' || !counts ? t(`filters.${f}`) : `${t(`filters.${f}`)} · ${counts[f]}`,
-        }))}
-        style={{ alignSelf: 'flex-start' }}
-      />
-
-      <QueryState query={query}>
-        {(data) => (
-          <Card styles={{ body: { padding: 0 } }}>
-            {data.items.length ? (
-              data.items.map((n) => (
-                <NotificationRow key={n.id} n={n} onOpen={open} canAct={access.isOwner} />
-              ))
-            ) : (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('empty')} style={{ padding: 32 }} />
-            )}
-          </Card>
-        )}
-      </QueryState>
+      <Panel flush>
+        <ViewTabs<NotificationFilter>
+          tabs={NOTIFICATION_FILTERS.map((f) => ({
+            key: f,
+            label: t(`filters.${f}`),
+            count: f === 'all' || !counts ? undefined : counts[f],
+          }))}
+          value={filter}
+          onChange={setFilter}
+        />
+        <div className={styles.list}>
+          <QueryState query={query}>
+            {(data) =>
+              data.items.length ? (
+                data.items.map((n) => (
+                  <NotificationRow key={n.id} n={n} onOpen={open} canAct={access.isOwner} />
+                ))
+              ) : (
+                <EmptyState title={t('empty')} icon={<BellOutlined />} />
+              )
+            }
+          </QueryState>
+        </div>
+      </Panel>
     </div>
   );
 }

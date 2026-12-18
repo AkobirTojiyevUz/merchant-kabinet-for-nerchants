@@ -6,12 +6,14 @@ export interface Brand {
   primary: string;
   primaryHover: string;
   primarySoft: string;
+  /** Brand-tinted surfaces: selected nav item, active tab, selected row; `ink` is text on them. */
+  tint: string;
+  tintStrong: string;
+  ink: string;
+  /** Focus ring around an active input. */
+  ring: string;
   link: string;
   linkHover: string;
-  /** Sidebar / dark chrome */
-  chrome: string;
-  chromeText: string;
-  chromeMuted: string;
   /** Toasts, selected chips, dark segmented */
   inverse: string;
   info: ToneColors;
@@ -27,13 +29,14 @@ export const brands = {
     primary: palette.blue[500],
     primaryHover: palette.blue[600],
     primarySoft: palette.blue[50],
+    tint: palette.blue[175],
+    tintStrong: palette.blue[150],
+    ink: palette.blue[700],
+    ring: palette.blue.ring,
     link: palette.blue[700],
     linkHover: palette.blue[800],
-    chrome: palette.navy[800],
-    chromeText: palette.navy.text,
-    chromeMuted: palette.navy.muted,
-    inverse: palette.navy[800],
-    info: { bg: palette.blue[100], fg: palette.blue[700] },
+    inverse: palette.ink[900],
+    info: { bg: palette.blue[150], fg: palette.blue[700] },
   },
 } as const satisfies Record<string, Brand>;
 

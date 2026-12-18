@@ -135,3 +135,11 @@
     position: static;
   }
 }
+
+/* summary and bulk actions above the product's terminal table */
+.terminalsToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+}

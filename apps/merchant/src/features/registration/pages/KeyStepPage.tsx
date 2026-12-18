@@ -1,6 +1,6 @@
 import { CheckCircleFilled, CopyOutlined, WarningFilled } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
+import { ApiError, Caption, describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
 import { Alert, Button, Card, Flex, Radio, Skeleton, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,9 +35,7 @@ function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | und
     <Flex justify="space-between" align="center" gap={12} wrap style={{ width: '100%' }}>
       <Flex vertical>
         <Typography.Text strong>{`${cert.holder} — ${t(`common:eds.kind.${cert.kind}`)}`}</Typography.Text>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {subtitle}
-        </Typography.Text>
+        <Caption>{subtitle}</Caption>
       </Flex>
       {tag && !cert.expired ? (
         <Pill tone="info">{t(`key.tag.${tag}`)}</Pill>

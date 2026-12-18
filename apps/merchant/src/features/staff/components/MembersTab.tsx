@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatPhone, LIST_PAGINATION, RowActions, useAction } from '@uzcard/ui';
-import { Card, Flex, Table, Typography, type TableProps } from 'antd';
+import { CellText, DataTable, formatPhone, RowActions, useAction } from '@uzcard/ui';
+import { Flex, type TableProps } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -51,84 +51,96 @@ export function MembersTab({
     else setBlocked.mutate({ member, blocked: action === 'block' }, done);
   };
 
+  const role = (m: Member) => {
+    const found = roles.data?.find((r) => r.id === m.roleId);
+    return (
+      <Flex gap={6} align="center" wrap>
+        {roleName(found)}
+        {found && !found.system && (
+          <Pill tone="neutral" plain>
+            {t('roles.custom')}
+          </Pill>
+        )}
+      </Flex>
+    );
+  };
+
+  const scope = (m: Member) =>
+    m.scope === 'all' ? t('scope.all') : m.scopeBranches.map((b) => b.shortName).join(' · ');
+
+  // clicks on the menu stay in the menu and don't open the member
+  const rowActions = (m: Member) =>
+    !m.isOwner && (
+      <div onClick={(e) => e.stopPropagation()}>
+        <RowActions<RowAction>
+          loading={busyId === m.id}
+          actions={ACTIONS[m.status].map((action) => ({
+            key: action,
+            label: t(`actions.${action}`),
+            danger: action === 'block',
+            confirm:
+              action === 'block'
+                ? { title: t('confirmBlock', { name: m.name }), okText: t('actions.block') }
+                : undefined,
+          }))}
+          onSelect={(action) => run(action, m)}
+        />
+      </div>
+    );
+
+  // the sticky header fixes the table layout: every column but the member has a planned width
   const columns: TableProps<Member>['columns'] = [
     {
       title: t('columns.member'),
       key: 'member',
       render: (_, m) => (
-        <Flex vertical>
-          <Typography.Text strong style={{ whiteSpace: 'nowrap' }}>
-            {m.name}
-          </Typography.Text>
-          <Typography.Text type="secondary" className="mono" style={{ fontSize: 12 }}>
-            {formatPhone(m.phone)}
-          </Typography.Text>
-        </Flex>
+        <CellText strong primary={m.name} secondary={<span className="mono">{formatPhone(m.phone)}</span>} />
       ),
     },
-    {
-      title: t('columns.role'),
-      key: 'role',
-      render: (_, m) => {
-        const role = roles.data?.find((r) => r.id === m.roleId);
-        return (
-          <Flex gap={6} align="center" wrap>
-            {roleName(role)}
-            {role && !role.system && (
-              <Pill tone="neutral" plain>
-                {t('roles.custom')}
-              </Pill>
-            )}
-          </Flex>
-        );
-      },
-    },
-    {
-      title: t('columns.scope'),
-      key: 'scope',
-      render: (_, m) =>
-        m.scope === 'all' ? t('scope.all') : m.scopeBranches.map((b) => b.shortName).join(' · '),
-    },
+    { title: t('columns.role'), key: 'role', width: 220, render: (_, m) => role(m) },
+    { title: t('columns.scope'), key: 'scope', width: 220, render: (_, m) => scope(m) },
     {
       title: t('columns.status'),
       key: 'status',
+      width: 160,
       render: (_, m) => <StatusBadge group="employee" value={m.status} />,
     },
     {
       key: 'actions',
       align: 'right',
       width: 64,
-      render: (_, m) =>
-        !m.isOwner && (
-          <RowActions<RowAction>
-            loading={busyId === m.id}
-            actions={ACTIONS[m.status].map((action) => ({
-              key: action,
-              label: t(`actions.${action}`),
-              danger: action === 'block',
-              confirm:
-                action === 'block'
-                  ? { title: t('confirmBlock', { name: m.name }), okText: t('actions.block') }
-                  : undefined,
-            }))}
-            onSelect={(action) => run(action, m)}
-          />
-        ),
+      className: 'uz-cell--actions',
+      render: (_, m) => rowActions(m),
     },
   ];
 
   return (
     <>
-      <Card styles={{ body: { padding: 0 } }}>
-        <Table<Member>
-          rowKey="id"
-          columns={columns}
-          dataSource={members.data}
-          loading={members.isFetching && !members.data}
-          pagination={LIST_PAGINATION}
-          scroll={{ x: 680 }}
-        />
-      </Card>
+      <DataTable<Member>
+        rowKey="id"
+        columns={columns}
+        rows={members.data}
+        loading={members.isFetching && !members.data}
+        onRowClick={(m) => {
+          if (!m.isOwner && ACTIONS[m.status].includes('edit')) setDrawer(m);
+        }}
+        renderMobile={(m) => (
+          <Flex justify="space-between" align="start" gap={8}>
+            <Flex vertical gap={8}>
+              <CellText
+                strong
+                primary={m.name}
+                secondary={<span className="mono">{formatPhone(m.phone)}</span>}
+              />
+              <CellText primary={role(m)} secondary={scope(m)} />
+              <span>
+                <StatusBadge group="employee" value={m.status} />
+              </span>
+            </Flex>
+            {rowActions(m)}
+          </Flex>
+        )}
+      />
       <MemberDrawer
         key={drawer === 'new' ? 'new' : (drawer?.id ?? 'closed')}
         open={drawer !== null}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { EventTimeline, joinMeta, QueryState, useAction } from '@uzcard/ui';
+import { Caption, EventTimeline, joinMeta, QueryState, useAction } from '@uzcard/ui';
 import { Alert, Button, Card, Drawer, Flex, Grid, Input, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -78,9 +78,7 @@ function BranchBinding({ terminal, branches }: { terminal: TerminalRow; branches
           </Button>
         )}
       </Flex>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('drawer.branchNote')}
-      </Typography.Text>
+      <Caption>{t('drawer.branchNote')}</Caption>
     </Flex>
   );
 }
@@ -119,9 +117,7 @@ function TerminalName({ terminal }: { terminal: TerminalRow }) {
           </Button>
         )}
       </Flex>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('name.note')}
-      </Typography.Text>
+      <Caption>{t('name.note')}</Caption>
     </Flex>
   );
 }

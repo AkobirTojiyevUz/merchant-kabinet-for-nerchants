@@ -1,5 +1,5 @@
 import { CaretDownOutlined, CheckOutlined } from '@ant-design/icons';
-import { feedback, formatDate, formatInn } from '@uzcard/ui';
+import { Caption, feedback, formatDate, formatInn } from '@uzcard/ui';
 import { Dropdown, Flex, Grid, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -42,7 +42,7 @@ export function EntitySwitcher() {
       <Flex justify="space-between" gap={12} style={{ maxWidth: 340 }}>
         <Flex vertical>
           <Typography.Text strong>{m.legalName}</Typography.Text>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          <Caption>
             {[
               t('inn', { inn: formatInn(m.inn) }),
               roleLabel(m),
@@ -50,7 +50,7 @@ export function EntitySwitcher() {
             ]
               .filter(Boolean)
               .join(' · ')}
-          </Typography.Text>
+          </Caption>
         </Flex>
         {m.merchantId === membership.merchantId && (
           <CheckOutlined style={{ color: 'var(--brand-primary)' }} />
@@ -70,11 +70,7 @@ export function EntitySwitcher() {
           {
             type: 'group',
             key: 'note',
-            label: (
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {t('header.entityScopeNote')}
-              </Typography.Text>
-            ),
+            label: <Caption>{t('header.entityScopeNote')}</Caption>,
           },
         ],
         onClick: ({ key }) => {

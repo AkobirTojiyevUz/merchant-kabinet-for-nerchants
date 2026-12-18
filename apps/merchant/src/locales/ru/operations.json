@@ -49,5 +49,14 @@
   "refunds_one": "{{count}} возврат на {{amount}}",
   "refunds_few": "{{count}} возврата на {{amount}}",
   "refunds_many": "{{count}} возвратов на {{amount}}",
-  "refunds_other": "{{count}} возврата на {{amount}}"
+  "refunds_other": "{{count}} возврата на {{amount}}",
+  "stats": {
+    "operations": "Операций за период",
+    "operationsHint": "Данные на {{date}}",
+    "turnover": "Оборот",
+    "salesHint": "Успешных продаж: {{count}}",
+    "refunds": "Возвраты",
+    "refundsHint": "Возвратов: {{count}}",
+    "net": "Итого без возвратов"
+  }
 }

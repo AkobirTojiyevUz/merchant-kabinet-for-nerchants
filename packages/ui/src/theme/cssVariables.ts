@@ -1,5 +1,6 @@
 import { tonesFor, type Brand } from '../tokens/brands';
-import { callouts, neutral, radii } from '../tokens/semantic';
+import { callouts, neutral, radii, shadows, space, typography } from '../tokens/semantic';
+import { HEADER_HEIGHT } from './createTheme';
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
@@ -23,6 +24,11 @@ export function cssVariables(brand: Brand): string {
     vars[`--callout-${kind}-border`] = border;
   }
   for (const [key, value] of Object.entries(radii)) vars[`--radius-${key}`] = `${value}px`;
+  for (const [key, value] of Object.entries(shadows)) vars[`--shadow-${key}`] = value;
+  for (const [key, value] of Object.entries(space)) vars[`--space-${key}`] = `${value}px`;
+  vars['--header-height'] = `${HEADER_HEIGHT}px`;
+  vars['--font-page-title'] = `${typography.pageTitle}px`;
+  vars['--font-family'] = typography.fontFamily;
 
   return `:root{${Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

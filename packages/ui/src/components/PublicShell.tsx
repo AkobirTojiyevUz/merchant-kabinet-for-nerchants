@@ -16,7 +16,7 @@ interface ShellProps {
 
 /** Pages before sign-in: light header with the brand and language, content centred below. */
 export function PublicShell({ title, subtitle, renderBrand, actions, children }: ShellProps) {
-  const brand = <BrandMark title={title} subtitle={subtitle} variant="light" />;
+  const brand = <BrandMark title={title} subtitle={subtitle} variant="public" />;
   return (
     <div className={styles.root}>
       <header className={styles.header}>

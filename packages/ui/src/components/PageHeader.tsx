@@ -1,44 +1,41 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { Button, Flex, Typography } from 'antd';
+import { Typography } from 'antd';
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
+import styles from './PageHeader.module.css';
 
 interface Props {
   title: ReactNode;
   description?: ReactNode;
   /** Rendered next to the title: status badges, meta text. */
   meta?: ReactNode;
+  /** Page actions, right-aligned; the primary one goes last. */
   extra?: ReactNode;
   back?: { to: string; label: ReactNode };
 }
 
+/** Page title block: optional back link, title with status, description, actions on the right. */
 export function PageHeader({ title, description, meta, extra, back }: Props) {
-  const navigate = useNavigate();
-
   return (
-    <Flex vertical gap={8}>
+    <header className={styles.root}>
       {back && (
-        <Button
-          type="link"
-          icon={<ArrowLeftOutlined />}
-          onClick={() => navigate(back.to)}
-          style={{ alignSelf: 'flex-start', paddingInline: 0 }}
-        >
+        <Link to={back.to} className={styles.back}>
+          <ArrowLeftOutlined />
           {back.label}
-        </Button>
+        </Link>
       )}
-      <Flex align="center" gap={12} wrap>
-        <Typography.Title level={3} style={{ margin: 0 }}>
-          {title}
-        </Typography.Title>
-        {meta}
-        {extra && (
-          <Flex gap={8} wrap style={{ marginInlineStart: 'auto' }}>
-            {extra}
-          </Flex>
-        )}
-      </Flex>
-      {description && <Typography.Text type="secondary">{description}</Typography.Text>}
-    </Flex>
+      <div className={styles.row}>
+        <div className={styles.text}>
+          <div className={styles.titleLine}>
+            <Typography.Title level={1} className={styles.title}>
+              {title}
+            </Typography.Title>
+            {meta}
+          </div>
+          {description && <p className={styles.description}>{description}</p>}
+        </div>
+        {extra && <div className={styles.extra}>{extra}</div>}
+      </div>
+    </header>
   );
 }

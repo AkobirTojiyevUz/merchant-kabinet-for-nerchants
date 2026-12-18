@@ -1,10 +1,11 @@
-import { LIST_PAGINATION, TABLE_SCROLL } from '@uzcard/ui';
 import { MoreOutlined } from '@ant-design/icons';
-import { Button, Card, Dropdown, Flex, Table, Typography, type TableProps } from 'antd';
+import { Caption, DataTable } from '@uzcard/ui';
+import { Button, Dropdown, Flex, Typography, type TableProps } from 'antd';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerminalColumns } from '@/features/terminals/components/columns';
 import { ProductActions } from '@/features/terminals/components/ProductActions';
+import { ProductStatus } from '@/features/terminals/components/ProductStatus';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { TerminalDrawer } from '@/features/terminals/components/TerminalDrawer';
 import { useTerminalRights } from '@/features/terminals/hooks';
@@ -17,6 +18,7 @@ import {
 } from '@/features/terminals/status';
 import type { BranchOption, ChangeAction, ChangeRequest, TerminalRow } from '@/features/terminals/types';
 import type { ProductCode } from '@/shared/types/domain';
+import styles from '../products.module.css';
 
 interface Props {
   product: ProductCode;
@@ -43,57 +45,59 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
   }).length;
   const bulk = (action: ChangeAction) => setReview({ action, product, tids: selected });
 
+  // the sticky header fixes the table layout: the product column takes what the others leave
   const tableColumns: TableProps<TerminalRow>['columns'] = [
-    columns.terminal,
-    columns.branch,
+    { ...columns.terminal, width: '30%' },
+    { ...columns.branch, width: '26%' },
     columns.product(product, product === 'islamic' ? t('table.conditionsCol') : undefined),
     {
       key: 'action',
       align: 'right',
-      width: 150,
-      render: (_, row) => {
-        const state = productOf(row, product);
-        if (!statesKnown(row)) return null;
-        if (!state || state.status === 'error') {
-          return <ProductActions terminal={row} product={product} onReview={setReview} />;
-        }
-        const items = [
-          ...(product === 'islamic' ? [{ key: 'conditions', label: t('table.conditionsOpen') }] : []),
-          ...(rights.change && !isMccRejected(row)
-            ? [{ key: 'disable', label: t('terminals:drawer.disable'), danger: true }]
-            : []),
-        ];
-        if (!items.length) return null;
-        return (
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              items,
-              onClick: ({ key }) =>
-                key === 'conditions'
-                  ? open(row.tid)
-                  : setReview({ action: 'disable', product, tids: [row.tid] }),
-            }}
-          >
-            <Button type="text" icon={<MoreOutlined />} aria-label={t('table.actions')} />
-          </Dropdown>
-        );
-      },
+      width: 160,
+      className: 'uz-cell--actions',
+      render: (_, row) => <div onClick={(e) => e.stopPropagation()}>{rowAction(row)}</div>,
     },
   ];
 
-  return (
-    <Card title={t('table.title')} extra={extra} styles={{ body: { padding: 0 } }}>
-      <Typography.Paragraph type="secondary" style={{ padding: '12px 16px 0', margin: 0 }}>
+  const rowAction = (row: TerminalRow) => {
+    const state = productOf(row, product);
+    if (!statesKnown(row)) return null;
+    if (!state || state.status === 'error') {
+      return <ProductActions terminal={row} product={product} onReview={setReview} />;
+    }
+    const items = [
+      ...(product === 'islamic' ? [{ key: 'conditions', label: t('table.conditionsOpen') }] : []),
+      ...(rights.change && !isMccRejected(row)
+        ? [{ key: 'disable', label: t('terminals:drawer.disable'), danger: true }]
+        : []),
+    ];
+    if (!items.length) return null;
+    return (
+      <Dropdown
+        trigger={['click']}
+        menu={{
+          items,
+          onClick: ({ key }) =>
+            key === 'conditions' ? open(row.tid) : setReview({ action: 'disable', product, tids: [row.tid] }),
+        }}
+      >
+        <Button type="text" icon={<MoreOutlined />} aria-label={t('table.actions')} />
+      </Dropdown>
+    );
+  };
+
+  const toolbar = (
+    <div className={styles.terminalsToolbar}>
+      <Caption>
         {t('table.summary', {
           active: totals.active,
           error: totals.error,
           rejected: totals.rejected,
           total: totals.total,
         })}
-      </Typography.Paragraph>
+      </Caption>
       {rights.change && (
-        <Flex gap={8} align="center" wrap style={{ padding: '12px 16px 0' }}>
+        <Flex gap={8} align="center" wrap>
           <Typography.Text strong style={{ flex: 1, minWidth: 200 }}>
             {selected.length ? t('select.count', { count: selected.length }) : t('select.hint')}
           </Typography.Text>
@@ -112,8 +116,16 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           )}
         </Flex>
       )}
-      <Table<TerminalRow>
+    </div>
+  );
+
+  return (
+    <Flex vertical gap={8}>
+      <DataTable<TerminalRow>
         rowKey="tid"
+        title={t('table.title')}
+        titleExtra={extra}
+        toolbar={toolbar}
         rowSelection={
           rights.change
             ? {
@@ -124,13 +136,19 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
             : undefined
         }
         columns={tableColumns}
-        dataSource={terminals}
-        pagination={LIST_PAGINATION}
-        scroll={TABLE_SCROLL}
+        rows={terminals}
+        onRowClick={(row) => open(row.tid)}
+        renderMobile={(row) => (
+          <Flex vertical gap={8}>
+            {columns.terminal.render(null, row)}
+            <Flex justify="space-between" align="center" gap={8} wrap>
+              <ProductStatus terminal={row} product={product} />
+              <div onClick={(e) => e.stopPropagation()}>{rowAction(row)}</div>
+            </Flex>
+          </Flex>
+        )}
       />
-      <Typography.Paragraph type="secondary" style={{ padding: '12px 16px', margin: 0, fontSize: 12 }}>
-        {t('table.footer')}
-      </Typography.Paragraph>
+      <Caption>{t('table.footer')}</Caption>
       <TerminalDrawer tid={tid} branches={branches} onClose={() => setTid(null)} />
       <ReviewModal
         request={review}
@@ -139,6 +157,6 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           setReview(null);
         }}
       />
-    </Card>
+    </Flex>
   );
 }

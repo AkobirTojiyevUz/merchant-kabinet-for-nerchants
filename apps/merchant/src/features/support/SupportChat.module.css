@@ -24,7 +24,7 @@
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: 0 24px 64px color-mix(in srgb, var(--brand-chrome) 25%, transparent);
+  box-shadow: var(--shadow-overlay);
 }
 
 .header {
@@ -38,7 +38,7 @@
 
 .headerMeta {
   font-size: 12px;
-  color: var(--brand-chrome-text);
+  color: var(--color-surface);
 }
 
 .close {

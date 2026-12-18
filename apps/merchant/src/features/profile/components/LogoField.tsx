@@ -1,6 +1,6 @@
 import { UploadOutlined } from '@ant-design/icons';
-import { feedback, initials, useAction } from '@uzcard/ui';
-import { Avatar, Button, Flex, Typography, Upload } from 'antd';
+import { Caption, feedback, initials, useAction } from '@uzcard/ui';
+import { Avatar, Button, Flex, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { profileApi, profileKeys, type MerchantProfile } from '../api';
@@ -32,7 +32,7 @@ export function LogoField({ profile }: { profile: MerchantProfile }) {
         shape="square"
         size={56}
         src={profile.logo.url ?? undefined}
-        style={{ background: 'var(--brand-chrome)', fontWeight: 700 }}
+        style={{ background: 'var(--brand-inverse)', fontWeight: 700 }}
       >
         {initials(profile.tradeName)}
       </Avatar>
@@ -44,12 +44,8 @@ export function LogoField({ profile }: { profile: MerchantProfile }) {
             </Button>
           </Upload>
         )}
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {t('logo.formats')}
-        </Typography.Text>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {t('logo.moderation')}
-        </Typography.Text>
+        <Caption>{t('logo.formats')}</Caption>
+        <Caption>{t('logo.moderation')}</Caption>
       </Flex>
     </Flex>
   );

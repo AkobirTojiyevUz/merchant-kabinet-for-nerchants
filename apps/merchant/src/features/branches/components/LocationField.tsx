@@ -1,6 +1,7 @@
 import { Button, Flex, InputNumber, Skeleton, Typography } from 'antd';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Caption } from '@uzcard/ui';
 import { loadYandexMaps, type Coords, type YMap, type YPlacemark } from '@/shared/maps/yandex';
 import { branchesApi } from '../api';
 import styles from './LocationField.module.css';
@@ -126,9 +127,9 @@ export function LocationField({ value, onChange, address, onAddress, invalid, di
         {map === 'failed' && <span className={styles.overlay}>{t('form.mapFailed')}</span>}
       </div>
 
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <Caption>
         {map === 'failed' ? '' : value ? t('form.mapPinned') : t('form.mapEmpty')} {t('form.mapPurpose')}
-      </Typography.Text>
+      </Caption>
 
       {nearby && (
         <Flex gap={8} align="center" wrap>

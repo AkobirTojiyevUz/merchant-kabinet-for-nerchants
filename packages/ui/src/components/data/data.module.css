@@ -1,0 +1,457 @@
+/* ---------- Caption / CellText ---------- */
+.caption {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cellMain {
+  color: var(--color-text);
+}
+
+.cellStrong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- EmptyState ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 56px var(--space-xl);
+  text-align: center;
+}
+
+.emptyCompact {
+  padding: var(--space-xxl) var(--space-md);
+}
+
+.emptyIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-xxs);
+  border-radius: 50%;
+  background: var(--color-canvas);
+  color: var(--color-text-subtle);
+  font-size: 22px;
+}
+
+.emptyCompact .emptyIcon {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.emptyTitle {
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.emptyText {
+  max-width: 420px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.emptyAction {
+  margin-top: var(--space-xs);
+}
+
+/* ---------- FilterBar ---------- */
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+}
+
+.filterSearch {
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.filterEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 600px) {
+  .filterBar {
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  /* on a phone every filter takes the full row: no half-width selects next to each other */
+  .filterBar > * {
+    flex: 1 1 100%;
+    max-width: none;
+    width: 100% !important;
+  }
+
+  .filterEnd {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- ViewTabs ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-xxs);
+  padding: var(--space-xs) var(--space-md);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+
+.tab:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--brand-tint);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--brand-tint-strong);
+}
+
+.tabCount {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-pressed);
+  color: var(--color-text-strong);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tabActive .tabCount {
+  background: var(--brand-primary);
+  color: var(--color-surface);
+}
+
+/* ---------- Panel ---------- */
+.panel {
+  overflow: clip;
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.panelHeadDivided {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panelHeadText {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.panelDescription {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.panelExtra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+.panelBody {
+  padding: var(--space-lg);
+}
+
+.panelHead + .panelBody:not(.panelBodyFlush) {
+  padding-top: 0;
+}
+
+.panelHeadDivided + .panelBody:not(.panelBodyFlush) {
+  padding-top: var(--space-lg);
+}
+
+.panelBodyFlush {
+  padding: 0;
+}
+
+.panelFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+@media (max-width: 600px) {
+  .panelHead,
+  .panelBody:not(.panelBodyFlush) {
+    padding-inline: var(--space-md);
+  }
+
+  .panelFooter {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* ---------- KeyValue ---------- */
+.kv {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: var(--space-sm) var(--space-lg);
+  margin: 0;
+}
+
+.kvRow {
+  display: contents;
+}
+
+.kv dt {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.kv dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .kv {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .kv dd + dt {
+    margin-top: var(--space-sm);
+  }
+}
+
+/* ---------- StatCard ---------- */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.statLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.statValue {
+  color: var(--color-text);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.statHint {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.statLabelText {
+  flex: 1;
+  min-width: 0;
+}
+
+.statArrow {
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  transition:
+    color 0.12s,
+    transform 0.12s;
+}
+
+.stat_danger {
+  color: var(--color-danger-text);
+}
+
+.stat_success {
+  color: var(--color-success);
+}
+
+.statBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-xxs);
+  font-size: 13px;
+}
+
+.statClickable {
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+
+.statClickable:hover {
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-raised);
+}
+
+.statClickable:hover .statArrow {
+  color: var(--brand-primary);
+  transform: translateX(2px);
+}
+
+.statClickable:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.deltaUp,
+.deltaDown {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.deltaUp {
+  background: var(--tone-success-bg);
+  color: var(--tone-success-fg);
+}
+
+.deltaDown {
+  background: var(--tone-danger-bg);
+  color: var(--tone-danger-fg);
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--stat-min, 200px), 1fr));
+  gap: var(--space-md);
+}
+
+/* a phone shows the figures two by two, so they stay a summary rather than a scroll */
+@media (max-width: 600px) {
+  .statGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  /* cards with lists inside need the full width */
+  .statGridWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat {
+    padding: var(--space-sm);
+  }
+
+  .statLabel,
+  .statHint {
+    font-size: 12px;
+  }
+
+  .statValue {
+    font-size: 17px;
+  }
+}

@@ -1,6 +1,6 @@
 import { DeleteOutlined, PictureOutlined, PlusOutlined, StarOutlined } from '@ant-design/icons';
-import { feedback, useAction } from '@uzcard/ui';
-import { Button, Flex, Tooltip, Typography, Upload } from 'antd';
+import { Caption, feedback, useAction } from '@uzcard/ui';
+import { Button, Flex, Tooltip, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
 import type { Branch, BranchPhoto } from '@/shared/types/entities';
@@ -107,9 +107,9 @@ export function PhotosField({ branch, disabled }: { branch: Branch; disabled?: b
 
   return (
     <Flex vertical gap={10}>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <Caption>
         {t('photos.counter', { count: photos.length, max: MAX_PHOTOS })} · {t('photos.coverHint')}
-      </Typography.Text>
+      </Caption>
       <div className={styles.grid}>
         {photos.map((photo, i) => (
           <PhotoTile
@@ -141,9 +141,7 @@ export function PhotosField({ branch, disabled }: { branch: Branch; disabled?: b
           </Upload>
         )}
       </div>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('photos.note')}
-      </Typography.Text>
+      <Caption>{t('photos.note')}</Caption>
     </Flex>
   );
 }

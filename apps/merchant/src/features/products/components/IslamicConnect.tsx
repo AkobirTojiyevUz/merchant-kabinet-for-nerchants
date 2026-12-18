@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { LIST_PAGINATION, Pill } from '@uzcard/ui';
+import { Caption, LIST_PAGINATION, Pill } from '@uzcard/ui';
 import { Alert, Button, Card, Checkbox, Flex, Skeleton, Table, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -98,11 +98,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
                 ),
               }))}
             />
-            {limits && (
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {t('wizard.issuerLimits', { limits })}
-              </Typography.Text>
-            )}
+            {limits && <Caption>{t('wizard.issuerLimits', { limits })}</Caption>}
           </Flex>
 
           <Flex vertical gap={8}>
@@ -177,11 +173,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
               </div>
             ))}
           </dl>
-          {offerItem && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {t('wizard.offerAccept')}
-            </Typography.Text>
-          )}
+          {offerItem && <Caption>{t('wizard.offerAccept')}</Caption>}
           {rights.change ? (
             <Button
               type="primary"
@@ -195,9 +187,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
           ) : (
             <Alert type="info" showIcon title={t('common:eds.onlyOwner')} />
           )}
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {t('wizard.note')}
-          </Typography.Text>
+          <Caption>{t('wizard.note')}</Caption>
           {more && (
             <Button type="link" onClick={onDone}>
               {t('wizard.cancel')}

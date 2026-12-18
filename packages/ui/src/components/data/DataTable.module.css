@@ -1,0 +1,116 @@
+/* `clip` rounds the corners without creating a scroll box, so the sticky table header still follows the page */
+.root {
+  overflow: clip;
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+}
+
+.head > * + * {
+  border-top: 1px solid var(--color-border);
+}
+
+.head:not(:empty) {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.titleText {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.titleExtra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-inline-start: auto;
+}
+
+/* the table lies flush in the card: the card owns the rounded corners */
+.root :global(.ant-table) {
+  border-radius: 0;
+  background: transparent;
+}
+
+.root :global(.ant-table-container) {
+  border-radius: 0 !important;
+}
+
+.root :global(.ant-table-thead > tr > th:first-child),
+.root :global(.ant-table-tbody > tr > td:first-child) {
+  padding-inline-start: var(--space-lg);
+}
+
+.root :global(.ant-table-thead > tr > th:last-child),
+.root :global(.ant-table-tbody > tr > td:last-child) {
+  padding-inline-end: var(--space-lg);
+}
+
+.root :global(.ant-table-thead > tr > th) {
+  border-radius: 0 !important;
+}
+
+.clickable :global(.ant-table-tbody > tr.ant-table-row) {
+  cursor: pointer;
+}
+
+/* Phone: one row = one block, separated by dividers, inside the same card. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item + .item {
+  border-top: 1px solid var(--color-border);
+}
+
+.itemButton {
+  display: block;
+  width: 100%;
+  padding: var(--space-md);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.itemButton:hover {
+  background: var(--color-surface-hover);
+}
+
+.itemStatic {
+  padding: var(--space-md);
+}
+
+.listFooter {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-xxl);
+}

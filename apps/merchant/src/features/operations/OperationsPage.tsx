@@ -1,19 +1,23 @@
-import { DownloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { DownloadOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
   ApiError,
   feedback,
+  FilterBar,
   formatDate,
-  formatTiyin,
   formatNumber,
+  formatTiyin,
   PageHeader,
+  StatCard,
+  StatGrid,
   useAction,
   useDebounced,
   useUrlFilters,
+  ViewTabs,
 } from '@uzcard/ui';
-import { Alert, Button, Card, DatePicker, Flex, Input, Segmented, Select, Typography } from 'antd';
+import { Alert, Button, DatePicker, Select } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cabinetPath } from '@/app/sections';
@@ -22,7 +26,6 @@ import { INSTALLMENT_PRODUCTS, type InstallmentProduct } from '@/shared/types/do
 import { operationQueries, operationsApi } from './api';
 import { OperationsList } from './OperationsList';
 import { OpsUnavailable } from './OpsUnavailable';
-import styles from './OperationsPage.module.css';
 import {
   OPERATION_STATUSES,
   PERIOD_PRESETS,
@@ -94,6 +97,80 @@ export function OperationsPage() {
     if (result.isError) feedback.info(t('stillUnavailable'));
   };
 
+  const toolbar = (
+    <>
+      <ViewTabs
+        tabs={[
+          { key: '', label: t('statusAll') },
+          ...OPERATION_STATUSES.map((s) => ({ key: s, label: t(`common:status.operation.${s}`) })),
+        ]}
+        value={raw.status}
+        onChange={(status) => setFilters({ status })}
+      />
+      <FilterBar
+        search={rrnInput}
+        onSearch={(value) => setRrnInput(value.replace(/\D/g, '').slice(0, 12))}
+        searchPlaceholder={t('filters.rrn')}
+      >
+        <Select
+          aria-label={t('filters.period')}
+          value={filters.period}
+          onChange={(period) => setFilters({ period, from: '', to: '' })}
+          options={PERIOD_PRESETS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
+          style={{ width: 150 }}
+        />
+        {filters.period === 'custom' && (
+          <DatePicker.RangePicker
+            aria-label={t('filters.dates')}
+            format="DD.MM.YYYY"
+            allowClear={false}
+            value={filters.from && filters.to ? [dayjs(filters.from), dayjs(filters.to)] : null}
+            disabledDate={(d) => d.isAfter(dayjs())}
+            onChange={(range) =>
+              setFilters({
+                from: range?.[0]?.format('YYYY-MM-DD') ?? '',
+                to: range?.[1]?.format('YYYY-MM-DD') ?? '',
+              })
+            }
+            style={{ width: 250 }}
+          />
+        )}
+        {!access.scoped && (
+          <Select
+            aria-label={t('filters.branch')}
+            value={raw.branchId}
+            onChange={(branchId) => setFilters({ branchId, tid: '' })}
+            popupMatchSelectWidth={false}
+            options={[
+              { value: '', label: t('filters.allBranches') },
+              ...(data?.facets.branches ?? []).map((b) => ({ value: b.id, label: b.label })),
+            ]}
+            style={{ width: 190 }}
+          />
+        )}
+        <Select
+          aria-label={t('filters.terminal')}
+          value={raw.tid}
+          onChange={(tid) => setFilters({ tid })}
+          popupMatchSelectWidth={false}
+          options={[{ value: '', label: t('filters.allTerminals') }, ...terminalOptions]}
+          style={{ width: 170 }}
+        />
+        <Select
+          aria-label={t('filters.product')}
+          value={raw.product}
+          onChange={(product) => setFilters({ product })}
+          popupMatchSelectWidth={false}
+          options={[
+            { value: '', label: t('filters.allProducts') },
+            ...INSTALLMENT_PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
+          ]}
+          style={{ width: 200 }}
+        />
+      </FilterBar>
+    </>
+  );
+
   return (
     <div className="page">
       <PageHeader
@@ -125,93 +202,26 @@ export function OperationsPage() {
         />
       )}
 
-      <Card>
-        <Flex gap={12} wrap align="end">
-          <Field label={t('filters.period')} width={170}>
-            <Select
-              value={filters.period}
-              onChange={(period) => setFilters({ period, from: '', to: '' })}
-              options={PERIOD_PRESETS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
-            />
-          </Field>
-          {filters.period === 'custom' && (
-            <Field label={t('filters.dates')} width={260}>
-              <DatePicker.RangePicker
-                format="DD.MM.YYYY"
-                allowClear={false}
-                value={filters.from && filters.to ? [dayjs(filters.from), dayjs(filters.to)] : null}
-                disabledDate={(d) => d.isAfter(dayjs())}
-                onChange={(range) =>
-                  setFilters({
-                    from: range?.[0]?.format('YYYY-MM-DD') ?? '',
-                    to: range?.[1]?.format('YYYY-MM-DD') ?? '',
-                  })
-                }
-              />
-            </Field>
-          )}
-          {!access.scoped && (
-            <Field label={t('filters.branch')} width={200}>
-              <Select
-                value={raw.branchId}
-                onChange={(branchId) => setFilters({ branchId, tid: '' })}
-                options={[
-                  { value: '', label: t('filters.allBranches') },
-                  ...(data?.facets.branches ?? []).map((b) => ({ value: b.id, label: b.label })),
-                ]}
-              />
-            </Field>
-          )}
-          <Field label={t('filters.terminal')} width={170}>
-            <Select
-              value={raw.tid}
-              onChange={(tid) => setFilters({ tid })}
-              options={[{ value: '', label: t('filters.allTerminals') }, ...terminalOptions]}
-            />
-          </Field>
-          <Field label={t('filters.product')} width={210}>
-            <Select
-              value={raw.product}
-              onChange={(product) => setFilters({ product })}
-              options={[
-                { value: '', label: t('filters.allProducts') },
-                ...INSTALLMENT_PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
-              ]}
-            />
-          </Field>
-          <Field label={t('filters.rrn')} width={170}>
-            <Input
-              prefix={<SearchOutlined />}
-              inputMode="numeric"
-              maxLength={12}
-              placeholder={t('filters.rrnPlaceholder')}
-              value={rrnInput}
-              onChange={(e) => setRrnInput(e.target.value.replace(/\D/g, ''))}
-              allowClear
-            />
-          </Field>
-        </Flex>
-      </Card>
-
-      <Flex align="center" justify="space-between" gap={12} wrap>
-        <Segmented
-          value={raw.status}
-          onChange={(status) => setFilters({ status })}
-          options={[
-            { value: '', label: t('statusAll') },
-            ...OPERATION_STATUSES.map((s) => ({ value: s, label: t(`common:status.operation.${s}`) })),
-          ]}
-        />
-        {data && !unavailable && (
-          <Typography.Text type="secondary">
-            {t('found', { count: data.total, date: asOf })}
-            {' · '}
-            {t('turnover', { sales: formatNumber(data.totals.count), amount: sum(data.totals.amount) })}
-            {data.totals.refundCount > 0 &&
-              ` · ${t('refunds', { count: data.totals.refundCount, amount: sum(data.totals.refundAmount) })} · ${t('net', { amount: sum(data.totals.netAmount) })}`}
-          </Typography.Text>
-        )}
-      </Flex>
+      {data && !unavailable && (
+        <StatGrid>
+          <StatCard
+            label={t('stats.operations')}
+            value={formatNumber(data.total)}
+            hint={t('stats.operationsHint', { date: asOf })}
+          />
+          <StatCard
+            label={t('stats.turnover')}
+            value={sum(data.totals.amount)}
+            hint={t('stats.salesHint', { count: data.totals.count })}
+          />
+          <StatCard
+            label={t('stats.refunds')}
+            value={sum(data.totals.refundAmount)}
+            hint={t('stats.refundsHint', { count: data.totals.refundCount })}
+          />
+          <StatCard label={t('stats.net')} value={sum(data.totals.netAmount)} />
+        </StatGrid>
+      )}
 
       {unavailable ? (
         <OpsUnavailable onRetry={() => void retry()} retrying={query.isFetching} />
@@ -222,19 +232,9 @@ export function OperationsPage() {
           error={query.isError ? query.error : null}
           onRetry={() => void query.refetch()}
           onPage={(page, pageSize) => setFilters({ page, pageSize })}
+          toolbar={toolbar}
         />
       )}
     </div>
-  );
-}
-
-function Field({ label, width, children }: { label: string; width: number; children: ReactNode }) {
-  return (
-    <Flex vertical gap={4} className={styles.field} style={{ width }}>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {label}
-      </Typography.Text>
-      {children}
-    </Flex>
   );
 }

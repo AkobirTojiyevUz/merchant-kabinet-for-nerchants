@@ -1,4 +1,4 @@
-import { initials } from '@uzcard/ui';
+import { Caption, initials } from '@uzcard/ui';
 import { Avatar, Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Pill } from '@/shared/ui/StatusBadge';
@@ -23,9 +23,7 @@ export function AppPreview({ profile }: { profile: MerchantProfile }) {
           </Avatar>
           <Flex vertical>
             <Typography.Text strong>{profile.tradeName}</Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {subcategory(profile.category)?.name}
-            </Typography.Text>
+            <Caption>{subcategory(profile.category)?.name}</Caption>
           </Flex>
         </Flex>
         <Flex vertical gap={6} style={{ marginTop: 12 }}>

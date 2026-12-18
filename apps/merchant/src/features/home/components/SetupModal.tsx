@@ -1,5 +1,5 @@
 import { CheckOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { feedback } from '@uzcard/ui';
+import { Caption, feedback } from '@uzcard/ui';
 import { Button, Flex, Modal, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,9 +88,7 @@ export function SetupModal() {
             </span>
             <Flex vertical>
               <Typography.Text strong>{t(`setup.steps.${s.key}`)}</Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {s.sub}
-              </Typography.Text>
+              <Caption>{s.sub}</Caption>
             </Flex>
           </Flex>
         ))}

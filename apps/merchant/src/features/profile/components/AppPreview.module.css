@@ -8,7 +8,7 @@
 }
 
 .logo {
-  background: var(--brand-chrome);
+  background: var(--brand-inverse);
   font-weight: 700;
 }
 

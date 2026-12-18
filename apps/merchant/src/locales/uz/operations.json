@@ -45,5 +45,14 @@
   },
   "net": "sof {{amount}}",
   "refunds_one": "{{count}} ta qaytarish, {{amount}}",
-  "refunds_other": "{{count}} ta qaytarish, {{amount}}"
+  "refunds_other": "{{count}} ta qaytarish, {{amount}}",
+  "stats": {
+    "operations": "Davrdagi operatsiyalar",
+    "operationsHint": "Ma’lumotlar {{date}} holatiga",
+    "turnover": "Aylanma",
+    "salesHint": "Muvaffaqiyatli sotuvlar: {{count}}",
+    "refunds": "Qaytarishlar",
+    "refundsHint": "Qaytarishlar soni: {{count}}",
+    "net": "Qaytarishlarsiz jami"
+  }
 }

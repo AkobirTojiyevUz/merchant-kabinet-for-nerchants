@@ -1,37 +1,3 @@
-.clickable {
-  height: 100%;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-
-.clickable:hover {
-  border-color: var(--brand-primary);
-}
-
-.kpiValue {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.tile {
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-  height: 100%;
-}
-
-.tileValue {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.delta {
-  font-size: 12px;
-}
-
 /* The plot grows with its card so it lines up with the share cards beside it. */
 .chart {
   display: grid;

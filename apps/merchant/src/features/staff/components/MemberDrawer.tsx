@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { isCompletePhone, PhoneInput, useAction } from '@uzcard/ui';
-import { Alert, Button, Checkbox, Drawer, Flex, Form, Input, Radio, Segmented, Typography } from 'antd';
+import { Caption, isCompletePhone, PhoneInput, useAction } from '@uzcard/ui';
+import { Alert, Button, Checkbox, Drawer, Flex, Form, Input, Radio, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { branchQueries } from '@/features/branches/api';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -162,11 +162,7 @@ export function MemberDrawer({
             </>
           )}
 
-          {!member && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {t('drawer.linkNote')}
-            </Typography.Text>
-          )}
+          {!member && <Caption>{t('drawer.linkNote')}</Caption>}
         </Form>
       )}
     </Drawer>

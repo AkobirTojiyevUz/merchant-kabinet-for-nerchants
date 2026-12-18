@@ -1,9 +1,0 @@
-.field > :last-child {
-  width: 100%;
-}
-
-@media (max-width: 600px) {
-  .field {
-    width: 100% !important;
-  }
-}

@@ -4,33 +4,122 @@ body,
   min-height: 100%;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  /* digits of equal width: amounts and dates line up in columns */
+  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* Page frame: one width, one rhythm for every cabinet page. */
 .page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-lg);
   width: 100%;
-  max-width: 1400px;
+  max-width: 1320px;
   margin-inline: auto;
   box-sizing: border-box;
   /* bottom space keeps the floating help button off the last row */
-  padding: 24px 24px 96px;
+  padding: var(--space-xl) var(--space-xl) 96px;
+}
+
+.page--narrow {
+  max-width: 880px;
 }
 
 @media (max-width: 768px) {
   .page {
-    padding: 16px 16px 88px;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-md) 88px;
   }
 }
 
-/* antd lets a help line take the whole gap to the next field, which glues it to the next label */
-.ant-form-item-with-help .ant-form-item-explain {
-  margin-bottom: 10px;
+/* Outlined icons get a touch more weight so they hold up next to semibold text. */
+.anticon svg {
+  stroke: currentColor;
+  stroke-width: 12;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.anticon-spin svg,
+.anticon-loading svg {
+  stroke-width: 0;
+}
+
+h1.ant-typography,
+h2.ant-typography,
+h3.ant-typography,
+h4.ant-typography {
+  letter-spacing: -0.01em;
+}
+
+/* Cards: visible outline on the grey canvas plus a hairline lift — never a heavy shadow. */
+.ant-card-bordered {
+  box-shadow: var(--shadow-card);
+}
+
+.ant-card-head-title {
+  font-weight: 700;
+}
+
+/* Tables: column grid lines, a sentence-case semibold header that never wraps mid-word. */
+.ant-table-thead > tr > th.ant-table-cell {
+  border-bottom-color: var(--color-border-header) !important;
+  color: var(--color-text-strong);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.uz-cell + .uz-cell {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+/* the selection checkbox and trailing action columns need no divider */
+.ant-table-selection-column + .uz-cell,
+.uz-cell + .uz-cell.uz-cell--actions {
+  border-inline-start-color: transparent !important;
+}
+
+.ant-table-tbody > tr.ant-table-row:last-child > td {
+  border-bottom: none;
+}
+
+/* A sticky header lifts off the rows it covers. */
+.ant-table-sticky-holder {
+  box-shadow:
+    0 1px 0 var(--color-border),
+    0 6px 10px -8px rgba(16, 24, 40, 0.25);
+}
+
+.ant-table-pagination.ant-pagination {
+  margin: 0 !important;
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Tabs: labels stay on one line; the selected one is semibold. */
+.ant-tabs-tab-active .ant-tabs-tab-btn,
+.ant-segmented-item-selected .ant-segmented-item-label {
+  font-weight: 600;
+}
+
+.ant-segmented-item-selected {
+  box-shadow: 0 1px 3px rgba(22, 82, 240, 0.35);
+}
+
+.ant-segmented {
+  box-shadow: inset 0 0 0 1px var(--color-border);
 }
 
 /* a filter row must never widen the page: on a narrow screen the segmented control scrolls by itself */
@@ -44,8 +133,113 @@ body {
   display: none;
 }
 
+.ant-tag {
+  font-weight: 600;
+}
+
+/* antd lets a help line take the whole gap to the next field, which glues it to the next label */
+.ant-form-item-with-help .ant-form-item-explain {
+  margin-bottom: 10px;
+}
+
+.ant-form-item-label > label {
+  font-weight: 600;
+}
+
+/* Code entry: the digit cells sit centred in the field, evenly spaced, large enough to read at a glance. */
+.ant-otp {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.ant-otp .ant-otp-input {
+  flex: 0 1 52px;
+  min-width: 0;
+  height: 56px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ant-descriptions-item-label {
+  font-weight: 500;
+}
+
+/* Plain (unbordered) descriptions read as a two-column list: aligned muted labels, no trailing colons. */
+.ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-label {
+  flex: none;
+  width: 170px;
+  color: var(--color-text-muted);
+}
+
+.ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-label::after {
+  content: none;
+}
+
+.ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-content {
+  min-width: 0;
+  color: var(--color-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-container {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .ant-descriptions:not(.ant-descriptions-bordered) .ant-descriptions-item-label {
+    width: auto;
+  }
+}
+
+.ant-drawer-title,
+.ant-modal-title {
+  font-weight: 700;
+}
+
+/* Keyboard focus is always visible; mouse clicks don't draw it. */
+a:focus-visible,
+.ant-btn:focus-visible,
+.ant-menu-item:focus-visible,
+.ant-switch:focus-visible,
+.ant-segmented-item:has(:focus-visible),
+.ant-checkbox-input:focus-visible + .ant-checkbox-inner,
+[role='button']:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-card);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-text-subtle);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .muted {
   color: var(--color-text-muted);
+}
+
+.subtle {
+  color: var(--color-text-subtle);
 }
 
 .mono {

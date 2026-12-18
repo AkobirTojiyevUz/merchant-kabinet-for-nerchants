@@ -1,6 +1,6 @@
 import { DesktopOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ConfirmButton, formatDate, joinMeta, Pill, QueryState, useAction } from '@uzcard/ui';
+import { Caption, ConfirmButton, formatDate, joinMeta, Pill, QueryState, useAction } from '@uzcard/ui';
 import { Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { accountApi, sessionsQuery } from './api';
@@ -38,9 +38,7 @@ export function SessionsCard() {
                 <DesktopOutlined style={{ fontSize: 18, color: 'var(--color-text-muted)' }} />
                 <Flex vertical style={{ flex: 1 }}>
                   <Typography.Text strong>{s.device}</Typography.Text>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {joinMeta(s.ip, formatDate(s.lastSeenAt, 'dateTime'))}
-                  </Typography.Text>
+                  <Caption>{joinMeta(s.ip, formatDate(s.lastSeenAt, 'dateTime'))}</Caption>
                 </Flex>
                 {s.current && <Pill tone="info">{t('sessions.current')}</Pill>}
               </Flex>

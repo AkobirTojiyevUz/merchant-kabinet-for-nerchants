@@ -1,5 +1,5 @@
-import { joinMeta } from '@uzcard/ui';
-import { Flex, Typography, type TableColumnType } from 'antd';
+import { CellText, joinMeta } from '@uzcard/ui';
+import { Typography, type TableColumnType } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ProductCode } from '@/shared/types/domain';
@@ -19,23 +19,26 @@ export function useTerminalColumns(onOpen: (tid: string) => void) {
         key: 'terminal',
         title: t('columns.terminal'),
         render: (_: unknown, row: TerminalRow) => (
-          <Flex vertical>
-            <Typography.Link strong onClick={() => onOpen(row.tid)}>
-              {row.name ? (
-                <>
-                  {row.name}{' '}
-                  <span className="mono muted" style={{ fontWeight: 400 }}>
-                    {row.tid}
-                  </span>
-                </>
-              ) : (
-                <span className="mono">{row.tid}</span>
-              )}
-            </Typography.Link>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {joinMeta(row.model, row.acquirerBank)}
-            </Typography.Text>
-          </Flex>
+          <CellText
+            primary={
+              <Typography.Link
+                strong
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen(row.tid);
+                }}
+              >
+                {row.name ?? <span className="mono">{row.tid}</span>}
+              </Typography.Link>
+            }
+            secondary={
+              <>
+                {row.name && <span className="mono">{row.tid}</span>}
+                {row.name && (row.model || row.acquirerBank) ? ' · ' : ''}
+                {joinMeta(row.model, row.acquirerBank)}
+              </>
+            }
+          />
         ),
       } satisfies TableColumnType<TerminalRow>,
 
@@ -43,12 +46,7 @@ export function useTerminalColumns(onOpen: (tid: string) => void) {
         key: 'branch',
         title: t('columns.branch'),
         render: (_: unknown, row: TerminalRow) => (
-          <Flex vertical>
-            <Typography.Text>{row.branch?.name ?? t('noBranch')}</Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              {row.address}
-            </Typography.Text>
-          </Flex>
+          <CellText primary={row.branch?.name ?? t('noBranch')} secondary={row.address} />
         ),
       } satisfies TableColumnType<TerminalRow>,
 

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  Caption,
   feedback,
   normalizePhone,
   PageHeader,
@@ -106,9 +107,7 @@ function ContactField({ field, absent, children, itemProps }: ContactProps) {
       <Flex justify="space-between" align="center" gap={8} style={{ marginBottom: 8 }}>
         <Typography.Text>{t(`form.${field}`)}</Typography.Text>
         <Flex gap={6} align="center">
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            {t('form.absent')}
-          </Typography.Text>
+          <Caption>{t('form.absent')}</Caption>
           <Form.Item name={absent} valuePropName="checked" noStyle>
             <Switch
               size="small"

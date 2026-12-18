@@ -1,5 +1,5 @@
 import { CheckOutlined } from '@ant-design/icons';
-import { formatDate, Pill } from '@uzcard/ui';
+import { Caption, formatDate, Pill } from '@uzcard/ui';
 import { Button, Card, Flex, Typography } from 'antd';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -80,9 +80,7 @@ export function LaunchChecklist({ items }: { items: ChecklistItem[] }) {
               </span>
               <Flex vertical style={{ flex: 1, minWidth: 0 }}>
                 <Typography.Text strong={!item.done}>{t(`checklist.${item.step}.title`)}</Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {step.sub(t, item)}
-                </Typography.Text>
+                <Caption>{step.sub(t, item)}</Caption>
               </Flex>
               {step.cta && !item.done && access.isOwner && (
                 <Button size="small" onClick={() => void navigate(cabinetPath(step.cta!.section))}>

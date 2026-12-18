@@ -1,4 +1,8 @@
-import type { TablePaginationConfig } from 'antd';
+import type { TablePaginationConfig, TableProps } from 'antd';
+import { HEADER_HEIGHT } from '../theme/createTheme';
+
+/** Page tables keep their header visible under the cabinet header while the page scrolls. */
+export const TABLE_STICKY = { offsetHeader: HEADER_HEIGHT } as const satisfies TableProps['sticky'];
 
 /**
  * Client-side paging for lists that grow with the business (terminals, branches, staff):

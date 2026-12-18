@@ -1,8 +1,9 @@
 import { MenuOutlined } from '@ant-design/icons';
-import { Badge, Button, Drawer, Flex, Grid, Layout, Menu, type MenuProps } from 'antd';
+import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
+import { SIDER_WIDTH } from '../theme/createTheme';
 import styles from './AppShell.module.css';
 
 export interface NavItem {
@@ -14,32 +15,41 @@ export interface NavItem {
 
 export interface NavGroup {
   key: string;
-  /** Small caps heading above the group; omit for the first, untitled group. */
+  /** Small heading above the group; omit for the first, untitled group. */
   title?: ReactNode;
   items: NavItem[];
 }
 
-/** Logo and product name: `chrome` sits on the dark sidebar, `light` in a page header. */
+/** Logo and product name: in the sidebar, or in a public page header where a phone keeps only the logo. */
 export function BrandMark({
   title,
   subtitle,
-  variant = 'chrome',
+  variant = 'sider',
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
-  variant?: 'chrome' | 'light';
+  variant?: 'sider' | 'public';
 }) {
   return (
-    <div className={variant === 'light' ? `${styles.brand} ${styles.brandLight}` : styles.brand}>
+    <div className={variant === 'public' ? `${styles.brand} ${styles.brandPublic}` : styles.brand}>
       <span className={styles.logo} aria-hidden>
         U
       </span>
-      <div>
+      <div className={styles.brandText}>
         <div className={styles.brandTitle}>{title}</div>
         {subtitle && <div className={styles.brandSub}>{subtitle}</div>}
       </div>
     </div>
   );
+}
+
+/** The nav item the path belongs to: the longest matching path wins (`/branches/new` → `/branches`). */
+function activePath(groups: NavGroup[], pathname: string) {
+  return groups
+    .flatMap((g) => g.items)
+    .map((i) => i.path)
+    .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort((a, b) => b.length - a.length)[0];
 }
 
 function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
@@ -51,28 +61,24 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
       key: item.path,
       icon: item.icon,
       label: (
-        <Flex align="center" justify="space-between" gap={8}>
-          {item.label}
+        <span className={styles.itemLabel}>
+          <span>{item.label}</span>
           {!!item.badge && <Badge count={item.badge} size="small" className={styles.counter} />}
-        </Flex>
+        </span>
       ),
     });
-    return groups.map((group) =>
-      group.title
-        ? { type: 'group' as const, key: group.key, label: group.title, children: group.items.map(toItem) }
-        : { type: 'group' as const, key: group.key, children: group.items.map(toItem) },
-    );
+    return groups.map((group) => ({
+      type: 'group' as const,
+      key: group.key,
+      label: group.title,
+      children: group.items.map(toItem),
+    }));
   }, [groups]);
 
-  const selected = groups
-    .flatMap((g) => g.items)
-    .map((i) => i.path)
-    .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
-    .sort((a, b) => b.length - a.length)[0];
+  const selected = activePath(groups, pathname);
 
   return (
     <Menu
-      theme="dark"
       mode="inline"
       items={items}
       selectedKeys={selected ? [selected] : []}
@@ -107,10 +113,10 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
 
   const sider = (onNavigate?: () => void) => (
     <div className={styles.siderInner}>
-      {brand}
-      <div className={styles.nav}>
+      <div className={styles.siderBrand}>{brand}</div>
+      <nav className={styles.nav}>
         <SideNav groups={nav} onNavigate={onNavigate} />
-      </div>
+      </nav>
       {siderFooter && <div className={styles.siderFooter}>{siderFooter}</div>}
     </div>
   );
@@ -118,7 +124,7 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
   return (
     <Layout className={styles.root}>
       {!compact && (
-        <Layout.Sider width={264} className={styles.sider}>
+        <Layout.Sider width={SIDER_WIDTH} className={styles.sider}>
           {sider()}
         </Layout.Sider>
       )}
@@ -126,10 +132,10 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
       <Drawer
         open={compact && drawerOpen}
         placement="left"
-        size={280}
+        size={SIDER_WIDTH + 16}
         closable={false}
         onClose={() => setDrawerOpen(false)}
-        styles={{ body: { padding: 0, background: 'var(--brand-chrome)' } }}
+        styles={{ body: { padding: 0 } }}
       >
         {sider(() => setDrawerOpen(false))}
       </Drawer>
@@ -145,9 +151,7 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
             />
           )}
           {headerStart}
-          <Flex align="center" gap={12} className={styles.headerEnd}>
-            {headerEnd}
-          </Flex>
+          <div className={styles.headerEnd}>{headerEnd}</div>
         </Layout.Header>
         <Layout.Content>
           {banner && <div className={styles.banner}>{banner}</div>}

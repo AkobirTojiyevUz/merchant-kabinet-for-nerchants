@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { feedback, Pill } from '@uzcard/ui';
+import { Caption, feedback, Pill } from '@uzcard/ui';
 import { Button, Card, Flex, Form, Modal, Switch, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -86,9 +86,7 @@ export function TwoFactorCard({ me }: { me: Me }) {
           <Flex justify="space-between" align="center" gap={12} wrap>
             <Flex vertical>
               <Typography.Text>{t('twoFactor.otpRow')}</Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {t('twoFactor.otpRowHint', { phone: me.phoneMasked ?? '' })}
-              </Typography.Text>
+              <Caption>{t('twoFactor.otpRowHint', { phone: me.phoneMasked ?? '' })}</Caption>
             </Flex>
             <Pill tone="success">{t('twoFactor.enabledBadge')}</Pill>
           </Flex>

@@ -1,6 +1,16 @@
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, describeError, formatCompact, formatDate, formatNumber, tiyinToSum } from '@uzcard/ui';
+import {
+  ApiError,
+  Caption,
+  describeError,
+  formatCompact,
+  formatDate,
+  formatNumber,
+  StatCard,
+  StatDelta,
+  StatGrid,
+  tiyinToSum,
+} from '@uzcard/ui';
 import {
   Button,
   Card,
@@ -24,7 +34,6 @@ import { homeQueries } from '../api';
 import { DASHBOARD_PERIODS, type Dashboard, type DashboardPeriod, type Metric } from '../types';
 import { RecentSales } from './RecentSales';
 import { TurnoverChart } from './TurnoverChart';
-import styles from '../Home.module.css';
 
 /** Tiles of the KPI row; refunds and net turnover go into the turnover tile's note. */
 type KpiKey = keyof Pick<Dashboard['kpis'], 'turnover' | 'count' | 'average' | 'qrShare'>;
@@ -37,17 +46,15 @@ const FILL = {
 
 function Delta({ metric, points }: { metric: Metric; points?: boolean }) {
   const { t } = useTranslation('home');
-  if (metric.delta === null) return <span className={styles.delta}>{t('delta.none')}</span>;
-  const up = metric.delta >= 0;
-  const value = Math.abs(metric.delta);
+  const value = Math.abs(metric.delta ?? 0);
   return (
-    <span
-      className={styles.delta}
-      style={{ color: up ? 'var(--color-success)' : 'var(--color-danger-text)' }}
-    >
-      {up ? <ArrowUpOutlined /> : <ArrowDownOutlined />}{' '}
-      {points ? t('delta.points', { value }) : t('delta.percent', { value })}
-    </span>
+    <StatDelta value={metric.delta}>
+      {metric.delta === null
+        ? t('delta.none')
+        : points
+          ? t('delta.points', { value })
+          : t('delta.percent', { value })}
+    </StatDelta>
   );
 }
 
@@ -171,24 +178,17 @@ export function SalesDashboard() {
     <Flex vertical gap={16}>
       {header}
 
-      <Row gutter={[12, 12]}>
+      <StatGrid>
         {kpis.map((k) => (
-          <Col key={k.key} xs={12} lg={6}>
-            <div className={styles.tile}>
-              <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                {t(`kpis.${k.key}`)}
-              </Typography.Text>
-              <div className={styles.tileValue}>{k.value}</div>
-              <Delta metric={data.kpis[k.key]} points={k.points} />
-              {k.note && (
-                <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
-                  {k.note}
-                </Typography.Text>
-              )}
-            </div>
-          </Col>
+          <StatCard
+            key={k.key}
+            label={t(`kpis.${k.key}`)}
+            value={k.value}
+            delta={<Delta metric={data.kpis[k.key]} points={k.points} />}
+            hint={k.note}
+          />
         ))}
-      </Row>
+      </StatGrid>
 
       <Row gutter={[16, 16]} align="stretch">
         <Col xs={24} xl={16}>
@@ -245,9 +245,7 @@ export function SalesDashboard() {
         </Col>
       </Row>
 
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('sales.footer', { date: formatDate(data.dataAsOf, 'dateTime') })}
-      </Typography.Text>
+      <Caption>{t('sales.footer', { date: formatDate(data.dataAsOf, 'dateTime') })}</Caption>
     </Flex>
   );
 }

@@ -1,10 +1,11 @@
 .row {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px 18px;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
   border-bottom: 1px solid var(--color-border);
   cursor: pointer;
+  transition: background-color 0.12s;
 }
 
 .row:last-child {
@@ -12,11 +13,17 @@
 }
 
 .row:hover {
-  background: var(--color-surface-alt);
+  background: var(--color-surface-hover);
 }
 
+.row:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
+/* unread: a brand bar on the left edge and a bold title, the row itself stays white */
 .unread {
-  background: var(--brand-primary-soft);
+  box-shadow: inset 3px 0 0 var(--brand-primary);
 }
 
 .dot {
@@ -25,4 +32,40 @@
   height: 8px;
   margin-top: 7px;
   border-radius: 50%;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.body {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.action {
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .row {
+    flex-wrap: wrap;
+    padding: var(--space-md);
+  }
+
+  .content {
+    flex-basis: calc(100% - 20px);
+  }
+
+  /* the action drops under the text and lines up with it */
+  .action {
+    margin-inline-start: 20px;
+  }
+}
+
+/* the tab strip above the rows */
+.list {
+  border-top: 1px solid var(--color-border);
 }

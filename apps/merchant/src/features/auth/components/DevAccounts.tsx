@@ -1,6 +1,7 @@
 import { ExperimentOutlined } from '@ant-design/icons';
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { Caption } from '@uzcard/ui';
 
 export interface DevAccount {
   name: string;
@@ -37,9 +38,9 @@ export function DevAccounts({
 
   return (
     <Flex vertical gap={8} style={{ marginTop: 16 }}>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <Caption>
         <ExperimentOutlined /> {t('login.devAccounts')}
-      </Typography.Text>
+      </Caption>
       <Flex gap={8} wrap>
         {ACCOUNTS.map((account) => (
           <Button key={account.login} size="small" disabled={disabled} onClick={() => onPick(account)}>

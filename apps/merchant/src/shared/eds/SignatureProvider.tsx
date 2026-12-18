@@ -1,6 +1,6 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { describeError, formatDate, formatInn } from '@uzcard/ui';
+import { Caption, describeError, formatDate, formatInn } from '@uzcard/ui';
 import { Alert, Button, Flex, Modal, Radio, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ function CertificateLabel({ cert }: { cert: Certificate }) {
   return (
     <Flex vertical>
       <Typography.Text strong>{`${cert.holder} — ${t(`eds.kind.${cert.kind}`)}`}</Typography.Text>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <Caption>
         {[
           cert.orgName,
           cert.inn && t('inn', { inn: formatInn(cert.inn) }),
@@ -26,11 +26,10 @@ function CertificateLabel({ cert }: { cert: Certificate }) {
         ]
           .filter(Boolean)
           .join(' · ')}
-      </Typography.Text>
+      </Caption>
     </Flex>
   );
 }
-
 
 function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void }) {
   const { t } = useTranslation('common');
@@ -108,9 +107,7 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
               <Spin size="small" />
               <Flex vertical>
                 <Typography.Text>{t('eds.searchingKeys')}</Typography.Text>
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {t('eds.searchingKeysHint')}
-                </Typography.Text>
+                <Caption>{t('eds.searchingKeysHint')}</Caption>
               </Flex>
             </Flex>
           )}

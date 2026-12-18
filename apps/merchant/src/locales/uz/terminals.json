@@ -127,13 +127,6 @@
     "term_one": "{{count}} oy",
     "term_other": "{{count}} oy",
     "rate": "stavka ma’lumotnomadan",
-    "columns": {
-      "term": "Shart",
-      "rate": "Stavka",
-      "source": "Manba",
-      "status": "Holat",
-      "actions": "Amallar"
-    },
     "source": {
       "default": "Standart · sukut bo‘yicha",
       "merchant": "Merchant tanlovi"

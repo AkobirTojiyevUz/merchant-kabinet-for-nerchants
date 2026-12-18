@@ -1,4 +1,4 @@
-import { Checklist } from '@uzcard/ui';
+import { Caption, Checklist } from '@uzcard/ui';
 import { Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { Hours } from '@/shared/types/entities';
@@ -53,9 +53,7 @@ export function PublicationChecklist({
           {t('checklist.hidden')}
         </Typography.Text>
       )}
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-        {t('checklist.propagation')}
-      </Typography.Text>
+      <Caption>{t('checklist.propagation')}</Caption>
     </Flex>
   );
 }

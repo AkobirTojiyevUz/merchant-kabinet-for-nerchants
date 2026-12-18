@@ -4,12 +4,14 @@ export {
   baseTones,
   callouts,
   radii,
+  shadows,
+  space,
   typography,
   type Tone,
   type ToneColors,
 } from './tokens/semantic';
 export { brands, tonesFor, type Brand, type BrandName } from './tokens/brands';
-export { createTheme } from './theme/createTheme';
+export { createTheme, HEADER_HEIGHT, SIDER_WIDTH } from './theme/createTheme';
 export { cssVariables } from './theme/cssVariables';
 export { AppProviders } from './theme/AppProviders';
 
@@ -44,7 +46,7 @@ export * from './lib/format';
 export { checkPassword, PASSWORD_RULES, type PasswordRule } from './lib/password';
 export { useDebounced } from './lib/useDebounced';
 export { useUrlFilters } from './lib/useUrlFilters';
-export { LIST_PAGINATION, MODAL_TABLE_SCROLL, TABLE_SCROLL } from './lib/table';
+export { LIST_PAGINATION, MODAL_TABLE_SCROLL, TABLE_SCROLL, TABLE_STICKY } from './lib/table';
 
 export {
   CATEGORY_ACCEPTANCE,
@@ -60,6 +62,12 @@ export {
 } from './domain/merchantCategories';
 
 export { AppShell, BrandMark, type NavGroup, type NavItem } from './components/AppShell';
+export { DataTable } from './components/data/DataTable';
+export { EmptyState } from './components/data/EmptyState';
+export { FilterBar } from './components/data/FilterBar';
+export { KeyValue, Panel, StatCard, StatDelta, StatGrid } from './components/data/Panel';
+export { Caption, CellText } from './components/data/Text';
+export { ViewTabs, type ViewTab } from './components/data/ViewTabs';
 export { CategoryPolicy, useCategoryHint } from './components/CategoryPolicy';
 export { Checklist, PasswordChecklist, type ChecklistItem } from './components/Checklist';
 export { ConfirmButton } from './components/ConfirmButton';
