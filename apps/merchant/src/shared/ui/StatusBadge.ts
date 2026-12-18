@@ -11,6 +11,7 @@ export const StatusBadge = createStatusBadge(
       suspended: 'suspended',
       none: 'neutral',
       nofit: 'neutral',
+      unknown: 'neutral',
     },
     productAggregate: {
       active: 'success',
@@ -18,6 +19,7 @@ export const StatusBadge = createStatusBadge(
       error: 'error',
       suspended: 'suspended',
       none: 'neutral',
+      unknown: 'neutral',
     },
     operation: { ok: 'success', refund: 'neutral', cancel: 'danger' },
     branch: { visible: 'success', unpublished: 'warning', archived: 'neutral' },

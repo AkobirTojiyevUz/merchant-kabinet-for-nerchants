@@ -77,7 +77,8 @@
   "product": {
     "bnpl": "UzCard BNPL",
     "islamic": "Этическая рассрочка",
-    "qrPayment": "Оплата по QR (TezQR)"
+    "qrPayment": "Оплата по QR (TezQR)",
+    "tezqr": "TezQR"
   },
   "offerDocument": {
     "platform": "Оферта платформы",
@@ -92,14 +93,16 @@
       "rejected": "Отказ: вид деятельности",
       "suspended": "Приостановлен",
       "none": "Не подключён",
-      "nofit": "Не подходит"
+      "nofit": "Не подходит",
+      "unknown": "Неизвестно"
     },
     "productAggregate": {
       "active": "Активна",
       "pending": "Ожидает",
       "error": "Ошибка",
       "suspended": "Приостановлена",
-      "none": "Не подключена"
+      "none": "Не подключена",
+      "unknown": "Неизвестно"
     },
     "operation": {
       "ok": "Успешно",

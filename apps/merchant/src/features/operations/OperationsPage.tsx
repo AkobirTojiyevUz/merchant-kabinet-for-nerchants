@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cabinetPath } from '@/app/sections';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
-import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
+import { INSTALLMENT_PRODUCTS, type InstallmentProduct } from '@/shared/types/domain';
 import { operationQueries, operationsApi } from './api';
 import { OperationsList } from './OperationsList';
 import { OpsUnavailable } from './OpsUnavailable';
@@ -64,7 +64,7 @@ export function OperationsPage() {
     to: orUndefined(raw.to),
     branchId: orUndefined(raw.branchId),
     tid: orUndefined(raw.tid),
-    product: orUndefined<ProductCode>(raw.product),
+    product: orUndefined<InstallmentProduct>(raw.product),
     status: orUndefined<OperationStatus>(raw.status),
     rrn: orUndefined(raw.rrn),
     page: raw.page,
@@ -88,6 +88,7 @@ export function OperationsPage() {
   );
 
   const asOf = data ? formatDate(data.dataAsOf, 'dateTime') : '';
+  const sum = (tiyin: number) => formatTiyin(tiyin, t('common:currency'));
   const retry = async () => {
     const result = await query.refetch();
     if (result.isError) feedback.info(t('stillUnavailable'));
@@ -174,7 +175,7 @@ export function OperationsPage() {
               onChange={(product) => setFilters({ product })}
               options={[
                 { value: '', label: t('filters.allProducts') },
-                ...PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
+                ...INSTALLMENT_PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
               ]}
             />
           </Field>
@@ -205,10 +206,9 @@ export function OperationsPage() {
           <Typography.Text type="secondary">
             {t('found', { count: data.total, date: asOf })}
             {' · '}
-            {t('turnover', {
-              sales: formatNumber(data.totals.count),
-              amount: formatTiyin(data.totals.amount, t('common:currency')),
-            })}
+            {t('turnover', { sales: formatNumber(data.totals.count), amount: sum(data.totals.amount) })}
+            {data.totals.refundCount > 0 &&
+              ` · ${t('refunds', { count: data.totals.refundCount, amount: sum(data.totals.refundAmount) })} · ${t('net', { amount: sum(data.totals.netAmount) })}`}
           </Typography.Text>
         )}
       </Flex>

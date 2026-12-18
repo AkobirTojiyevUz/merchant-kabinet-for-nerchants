@@ -1,4 +1,4 @@
-import type { InstallmentTerm, ISODate, Paginated, ProductCode } from '@/shared/types/domain';
+import type { InstallmentProduct, InstallmentTerm, ISODate, Paginated } from '@/shared/types/domain';
 
 export type OperationStatus = 'ok' | 'refund' | 'cancel';
 export const OPERATION_STATUSES: readonly OperationStatus[] = ['ok', 'refund', 'cancel'];
@@ -10,10 +10,14 @@ export interface Operation {
   branchLabel: string | null;
   tid: string;
   rrn: string;
-  /** Tiyin. */
+  /** Minor units of `currency` (tiyin for sums). */
   amount: number;
+  /** ISO 4217 numeric code; 860 — sum. */
+  currency: number;
+  /** ISO 4217 letter code (`UZS`); null — unknown code. */
+  currencyCode: string | null;
   /** null — a plain QR payment (TezQR), not an installment; `term` is 0 then. */
-  product: ProductCode | null;
+  product: InstallmentProduct | null;
   channel: 'card' | 'qr';
   term: InstallmentTerm | 0;
   status: OperationStatus;
@@ -30,7 +34,7 @@ export interface OperationFilters {
   to?: string;
   branchId?: string;
   tid?: string;
-  product?: ProductCode;
+  product?: InstallmentProduct;
   status?: OperationStatus;
   rrn?: string;
   page: number;
@@ -40,8 +44,8 @@ export interface OperationFilters {
 export interface OperationsPage extends Paginated<Operation> {
   /** Operations are loaded from processing once a day. */
   dataAsOf: ISODate;
-  /** Successful operations within the filter; `amount` in tiyin. */
-  totals: { count: number; amount: number };
+  /** Within the filter, sum operations only, in tiyin: successful sales, refunds and net (may be negative). */
+  totals: { count: number; amount: number; refundCount: number; refundAmount: number; netAmount: number };
   /** Filter options already limited to the caller's scope. */
   facets: {
     branches: { id: string; label: string }[];

@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { terminalsApi } from '@/features/terminals/api';
 import { useProductChange, useTerminalRights } from '@/features/terminals/hooks';
 import { useOfferItem, useTermLabel } from '@/features/terminals/labels';
-import { DEFAULT_TERM } from '@/features/terminals/status';
 import type { PreviewRow, TerminalRow } from '@/features/terminals/types';
 import { useMerchantId } from '@/shared/session/useSession';
 import { useComingSoonPreview } from '@/shared/ui/comingSoonPreview';
@@ -33,7 +32,11 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
   const termLabel = useTermLabel();
   const offerLabel = useOfferItem();
   const rights = useTerminalRights();
-  const [terms, setTerms] = useState<InstallmentTerm[]>(info.terms.filter((x) => x <= 6));
+  // The catalogue's default term is always on and cannot be removed.
+  const defaultTerm = info.defaultTerm as InstallmentTerm;
+  const [terms, setTerms] = useState<InstallmentTerm[]>(() => [
+    ...new Set([defaultTerm, ...info.terms.filter((x) => x <= 6)]),
+  ]);
   const [picked, setPicked] = useState<string[] | null>(null);
 
   const allTids = useMemo(() => terminals.map((x) => x.tid), [terminals]);
@@ -60,7 +63,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
         action: 'connect',
         product: 'islamic',
         tids: selected,
-        terms: terms.filter((x) => x !== DEFAULT_TERM),
+        terms: terms.filter((x) => x !== defaultTerm),
       },
       { onSuccess: onDone },
     );
@@ -79,17 +82,17 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
             <Typography.Text strong>{t('wizard.stepTerms')}</Typography.Text>
             <Checkbox.Group<InstallmentTerm>
               value={terms}
-              onChange={(next) => setTerms([...new Set([DEFAULT_TERM, ...next])])}
+              onChange={(next) => setTerms([...new Set([defaultTerm, ...next])])}
               style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
               options={info.terms.map((term) => ({
                 value: term,
-                disabled: term === DEFAULT_TERM,
+                disabled: term === defaultTerm,
                 label: (
                   <span>
                     {termLabel(term)}
                     <span className="muted">
                       {' · '}
-                      {term === DEFAULT_TERM ? t('wizard.default') : t('wizard.rate')}
+                      {term === defaultTerm ? t('wizard.default') : t('wizard.rate')}
                     </span>
                   </span>
                 ),

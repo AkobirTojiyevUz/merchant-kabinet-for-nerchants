@@ -3,6 +3,7 @@ import { Avatar, Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Pill } from '@/shared/ui/StatusBadge';
 import type { MerchantProfile } from '../api';
+import { useProductInfo } from '@/features/products/api';
 import { useSubcategory } from '@/shared/categories/api';
 import styles from './AppPreview.module.css';
 
@@ -11,6 +12,7 @@ export function AppPreview({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation('profile');
   const subcategory = useSubcategory();
   const logo = profile.logo.status === 'ok' ? profile.logo.url : null;
+  const bnpl = useProductInfo('bnpl');
 
   return (
     <Card title={t('preview.title')}>
@@ -30,7 +32,11 @@ export function AppPreview({ profile }: { profile: MerchantProfile }) {
           <Pill tone="info" plain>
             {t('preview.badge')}
           </Pill>
-          <Typography.Text style={{ fontSize: 13 }}>{t('preview.terms')}</Typography.Text>
+          {bnpl && (
+            <Typography.Text style={{ fontSize: 13 }}>
+              {t('preview.terms', { pos: bnpl.posTerms.join(', '), qr: bnpl.qrTerms.join(', ') })}
+            </Typography.Text>
+          )}
         </Flex>
         <div className={styles.branches}>
           {profile.visibleBranches.length ? (

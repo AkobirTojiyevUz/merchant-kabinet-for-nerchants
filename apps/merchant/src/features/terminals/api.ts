@@ -2,7 +2,8 @@ import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
 import { http, merchantPath, numericId } from '@/shared/api';
 import { signedRequest, type SignedAction } from '@/shared/eds/api';
-import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
+import type { ProductCode } from '@/shared/types/domain';
+import { isPending, statesKnown } from './status';
 import type {
   ChangePreview,
   ChangeRequest,
@@ -69,25 +70,26 @@ export const terminalKeys = {
   fresh: (merchantId: string) => ['terminals', merchantId, 'new'] as const,
 };
 
-const hasPending = (rows: TerminalRow[]) =>
-  rows.some((t) => PRODUCTS.some((p) => t.products[p]?.status === 'pending'));
-
 /** Polls while processing has not answered for some terminal. */
 const PENDING_POLL_MS = 2_500;
+/** Asks again while integration-hub is down and product states are unknown. */
+export const UNKNOWN_POLL_MS = 15_000;
+
+const pollFor = (rows: TerminalRow[]) =>
+  rows.some((t) => !statesKnown(t)) ? UNKNOWN_POLL_MS : rows.some(isPending) ? PENDING_POLL_MS : false;
 
 export const terminalQueries = {
   list: (merchantId: string) =>
     queryOptions({
       queryKey: terminalKeys.all(merchantId),
       queryFn: () => terminalsApi.list(merchantId),
-      refetchInterval: (query) => (hasPending(query.state.data?.items ?? []) ? PENDING_POLL_MS : false),
+      refetchInterval: (query) => pollFor(query.state.data?.items ?? []),
     }),
   detail: (merchantId: string, tid: string) =>
     queryOptions({
       queryKey: terminalKeys.detail(merchantId, tid),
       queryFn: () => terminalsApi.get(merchantId, tid),
-      refetchInterval: (query) =>
-        query.state.data && hasPending([query.state.data.terminal]) ? PENDING_POLL_MS : false,
+      refetchInterval: (query) => (query.state.data ? pollFor([query.state.data.terminal]) : false),
     }),
   fresh: (merchantId: string) =>
     queryOptions({

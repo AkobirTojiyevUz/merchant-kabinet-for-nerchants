@@ -8,7 +8,13 @@ import { ProductActions } from '@/features/terminals/components/ProductActions';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { TerminalDrawer } from '@/features/terminals/components/TerminalDrawer';
 import { useTerminalRights } from '@/features/terminals/hooks';
-import { isMccRejected, productOf, type ProductTotals } from '@/features/terminals/status';
+import {
+  canConnect,
+  isMccRejected,
+  productOf,
+  statesKnown,
+  type ProductTotals,
+} from '@/features/terminals/status';
 import type { BranchOption, ChangeAction, ChangeRequest, TerminalRow } from '@/features/terminals/types';
 import type { ProductCode } from '@/shared/types/domain';
 
@@ -30,7 +36,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
   const columns = useTerminalColumns(open);
   const [selected, setSelected] = useState<string[]>([]);
   const picked = terminals.filter((x) => selected.includes(x.tid));
-  const canConnect = picked.filter((x) => !productOf(x, product) && !isMccRejected(x)).length;
+  const connectable = picked.filter((x) => canConnect(x, product)).length;
   const canDisable = picked.filter((x) => {
     const status = productOf(x, product)?.status;
     return !!status && status !== 'rejected';
@@ -47,6 +53,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
       width: 150,
       render: (_, row) => {
         const state = productOf(row, product);
+        if (!statesKnown(row)) return null;
         if (!state || state.status === 'error') {
           return <ProductActions terminal={row} product={product} onReview={setReview} />;
         }
@@ -90,9 +97,9 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           <Typography.Text strong style={{ flex: 1, minWidth: 200 }}>
             {selected.length ? t('select.count', { count: selected.length }) : t('select.hint')}
           </Typography.Text>
-          <Button type="primary" disabled={!canConnect} onClick={() => bulk('connect')}>
+          <Button type="primary" disabled={!connectable} onClick={() => bulk('connect')}>
             {t('select.activate')}
-            {canConnect ? ` · ${canConnect}` : ''}
+            {connectable ? ` · ${connectable}` : ''}
           </Button>
           <Button danger disabled={!canDisable} onClick={() => bulk('disable')}>
             {t('select.disable')}

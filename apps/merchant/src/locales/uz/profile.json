@@ -15,11 +15,11 @@
   "logo": {
     "title": "Logotip",
     "sent": "Logotip moderator tekshiruviga yuborildi",
-    "wrongType": "PNG yoki SVG kerak",
-    "tooLarge": "Fayl 1 MB dan katta",
+    "wrongType": "PNG, JPEG yoki WEBP kerak",
+    "tooLarge": "Fayl 2 MB dan katta",
     "upload": "Yuklash",
     "replace": "Almashtirish",
-    "formats": "PNG yoki SVG, 1 MB gacha",
+    "formats": "PNG, JPEG yoki WEBP, 2 MB gacha",
     "moderation": "Birinchi logotipni Uzcard moderatori tekshiradi. Tekshiruvgacha ilovada savdo nomi ko‘rsatiladi."
   },
   "security": {
@@ -32,7 +32,7 @@
   "preview": {
     "title": "Xaridor sizni qanday ko‘radi",
     "badge": "Muddatli to‘lov",
-    "terms": "Kassada 3 oy ortiqcha to‘lovsiz · QR orqali 6 va 12 oy",
+    "terms": "Kassada {{pos}} oy · QR orqali {{qr}} oy",
     "noBranches": "E’lon qilingan filiallar yo‘q"
   }
 }

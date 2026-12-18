@@ -24,6 +24,11 @@
   color: var(--tone-success-fg);
 }
 
+.tezqr {
+  background: var(--tone-warning-bg);
+  color: var(--tone-warning-fg);
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

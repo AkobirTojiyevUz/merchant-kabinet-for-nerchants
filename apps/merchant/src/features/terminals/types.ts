@@ -15,6 +15,8 @@ export interface TerminalList {
   items: TerminalRow[];
   /** Non-archived branches of the entity (filter and binding select). */
   branches: BranchOption[];
+  /** False: integration-hub did not answer, every `products` is null and actions are off. */
+  productStatesAvailable: boolean;
 }
 
 export type HistoryEvent =

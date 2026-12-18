@@ -26,7 +26,7 @@ function ProductBlock({
 }) {
   const productName = useProductName();
   const rights = useTerminalRights();
-  const islamic = product === 'islamic' ? terminal.products.islamic : null;
+  const islamic = product === 'islamic' ? (terminal.products?.islamic ?? null) : null;
 
   return (
     <Card

@@ -21,8 +21,8 @@ export interface TerminalOption {
   address: string | null;
   branchId: string | null;
   branchName: string | null;
-  /** UzCard BNPL status on the terminal. */
-  bnpl: ProductStatus | null;
+  /** UzCard BNPL status on the terminal; null — not connected; `unknown` — integration-hub is down. */
+  bnpl: ProductStatus | 'unknown' | null;
 }
 
 export interface ImportReport {

@@ -1,6 +1,6 @@
 {
   "title": "Filiallar",
-  "subtitle": "Filial to‘ldirilgan va kamida bitta terminali muddatli to‘lovni qabul qilsa, UZCARD ilovasida xaridorlarga ko‘rinadi",
+  "subtitle": "Filial to‘ldirilgan va kamida bitta terminalida mahsulot (muddatli to‘lov yoki TezQR) faol bo‘lsa, UZCARD ilovasida xaridorlarga ko‘rinadi",
   "create": "Yangi filial",
   "restore": "Tiklash",
   "search": "Nomi yoki manzil",
@@ -33,7 +33,7 @@
     "no_hours": "ish vaqti ko‘rsatilmagan",
     "no_photo": "tasdiqlangan fotosurat yo‘q",
     "no_location": "xaritada nuqta belgilanmagan",
-    "no_active_terminal": "muddatli to‘lovni qabul qiladigan terminal yo‘q",
+    "no_active_terminal": "faol mahsulotli terminal yo‘q",
     "hidden": "siz tomoningizdan e’londan olingan"
   },
   "city": {
@@ -157,7 +157,7 @@
     "hours": "Ish kunlaridagi ish vaqti ko‘rsatilgan",
     "location": "Xaritada nuqta qo‘yilgan",
     "photo": "Moderator tasdiqlagan fotosurat bor",
-    "terminal": "Muddatli to‘lovni qabul qiladigan terminal bor",
+    "terminal": "Faol mahsulotli terminal bor (muddatli to‘lov yoki TezQR)",
     "propagation": "O‘zgarishlar UZCARD ilovasida 15 daqiqa ichida paydo bo‘ladi.",
     "hidden": "Filialni siz e’londan olgansiz. Xaridorlar yana ko‘rishi uchun «E’lon qilish» tugmasini bosing."
   },

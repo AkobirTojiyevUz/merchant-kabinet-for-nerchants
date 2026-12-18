@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { InstallmentTerm, ProductCode } from '@/shared/types/domain';
+import type { InstallmentProduct, InstallmentTerm, ProductCode } from '@/shared/types/domain';
 import type { TerminalProduct, TerminalReason } from '@/shared/types/entities';
 import type { HistoryEntry } from './types';
 
@@ -32,7 +32,7 @@ export function useTermLabel() {
 export function useOfferItem() {
   const { t } = useTranslation('common');
   return useCallback(
-    (product: ProductCode, version: string | null) =>
+    (product: InstallmentProduct, version: string | null) =>
       [t(`offerDocument.${product}`), version && `v${version}`].filter(Boolean).join(' '),
     [t],
   );

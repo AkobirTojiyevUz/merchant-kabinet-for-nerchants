@@ -77,7 +77,8 @@
   "product": {
     "bnpl": "UzCard BNPL",
     "islamic": "Etik muddatli to‘lov",
-    "qrPayment": "QR orqali to‘lov (TezQR)"
+    "qrPayment": "QR orqali to‘lov (TezQR)",
+    "tezqr": "TezQR"
   },
   "offerDocument": {
     "platform": "Platforma ofertasi",
@@ -92,14 +93,16 @@
       "rejected": "Rad: faoliyat turi",
       "suspended": "To‘xtatilgan",
       "none": "Ulanmagan",
-      "nofit": "Mos emas"
+      "nofit": "Mos emas",
+      "unknown": "Noma’lum"
     },
     "productAggregate": {
       "active": "Faol",
       "pending": "Kutilmoqda",
       "error": "Xato",
       "suspended": "To‘xtatilgan",
-      "none": "Ulanmagan"
+      "none": "Ulanmagan",
+      "unknown": "Noma’lum"
     },
     "operation": {
       "ok": "Muvaffaqiyatli",

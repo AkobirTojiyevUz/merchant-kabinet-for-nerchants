@@ -5,14 +5,12 @@ import { Button, Card, Flex, Table, Tabs, Typography, type TableProps } from 'an
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
-import type { OfferRecord } from '@/shared/types/entities';
+import { isSignable, type OfferRecord } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { documentQueries, documentUrls, type SignLogEntry } from './api';
 import { downloadFile } from '@/shared/api';
 import { OfferView } from './OfferView';
 import { useOfferSigning } from './useOfferSigning';
-
-const SIGNABLE: OfferRecord['state'][] = ['awaiting', 'overdue'];
 
 function PdfButton({ url, fileName }: { url: string; fileName: string }) {
   return (
@@ -61,7 +59,7 @@ function OffersTable() {
           <span className="muted" style={{ fontSize: 12 }}>
             {o.signedAt
               ? formatDate(o.signedAt, 'dateTime')
-              : o.signDeadline
+              : o.signDeadline && isSignable(o)
                 ? t('until', { date: formatDate(o.signDeadline) })
                 : '—'}
           </span>
@@ -80,7 +78,7 @@ function OffersTable() {
       align: 'right',
       render: (_, o) => (
         <Flex gap={8} justify="end">
-          {access.canSign && SIGNABLE.includes(o.state) && (
+          {access.canSign && isSignable(o) && (
             <Button
               type="primary"
               size="small"

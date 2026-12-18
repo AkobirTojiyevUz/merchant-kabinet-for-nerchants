@@ -36,7 +36,8 @@
       "newTerminals": "Yangi terminallar: {{count}}"
     },
     "allGood": "Hammasi joyida",
-    "products": "Mahsulotlar"
+    "products": "Mahsulotlar",
+    "statesUnknown": "holatlar vaqtincha noma’lum"
   },
   "sales": {
     "title": "Muddatli to‘lov savdolari",
@@ -51,7 +52,9 @@
     "count": "Savdolar",
     "average": "O‘rtacha chek",
     "qrShare": "QR orqali to‘lovlar",
-    "qrNote": "qolgani — kassada karta bilan"
+    "qrNote": "qolgani — kassada karta bilan",
+    "refundNote_one": "{{count}} ta qaytarish, {{amount}} · sof {{net}}",
+    "refundNote_other": "{{count}} ta qaytarish, {{amount}} · sof {{net}}"
   },
   "delta": {
     "percent": "o‘tgan davrga nisbatan {{value}}%",

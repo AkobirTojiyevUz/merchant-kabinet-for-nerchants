@@ -33,6 +33,7 @@ import { NewTerminalsCard, NewTerminalsModal } from './components/NewTerminals';
 import { ProductStatus } from './components/ProductStatus';
 import { RetryActions } from './components/ProductActions';
 import { ReviewModal } from './components/ReviewModal';
+import { StatesUnknown } from './components/StatesUnknown';
 import { TerminalDrawer } from './components/TerminalDrawer';
 import { useNewTerminals, useRefreshTerminals, useTerminalRights } from './hooks';
 import { useProductName } from './labels';
@@ -41,7 +42,7 @@ import type { ChangeAction, ChangeRequest, TerminalRow } from './types';
 
 const FILTERS = { q: '', branch: '', status: '', tid: '', new: '' };
 const LEGEND = ['active', 'error', 'rejected', 'suspended', 'pending'] as const;
-const CHIPS: (OverallStatus | 'all')[] = ['all', ...LEGEND, 'none'];
+const CHIPS: (OverallStatus | 'all')[] = ['all', ...LEGEND, 'none', 'unknown'];
 
 const matches = (row: TerminalRow, query: string) =>
   !query ||
@@ -124,6 +125,7 @@ export function TerminalsPage() {
   const fresh = useNewTerminals(rights.manage);
   const all = useMemo(() => query.data?.items ?? [], [query.data]);
   const branches = useMemo(() => query.data?.branches ?? [], [query.data]);
+  const statesUnknown = query.data?.productStatesAvailable === false;
 
   const searched = useMemo(
     () => all.filter((r) => matches(r, filters.q) && (!filters.branch || r.branch?.id === filters.branch)),
@@ -188,7 +190,7 @@ export function TerminalsPage() {
               >
                 {t('sync')}
               </Button>
-              {rights.change && (
+              {rights.change && !statesUnknown && (
                 <Button
                   type={bulk ? 'primary' : 'default'}
                   onClick={() => {
@@ -204,6 +206,7 @@ export function TerminalsPage() {
         }
       />
 
+      {statesUnknown && <StatesUnknown />}
       {!!fresh.data?.items.length && (
         <NewTerminalsCard count={fresh.data.items.length} onOpen={() => setFilters({ new: '1' })} />
       )}
@@ -236,7 +239,7 @@ export function TerminalsPage() {
         style={{ alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}
       />
 
-      {bulk && (
+      {bulk && !statesUnknown && (
         <BulkBar
           selected={all.filter((r) => selectedKeys.includes(r.tid))}
           onAction={(action, product) => setReview({ action, product, tids: selectedKeys })}
@@ -255,7 +258,7 @@ export function TerminalsPage() {
             scroll={TABLE_SCROLL}
             locale={{ emptyText: t('empty') }}
             rowSelection={
-              bulk
+              bulk && !statesUnknown
                 ? { selectedRowKeys: selectedKeys, onChange: (keys) => setSelectedKeys(keys as string[]) }
                 : undefined
             }

@@ -5,15 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { useTerminalRights } from '@/features/terminals/hooks';
-import { isMccRejected } from '@/features/terminals/status';
+import { canConnect } from '@/features/terminals/status';
 import type { ChangeRequest } from '@/features/terminals/types';
 import { ComingSoon } from '@/shared/ui/ComingSoon';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
-import type { ProductCode } from '@/shared/types/domain';
+import { isInstallment, type ProductCode } from '@/shared/types/domain';
 import { IslamicConnect } from './components/IslamicConnect';
 import { ProductTerminals } from './components/ProductTerminals';
 import { ProductPitch } from './components/ProductPitch';
-import { isLegacyCode, productBySlug, productSlug } from './paths';
+import { hasOfferStep, isConnected, isLegacyCode, productBySlug, productSlug } from './paths';
 import { ProductMark } from './ProductsPage';
 import { useProductData } from './useProductData';
 
@@ -29,29 +29,29 @@ function ProductView({ code }: { code: ProductCode }) {
 
   if (loading || !info) return <Skeleton active paragraph={{ rows: 8 }} />;
 
-  const connected = code === 'bnpl' || (!!summary?.offerSigned && totals.connected > 0);
-  const showWizard = code === 'islamic' && (!connected || wizard);
+  const connected = isConnected(code, summary, totals);
+  const showWizard = hasOfferStep(code) && (!connected || wizard);
   const comingSoon = COMING_SOON.includes(code);
 
   const addTerminals = () => {
-    const tids = terminals.filter((x) => !x.products[code] && !isMccRejected(x)).map((x) => x.tid);
+    const tids = terminals.filter((x) => canConnect(x, code)).map((x) => x.tid);
     if (!tids.length) feedback.info(t('allConnected'));
     else setReview({ action: 'connect', product: code, tids });
   };
 
   const tableAction =
     rights.change &&
-    (code === 'bnpl' ? (
-      <Button onClick={addTerminals}>{t('addTerminals')}</Button>
-    ) : (
+    (hasOfferStep(code) ? (
       <Button onClick={() => setWizard(true)}>{t('table.connectOthers')}</Button>
+    ) : (
+      <Button onClick={addTerminals}>{t('addTerminals')}</Button>
     ));
 
   const body = showWizard ? (
     <IslamicConnect info={info} terminals={terminals} more={connected} onDone={() => setWizard(false)} />
   ) : (
     <>
-      <ProductPitch info={info} />
+      {isInstallment(info.code) && <ProductPitch info={{ ...info, code: info.code }} />}
       <ProductTerminals
         product={code}
         terminals={terminals}
@@ -74,9 +74,9 @@ function ProductView({ code }: { code: ProductCode }) {
         }
         meta={!comingSoon && summary && <StatusBadge group="productAggregate" value={summary.aggregate} />}
         description={
-          code === 'bnpl'
-            ? t('headline', { active: totals.active, total: totals.total })
-            : t('description.islamic')
+          hasOfferStep(code)
+            ? t(`description.${code}`)
+            : t(`headline.${code}`, { active: totals.active, total: totals.total })
         }
       />
 

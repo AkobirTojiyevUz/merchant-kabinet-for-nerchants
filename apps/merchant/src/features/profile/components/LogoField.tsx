@@ -5,8 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { profileApi, profileKeys, type MerchantProfile } from '../api';
 
-const TYPES = ['image/png', 'image/svg+xml'];
-const MAX_SIZE_MB = 1;
+/** What the server accepts: it checks the file content, not the name. */
+const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_SIZE_MB = 2;
 
 export function LogoField({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation('profile');
@@ -37,7 +38,7 @@ export function LogoField({ profile }: { profile: MerchantProfile }) {
       </Avatar>
       <Flex vertical gap={6} style={{ flex: 1, minWidth: 220 }}>
         {access.has('profile') && (
-          <Upload accept=".png,.svg" showUploadList={false} beforeUpload={check}>
+          <Upload accept={TYPES.join(',')} showUploadList={false} beforeUpload={check}>
             <Button icon={<UploadOutlined />} loading={upload.isPending}>
               {profile.logo.status === 'none' ? t('logo.upload') : t('logo.replace')}
             </Button>

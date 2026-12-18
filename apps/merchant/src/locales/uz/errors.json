@@ -16,16 +16,13 @@
   "AUTH_REFRESH_TOKEN_INVALID": "Seans tugadi. Qaytadan kiring.",
   "AUTH_SMS_UNAVAILABLE": "Hozir SMS yuborilmayapti. Bir necha daqiqadan keyin urinib ko‘ring.",
   "AUTH_KEYCLOAK_UNAVAILABLE": "Kirish vaqtincha ishlamayapti. Bir necha daqiqadan keyin urinib ko‘ring.",
-
   "ACCOUNT_PASSWORD_WRONG": "Joriy parol noto‘g‘ri",
   "ACCOUNT_PASSWORD_SAME": "Yangi parol joriy parol bilan bir xil",
   "ACCOUNT_PASSWORD_NOT_SET": "Hisob ERI orqali yaratilgan va paroli yo‘q. Parolni SMS orqali tiklash bo‘limida o‘rnating.",
   "ACCOUNT_PHONE_MISSING": "Hisobga telefon bog‘lanmagan — SMS kod yuborib bo‘lmaydi.",
-
   "ACCESS_OWNER_ONLY": "Bu amal faqat egasi uchun.",
   "OWNER_ONLY": "Bu amal faqat egasi uchun.",
   "MERCHANT_BLOCKED": "Tashkilot bloklangan — o‘zgartirish mumkin emas.",
-
   "SIGNING_DOCUMENT_EXPIRED": "Imzolash hujjati eskirdi (10 daqiqa amal qiladi). Qayta imzolang.",
   "SIGNING_DOCUMENT_USED": "Bu hujjat allaqachon imzolangan. Qayta imzolang.",
   "SIGNING_DOCUMENT_NOT_FOUND": "Imzolash hujjati topilmadi. Qayta imzolang.",
@@ -35,7 +32,6 @@
   "SIGNATURE_CERTIFICATE_EXPIRED": "ERI kaliti muddati tugagan.",
   "IDEMPOTENCY_IN_PROGRESS": "So‘rov bajarilmoqda — natijani kuting.",
   "IDEMPOTENCY_KEY_REUSED": "So‘rov boshqa ma’lumotlar bilan yuborilgan edi. Sahifani yangilab, qayta urinib ko‘ring.",
-
   "OFFER_NOT_FOUND": "Oferta topilmadi",
   "OFFER_ALREADY_SIGNED": "Ofertaning bu versiyasi allaqachon imzolangan",
   "OFFER_REQUIRED": "Avval mahsulot ofertasini imzolang",
@@ -53,7 +49,6 @@
   "UNKNOWN_TERMINAL": "Terminal topilmadi",
   "TERMINAL_NEW_NOT_FOUND": "Yangi terminallar allaqachon ulangan yoki topilmadi. Sahifani yangilang.",
   "TERMINAL_TAKEN": "Terminal boshqa filialga biriktirilgan",
-
   "BRANCH_NOT_FOUND": "Filial topilmadi",
   "BRANCH_GEOCODER_UNAVAILABLE": "Xaritadagi nuqta bo‘yicha manzil hozir aniqlanmayapti — uni qo‘lda kiriting.",
   "TERMINALS_BOUND": "Filialga terminallar biriktirilgan — avval ularni ko‘chiring.",
@@ -63,7 +58,7 @@
   "INVALID_HOURS": "Ish vaqti noto‘g‘ri kiritilgan",
   "PHOTO_INVALID": "Rasm mos emas: 5 MB gacha JPG yoki PNG kerak.",
   "PHOTO_LIMIT": "Filial rasmlari soni chegarasiga yetildi",
-  "LOGO_INVALID": "Logotip mos emas: 2 MB gacha PNG yoki JPG kerak.",
+  "LOGO_INVALID": "Logotip mos emas: 2 MB gacha PNG, JPEG yoki WEBP kerak.",
   "FILE_TOO_LARGE": "Fayl juda katta",
   "IMPORT_INVALID_FILE": "Fayl o‘qilmadi. Shablonni yuklab olib, uni to‘ldiring.",
   "IMPORT_UNSUPPORTED": "Faqat shablon bo‘yicha CSV qo‘llab-quvvatlanadi",
@@ -77,7 +72,6 @@
   "DOCUMENT_NOT_FOUND": "Hujjat topilmadi",
   "MATERIAL_NOT_FOUND": "Material topilmadi",
   "NOTIFICATION_NOT_FOUND": "Bildirishnoma topilmadi",
-
   "STAFF_MEMBER_EXISTS": "Bu telefon raqamli xodim allaqachon bor",
   "STAFF_MEMBER_NOT_FOUND": "Xodim topilmadi",
   "STAFF_NOT_INVITED": "Xodim taklifni allaqachon qabul qilgan",
@@ -93,7 +87,6 @@
   "STAFF_ROLE_UNAVAILABLE": "Bu rol mavjud emas",
   "STAFF_SCOPE_INVALID": "Kamida bitta filialni tanlang",
   "STAFF_SELF_CHANGE": "O‘z rolingiz va ruxsatingizni o‘zgartirib bo‘lmaydi",
-
   "ONBOARDING_SESSION_NOT_FOUND": "Ro‘yxatdan o‘tish topilmadi yoki havola eskirgan",
   "ONBOARDING_INVALID_STATE": "Ariza boshqa holatda. Sahifani yangilang.",
   "ONBOARDING_SIGNATURE_INVALID": "Imzo tekshiruvdan o‘tmadi. Qayta urinib ko‘ring.",
@@ -120,5 +113,6 @@
   "CODE_EXPIRED": "Kod eskirgan — yangisini so‘rang",
   "CODE_RATE_LIMITED": "Kodni daqiqasiga bir marta va ko‘pi bilan 5 marta so‘rash mumkin",
   "VERSION_CONFLICT": "Ariza boshqa oynada o‘zgardi. Sahifani yangilang.",
-  "UPSTREAM_UNAVAILABLE": "Ro‘yxatdan o‘tish xizmati vaqtincha ishlamayapti. Bir necha daqiqadan keyin urinib ko‘ring."
+  "UPSTREAM_UNAVAILABLE": "Ro‘yxatdan o‘tish xizmati vaqtincha ishlamayapti. Bir necha daqiqadan keyin urinib ko‘ring.",
+  "OFFER_NOT_SIGNABLE": "Ofertaning bu versiyasi arxivda — uni imzolab bo‘lmaydi. Amaldagi versiyani oching."
 }

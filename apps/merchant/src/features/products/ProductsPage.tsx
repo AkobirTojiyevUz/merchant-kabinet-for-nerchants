@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import type { ProductTotals } from '@/features/terminals/status';
-import { productSlug } from './paths';
+import { hasOfferStep, isConnected, productSlug } from './paths';
 import type { ProductSummary } from './types';
 import { useProductData } from './useProductData';
 import styles from './products.module.css';
@@ -21,7 +21,8 @@ function useFacts() {
       label: t('fact.state'),
       value: totals.error ? t('fact.errors', { count: totals.error }) : t('fact.noErrors'),
     };
-    if (code === 'bnpl') {
+    // Products without a separate offer step: just how many terminals work.
+    if (!hasOfferStep(code)) {
       return [
         {
           key: 'terminals',
@@ -56,8 +57,10 @@ function useFacts() {
   };
 }
 
+const MARKS: Record<ProductCode, string> = { bnpl: 'U', islamic: 'E', tezqr: 'Q' };
+
 export function ProductMark({ code }: { code: ProductCode }) {
-  return <span className={`${styles.mark} ${styles[code]}`}>{code === 'bnpl' ? 'U' : 'E'}</span>;
+  return <span className={`${styles.mark} ${styles[code]}`}>{MARKS[code]}</span>;
 }
 
 function ProductCard({ code }: { code: ProductCode }) {
@@ -65,7 +68,7 @@ function ProductCard({ code }: { code: ProductCode }) {
   const navigate = useNavigate();
   const facts = useFacts();
   const { summary, totals, loading } = useProductData(code);
-  const connected = code === 'bnpl' || (summary?.offerSigned && totals.connected > 0);
+  const connected = isConnected(code, summary, totals);
 
   return (
     <Card className={styles.card}>
@@ -109,7 +112,7 @@ export function ProductsPage() {
       <PageHeader title={t('title')} description={t('subtitle')} />
       <Row gutter={[16, 16]}>
         {PRODUCTS.map((code) => (
-          <Col key={code} xs={24} xl={12}>
+          <Col key={code} xs={24} xl={12} xxl={8}>
             <ProductCard code={code} />
           </Col>
         ))}

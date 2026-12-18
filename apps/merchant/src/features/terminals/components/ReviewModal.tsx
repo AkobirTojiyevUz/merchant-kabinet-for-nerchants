@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { MODAL_TABLE_SCROLL, Pill } from '@uzcard/ui';
 import { Alert, Descriptions, Flex, Modal, Skeleton, Table, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useProductInfo } from '@/features/products/api';
 import { useMerchantId } from '@/shared/session/useSession';
+import { isInstallment } from '@/shared/types/domain';
 import { terminalsApi } from '../api';
 import { useProductChange } from '../hooks';
 import { useOfferItem, useProductName } from '../labels';
@@ -27,14 +29,30 @@ export function ReviewModal({ request, onClose }: Props) {
     gcTime: 0,
   });
 
+  // TezQR has no offer: the server answers `offerRequired: null` and the step is left out.
   const offer = preview.data?.offerRequired;
-  const offerItem = offer && request ? offerLabel(request.product, offer.version) : undefined;
+  const offerItem =
+    offer && request && isInstallment(request.product)
+      ? offerLabel(request.product, offer.version)
+      : undefined;
   const change = useProductChange(offerItem);
+  const info = useProductInfo(request?.product);
 
   if (!request) return null;
 
   const eligible = preview.data?.rows.filter((r) => !r.skip) ?? [];
-  const terms = [3, ...(request.terms ?? [])].filter((v, i, all) => all.indexOf(v) === i).join(', ');
+  const join = (terms: number[]) => [...new Set(terms)].sort((a, b) => a - b).join(', ');
+  const conditions =
+    request.product === 'bnpl'
+      ? t('review.conditionsUzcard', {
+          pos: join(info?.posTerms ?? []),
+          qr: join(info?.qrTerms ?? []),
+          rate: preview.data?.ratePercent ?? info?.ratePercent ?? '',
+        })
+      : t('review.conditionsIslamic', {
+          terms: join([info?.defaultTerm ?? 0, ...(request.terms ?? [])].filter(Boolean)),
+          default: info?.defaultTerm ?? '',
+        });
 
   const submit = () =>
     change.mutate({ ...request, tids: eligible.map((r) => r.tid) }, { onSuccess: onClose });
@@ -89,7 +107,7 @@ export function ReviewModal({ request, onClose }: Props) {
             showHeader={false}
           />
 
-          {request.action === 'connect' && (
+          {request.action === 'connect' && isInstallment(request.product) && (
             <Descriptions
               size="small"
               column={1}
@@ -97,10 +115,7 @@ export function ReviewModal({ request, onClose }: Props) {
                 {
                   key: 'conditions',
                   label: t('review.conditions'),
-                  children:
-                    request.product === 'bnpl'
-                      ? t('review.conditionsUzcard', { rate: preview.data?.ratePercent ?? '' })
-                      : t('review.conditionsIslamic', { terms }),
+                  children: conditions,
                 },
                 ...(offerItem ? [{ key: 'offer', label: offerItem, children: t('review.offerOnce') }] : []),
               ]}

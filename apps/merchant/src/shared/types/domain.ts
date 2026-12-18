@@ -6,14 +6,24 @@
 /** ISO 8601, UTC. Shown in Tashkent time (`formatDate`). */
 export type ISODate = string;
 
-/** Catalogue codes (`GET /products`). Uzcard BNPL was `uzcard` before. */
-export type ProductCode = 'bnpl' | 'islamic';
-export const PRODUCTS: readonly ProductCode[] = ['bnpl', 'islamic'];
+/** Installment products: they have an offer, terms and sales. */
+export type InstallmentProduct = 'bnpl' | 'islamic';
+export const INSTALLMENT_PRODUCTS: readonly InstallmentProduct[] = ['bnpl', 'islamic'];
 
-export type OfferDocument = 'platform' | ProductCode;
-export const OFFER_DOCUMENTS: readonly OfferDocument[] = ['platform', ...PRODUCTS];
+/**
+ * Catalogue codes (`GET /products`), connected per terminal. TezQR is a plain QR payment:
+ * no offer, no terms, connected with the owner's signature only. Uzcard BNPL was `uzcard` before.
+ */
+export type ProductCode = InstallmentProduct | 'tezqr';
+export const PRODUCTS: readonly ProductCode[] = [...INSTALLMENT_PRODUCTS, 'tezqr'];
 
-export type InstallmentTerm = 3 | 6 | 12;
+export const isInstallment = (code: ProductCode): code is InstallmentProduct =>
+  (INSTALLMENT_PRODUCTS as readonly ProductCode[]).includes(code);
+
+export type OfferDocument = 'platform' | InstallmentProduct;
+export const OFFER_DOCUMENTS: readonly OfferDocument[] = ['platform', ...INSTALLMENT_PRODUCTS];
+
+export type InstallmentTerm = 3 | 6 | 9 | 12;
 
 /** Permission keys a merchant role can carry (owner has all + signing + staff). */
 export type Permission = 'profile' | 'branches' | 'termView' | 'termManage' | 'ops' | 'export';
@@ -62,8 +72,13 @@ export interface Me {
   memberships: Membership[];
 }
 
-/** `pending` — still within the signing period; `overdue` — the deadline passed. */
-export type OfferState = 'pending' | 'overdue';
+/**
+ * `signing` — still within the signing period; `expired` — the deadline passed (as in notifications).
+ * The endpoint text still says `pending`/`overdue`, so those are read the same way.
+ */
+export type OfferState = 'signing' | 'expired' | 'pending' | 'overdue';
+
+export const isOfferExpired = (state: OfferState) => state === 'expired' || state === 'overdue';
 
 /** Live state of the selected legal entity: drives banners, badges and onboarding. */
 export interface MerchantContext {

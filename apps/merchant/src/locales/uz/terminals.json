@@ -18,7 +18,8 @@
     "rejected": "Rad",
     "suspended": "To‘xtatilgan",
     "pending": "Kutilmoqda",
-    "none": "Mahsulotsiz"
+    "none": "Mahsulotsiz",
+    "unknown": "Holati noma’lum"
   },
   "columns": {
     "terminal": "Terminal",
@@ -30,7 +31,7 @@
   "openCard": "Terminal kartasini ochish",
   "empty": "Bunday shartlarga mos terminal yo‘q",
   "legend": {
-    "active": "muddatli to‘lovni qabul qiladi",
+    "active": "mahsulot ishlayapti",
     "error": "«Qayta urinish»ni bosing",
     "rejected": "protsessing yoki Uzcard rad etdi",
     "suspended": "oferta imzolanmagan yoki bloklangan",
@@ -91,8 +92,8 @@
       "not_connected": "mahsulot ulanmagan"
     },
     "conditions": "Shartlar",
-    "conditionsUzcard": "Kassada 3 oy · QR orqali 6 va 12 · {{rate}}%",
-    "conditionsIslamic": "{{terms}} oy · 3 oy standart",
+    "conditionsUzcard": "kassada {{pos}} oy · QR orqali {{qr}} oy · {{rate}}%",
+    "conditionsIslamic": "{{terms}} oy · {{default}} oy standart",
     "offerOnce": "Birinchi ulanishda bir marta imzolanadi",
     "noteConnect": "Protsessing javobidan so‘ng darhol amal qiladi. Egasi imzolaydi.",
     "noteDisable": "Mahsulot serviceId’lari terminallardan uziladi, shartnoma amalda qoladi.",
@@ -174,5 +175,9 @@
     "note": "Faqat kabinetda ko‘rinadi: ro‘yxatlar, operatsiyalar va bildirishnomalarda. Bo‘sh bo‘lsa — TID ko‘rsatiladi.",
     "saved": "Nom saqlandi: «{{name}}»",
     "cleared": "Nom o‘chirildi, TID ko‘rsatiladi"
+  },
+  "statesUnknown": {
+    "title": "Mahsulot holatlari vaqtincha noma’lum",
+    "text": "Ulanishlar xizmati javob bermadi. Ulash va qayta urinish vaqtincha o‘chirilgan, sahifa o‘zi yangilanadi."
   }
 }

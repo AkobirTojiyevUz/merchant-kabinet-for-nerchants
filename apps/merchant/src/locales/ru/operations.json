@@ -44,5 +44,10 @@
   "unavailable": {
     "title": "Операции временно не загружаются",
     "body": "Терминалы, продукты и документы работают как обычно. Попробуйте позже."
-  }
+  },
+  "net": "итого {{amount}}",
+  "refunds_one": "{{count}} возврат на {{amount}}",
+  "refunds_few": "{{count}} возврата на {{amount}}",
+  "refunds_many": "{{count}} возвратов на {{amount}}",
+  "refunds_other": "{{count}} возврата на {{amount}}"
 }

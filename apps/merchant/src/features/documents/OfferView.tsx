@@ -5,7 +5,7 @@ import { Alert, Button, Card, Col, Descriptions, Flex, Row, Typography } from 'a
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
-import type { OfferRecord } from '@/shared/types/entities';
+import { isSignable, type OfferRecord } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { documentQueries, documentUrls } from './api';
 import { downloadFile } from '@/shared/api';
@@ -15,7 +15,7 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
   const { t } = useTranslation(['documents', 'common']);
   const { access, membership } = useSession();
   const signing = useOfferSigning();
-  const signable = offer.state === 'awaiting' || offer.state === 'overdue';
+  const signable = isSignable(offer);
   const deadline = formatDate(offer.signDeadline);
   const deadlineLine =
     offer.state === 'signed'

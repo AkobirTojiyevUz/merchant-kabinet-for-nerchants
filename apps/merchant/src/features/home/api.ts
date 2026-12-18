@@ -1,26 +1,19 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
+import { UNKNOWN_POLL_MS } from '@/features/terminals/api';
 import { http, merchantPath } from '@/shared/api';
-import type { ProductCode } from '@/shared/types/domain';
-import type { Dashboard, DashboardPeriod, Overview, ProductAggregate, SeriesPoint } from './types';
+import type { InstallmentProduct } from '@/shared/types/domain';
+import type { Dashboard, DashboardPeriod, Overview, SeriesPoint } from './types';
 
 export interface DashboardFilters {
   period: DashboardPeriod;
-  product?: ProductCode;
+  product?: InstallmentProduct;
 }
 
-/** Dev still names the BNPL product `uzcard` in these two answers; the contract says `bnpl`. */
+/** Dev still names the BNPL series `uzcard` in the dashboard answer; the contract says `bnpl`. */
 type Legacy<T> = T & { uzcard?: T[keyof T] };
 
-const overview = (merchantId: string) =>
-  unwrap(
-    http.get<Omit<Overview, 'products'> & { products: Legacy<Record<ProductCode, ProductAggregate>> }>(
-      merchantPath(merchantId, '/overview'),
-    ),
-  ).then(({ products: { uzcard, ...products }, ...rest }) => ({
-    ...rest,
-    products: { ...products, bnpl: products.bnpl ?? uzcard ?? 'none' },
-  }));
+const overview = (merchantId: string) => unwrap(http.get<Overview>(merchantPath(merchantId, '/overview')));
 
 const dashboard = (merchantId: string, filters: DashboardFilters) =>
   unwrap(
@@ -38,6 +31,8 @@ export const homeQueries = {
     queryOptions({
       queryKey: ['overview', merchantId],
       queryFn: (): Promise<Overview> => overview(merchantId),
+      refetchInterval: (query) =>
+        query.state.data?.productStatesAvailable === false ? UNKNOWN_POLL_MS : false,
     }),
   dashboard: (merchantId: string, filters: DashboardFilters) =>
     queryOptions({

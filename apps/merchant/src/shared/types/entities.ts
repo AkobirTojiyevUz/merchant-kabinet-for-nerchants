@@ -33,11 +33,15 @@ export interface Terminal {
   address: string | null;
   mcc: string | null;
   branchId: string | null;
-  /** Every catalogue code; null — not connected. */
+  /**
+   * Every catalogue code; null — not connected. The whole field is null while
+   * integration-hub is down (`productStatesAvailable: false`): states are unknown.
+   */
   products: {
     bnpl: TerminalProduct | null;
     islamic: (TerminalProduct & { conditions: IslamicCondition[] }) | null;
-  };
+    tezqr: TerminalProduct | null;
+  } | null;
 }
 
 export type Weekday = 'weekdays' | 'saturday' | 'sunday';
@@ -94,6 +98,10 @@ export interface OfferRecord {
   docNumber: string | null;
   changes: { clause: string; title: string; text: string }[];
 }
+
+/** Only a version waiting for a signature can be signed; an archived one answers 409 `OFFER_NOT_SIGNABLE`. */
+export const isSignable = (offer: Pick<OfferRecord, 'state'>) =>
+  offer.state === 'awaiting' || offer.state === 'overdue';
 
 /** `new_terminals` and `logo_approved` are in the contract but not sent yet. */
 export type NotificationType =

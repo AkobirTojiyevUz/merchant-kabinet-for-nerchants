@@ -3,12 +3,19 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Operation } from './types';
 
+/** ISO 4217 numeric code of the sum. */
+const SUM = 860;
+
 /** Shared cell texts for operation rows (operations page, home «Последние продажи»). */
 export function useOperationFormat() {
   const { t } = useTranslation('common');
   return useMemo(
     () => ({
-      amount: (op: Operation) => formatTiyin(op.amount, t('currency')),
+      amount: (op: Operation) =>
+        formatTiyin(
+          op.amount,
+          op.currency === SUM ? t('currency') : (op.currencyCode ?? String(op.currency)),
+        ),
       // No product: a plain QR payment (TezQR) — not an installment, so no term either.
       product: (op: Operation) =>
         op.product

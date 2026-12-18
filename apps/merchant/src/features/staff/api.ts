@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
-import { http, merchantPath, numericId } from '@/shared/api';
+import { http, idempotent, merchantPath, numericId } from '@/shared/api';
 import { signedRequest, type SignedAction } from '@/shared/eds/api';
 import type { ISODate, Permission, SystemRole } from '@/shared/types/domain';
 
@@ -72,7 +72,10 @@ const p = merchantPath;
 
 export const staffApi = {
   members: (m: string) => unwrap(http.get<Member[]>(p(m, '/members'))),
-  invite: (m: string, input: MemberInput) => unwrap(http.post<Member>(p(m, '/invites'), toWire(input))),
+  invite: (m: string, input: MemberInput) =>
+    idempotent(`invite:${m}`, toWire(input), (config) =>
+      unwrap(http.post<Member>(p(m, '/invites'), toWire(input), config)),
+    ),
   update: (m: string, id: string, input: Omit<MemberInput, 'phone'>) =>
     unwrap(http.put<Member>(p(m, `/members/${id}`), toWire(input))),
   resend: (m: string, id: string) => unwrap(http.post<Member>(p(m, `/members/${id}/resend`))),

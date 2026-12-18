@@ -46,7 +46,8 @@
       "newTerminals": "Новые терминалы: {{count}}"
     },
     "allGood": "Всё в порядке",
-    "products": "Продукты"
+    "products": "Продукты",
+    "statesUnknown": "статусы временно неизвестны"
   },
   "sales": {
     "title": "Продажи в рассрочку",
@@ -63,7 +64,11 @@
     "count": "Продаж",
     "average": "Средний чек",
     "qrShare": "Оплаты по QR",
-    "qrNote": "остальное — картой на кассе"
+    "qrNote": "остальное — картой на кассе",
+    "refundNote_one": "{{count}} возврат на {{amount}} · чистыми {{net}}",
+    "refundNote_few": "{{count}} возврата на {{amount}} · чистыми {{net}}",
+    "refundNote_many": "{{count}} возвратов на {{amount}} · чистыми {{net}}",
+    "refundNote_other": "{{count}} возврата на {{amount}} · чистыми {{net}}"
   },
   "delta": {
     "percent": "{{value}}% к прошлому периоду",

@@ -114,7 +114,9 @@ export function LocationField({ value, onChange, address, onAddress, invalid, di
     }
   }, [map, value]);
 
-  useEffect(() => pinRef.current?.options.set('draggable', !disabled), [map, disabled]);
+  useEffect(() => {
+    pinRef.current?.options.set('draggable', !disabled);
+  }, [map, disabled]);
 
   return (
     <Flex vertical gap={10}>

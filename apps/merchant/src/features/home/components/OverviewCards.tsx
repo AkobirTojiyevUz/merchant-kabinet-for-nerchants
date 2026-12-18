@@ -32,8 +32,15 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       body: (
         <>
           <div className={styles.kpiValue}>
-            {t('kpi.terminalsValue', { active: terminals.active, total: terminals.total })}
+            {terminals.active === null
+              ? terminals.total
+              : t('kpi.terminalsValue', { active: terminals.active, total: terminals.total })}
           </div>
+          {terminals.active === null && (
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {t('kpi.statesUnknown')}
+            </Typography.Text>
+          )}
           {TERMINAL_HINTS.filter((h) => terminals[h.key]).map((h) => (
             <Typography.Text key={h.key} style={{ color: `var(--tone-${h.tone}-fg)`, fontSize: 13 }}>
               {t(`kpi.hint.${h.key}`, { count: terminals[h.key] })}
@@ -73,10 +80,11 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       title: t('kpi.products'),
       to: 'products',
       hidden: !access.isOwner,
-      body: PRODUCTS.map((p) => (
+      // Unknown states (integration-hub down): every product «unknown»; otherwise only those reported.
+      body: PRODUCTS.filter((p) => !overview.products || overview.products[p]).map((p) => (
         <Flex key={p} justify="space-between" align="center" gap={8}>
           <span>{t(`common:product.${p}`)}</span>
-          <StatusBadge group="productAggregate" value={overview.products[p]} />
+          <StatusBadge group="productAggregate" value={overview.products?.[p] ?? 'unknown'} />
         </Flex>
       )),
     },

@@ -4,7 +4,8 @@
   "back": "Mahsulotlar",
   "description": {
     "bnpl": "Xaridor bo‘lib-bo‘lib to‘laydi, siz to‘liq summani ertasi kuni ekvayer-bankdan olasiz.",
-    "islamic": "Etik mahsulotlar kartalari bo‘yicha foizsiz muddatli to‘lov. Shartlarni kassir terminalda tanlaydi."
+    "islamic": "Etik mahsulotlar kartalari bo‘yicha foizsiz muddatli to‘lov. Shartlarni kassir terminalda tanlaydi.",
+    "tezqr": "UZCARD ilovasida QR-kod orqali to‘lov — darhol, muddatli to‘lovsiz. Alohida oferta yo‘q."
   },
   "fact": {
     "terminals": "Terminallar",
@@ -22,7 +23,10 @@
   },
   "open": "Ochish",
   "connect": "Ulash",
-  "headline": "{{total}} ta terminaldan {{active}} tasi muddatli to‘lovni qabul qiladi",
+  "headline": {
+    "bnpl": "{{total}} ta terminaldan {{active}} tasi muddatli to‘lovni qabul qiladi",
+    "tezqr": "{{total}} ta terminaldan {{active}} tasi QR orqali to‘lov qabul qiladi"
+  },
   "addTerminals": "Terminallar qo‘shish",
   "allConnected": "Barcha mos terminallar allaqachon ulangan",
   "terms": {

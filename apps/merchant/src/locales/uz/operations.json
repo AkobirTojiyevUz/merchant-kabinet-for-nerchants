@@ -42,5 +42,8 @@
   "unavailable": {
     "title": "Operatsiyalar vaqtincha yuklanmayapti",
     "body": "Terminallar, mahsulotlar va hujjatlar odatdagidek ishlayapti. Keyinroq urinib ko‘ring."
-  }
+  },
+  "net": "sof {{amount}}",
+  "refunds_one": "{{count}} ta qaytarish, {{amount}}",
+  "refunds_other": "{{count}} ta qaytarish, {{amount}}"
 }

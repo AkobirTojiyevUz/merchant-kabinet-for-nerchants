@@ -4,7 +4,10 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode, type ProductStatus as Status } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
 import { useProductName, useReasonText } from '../labels';
-import { cellStatus, productOf } from '../status';
+import { cellStatus, productOf, statesKnown } from '../status';
+
+const islamicTerms = (terminal: Terminal, separator: string) =>
+  terminal.products?.islamic?.conditions.map((c) => c.term).join(separator);
 
 interface Props {
   terminal: Terminal;
@@ -19,7 +22,7 @@ export function ProductStatus({ terminal, product, withReason = true }: Props) {
   const reasonText = useReasonText();
   const state = productOf(terminal, product);
   const reason = withReason ? reasonText(state) : null;
-  const terms = terminal.products.islamic?.conditions.map((c) => c.term).join(', ');
+  const terms = islamicTerms(terminal, ', ');
 
   return (
     <Flex vertical gap={4} align="start">
@@ -56,6 +59,7 @@ export function ProductTags({ terminal }: { terminal: Terminal }) {
     return state ? [{ product, state }] : [];
   });
 
+  if (!statesKnown(terminal)) return <StatusBadge group="productStatus" value="unknown" />;
   if (!present.length) {
     return (
       <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -67,10 +71,7 @@ export function ProductTags({ terminal }: { terminal: Terminal }) {
   return (
     <Flex gap={6} wrap>
       {present.map(({ product, state }) => {
-        const terms =
-          product === 'islamic' && state.status === 'active'
-            ? terminal.products.islamic?.conditions.map((c) => c.term).join('/')
-            : null;
+        const terms = product === 'islamic' && state.status === 'active' ? islamicTerms(terminal, '/') : null;
         const label = [
           productName(product),
           terms ? t('tagTerms', { terms }) : null,

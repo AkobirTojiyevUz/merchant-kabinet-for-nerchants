@@ -1,4 +1,4 @@
-import { createHttp, createTokenStore, downloadFile as download, refreshSession } from '@uzcard/ui';
+import { ApiError, createHttp, createTokenStore, downloadFile as download, refreshSession } from '@uzcard/ui';
 import { env } from '@/config/env';
 
 export const tokens = createTokenStore('uzcard-merchant.token');
@@ -40,6 +40,37 @@ export const numericId = (id: string) => Number(id);
 /** Authenticated file download (offers, reports, materials, exports). */
 export const downloadFile = (url: string, fileName: string, params?: Record<string, unknown>) =>
   download(http, url, fileName, params);
+
+const pendingKeys = new Map<string, string>();
+
+/**
+ * Sends a create-type request with an `Idempotency-Key` that lives as long as the submission:
+ * re-sending the same body after a lost answer reuses the key, so the server returns the first
+ * result instead of a second branch or SMS. A changed body, a success or a definite refusal
+ * (4xx other than «still in progress») gets a new key.
+ */
+export async function idempotent<T>(
+  scope: string,
+  body: unknown,
+  send: (config: { headers: { 'Idempotency-Key': string } }) => Promise<T>,
+): Promise<T> {
+  const id = `${scope}:${JSON.stringify(body)}`;
+  const key = pendingKeys.get(id) ?? crypto.randomUUID();
+  pendingKeys.set(id, key);
+  try {
+    const result = await send({ headers: { 'Idempotency-Key': key } });
+    pendingKeys.delete(id);
+    return result;
+  } catch (error) {
+    const refused =
+      error instanceof ApiError &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      !error.is('IDEMPOTENCY_IN_PROGRESS');
+    if (refused) pendingKeys.delete(id);
+    throw error;
+  }
+}
 
 /** `/merchants/{id}/…` — every cabinet call is scoped to the selected legal entity. */
 export const merchantPath = (merchantId: string, path = '') => `/merchants/${merchantId}${path}`;

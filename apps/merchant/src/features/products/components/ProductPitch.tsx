@@ -3,6 +3,7 @@ import { Button, Card, Descriptions, Flex, Modal, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from '../products.module.css';
+import type { InstallmentProduct } from '@/shared/types/domain';
 import type { ProductInfo } from '../types';
 
 /** Full product terms, opened from the pitch card. */
@@ -78,8 +79,8 @@ function TermsDetails({ info }: { info: ProductInfo }) {
   );
 }
 
-/** Why the product is worth it: three key figures, details on demand. */
-export function ProductPitch({ info }: { info: ProductInfo }) {
+/** Why the installment product is worth it: three key figures, details on demand. */
+export function ProductPitch({ info }: { info: ProductInfo & { code: InstallmentProduct } }) {
   const { t } = useTranslation(['products', 'common']);
   const [open, setOpen] = useState(false);
   const highlights = [

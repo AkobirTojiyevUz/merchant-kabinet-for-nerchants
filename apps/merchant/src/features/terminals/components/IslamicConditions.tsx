@@ -6,7 +6,7 @@ import type { InstallmentTerm } from '@/shared/types/domain';
 import type { IslamicCondition } from '@/shared/types/entities';
 import { useConditionChange } from '../hooks';
 import { useTermLabel } from '../labels';
-import { ISLAMIC_TERMS } from '../status';
+import { useProductInfo } from '@/features/products/api';
 
 interface Props {
   tid: string;
@@ -21,7 +21,8 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
   const change = useConditionChange(tid, (term) => termLabel(term as InstallmentTerm));
   const [toAdd, setToAdd] = useState<InstallmentTerm>();
 
-  const free = ISLAMIC_TERMS.filter((term) => !conditions.some((c) => c.term === term));
+  const info = useProductInfo('islamic');
+  const free = (info?.terms ?? []).filter((term) => !conditions.some((c) => c.term === term));
 
   return (
     <Flex vertical gap={12}>

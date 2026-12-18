@@ -16,12 +16,23 @@ export interface ChecklistItem {
 export type AttentionKind =
   'blocked' | 'terminalErrors' | 'suspended' | 'offer' | 'unpublishedBranches' | 'newTerminals';
 
-/** Cabinet state that does not depend on the operations service. */
+/**
+ * Cabinet state that does not depend on the operations service. While integration-hub is down
+ * (`productStatesAvailable: false`) the state-dependent counts and `products` are null.
+ */
 export interface Overview {
-  terminals: { total: number; active: number; error: number; rejected: number; suspended: number };
+  terminals: {
+    total: number;
+    active: number | null;
+    error: number | null;
+    rejected: number | null;
+    suspended: number | null;
+  };
   branches: number;
   newTerminals: number;
-  products: Record<ProductCode, ProductAggregate>;
+  /** Only the products the server reports (TezQR is not in it yet). */
+  products: Partial<Record<ProductCode, ProductAggregate>> | null;
+  productStatesAvailable: boolean;
   /** Open issues by kind, only those with a non-zero count. */
   attention: { kind: AttentionKind; count: number }[];
   checklist: ChecklistItem[];
@@ -49,7 +60,16 @@ export interface SeriesPoint {
 export interface Dashboard {
   dataAsOf: ISODate;
   granularity: 'day' | 'week';
-  kpis: { turnover: Metric; count: Metric; average: Metric; qrShare: Metric };
+  /** Sum sales only; `netAmount` = turnover − refundAmount and may be negative. */
+  kpis: {
+    turnover: Metric;
+    count: Metric;
+    average: Metric;
+    qrShare: Metric;
+    refundCount: Metric;
+    refundAmount: Metric;
+    netAmount: Metric;
+  };
   series: SeriesPoint[];
   /** `amount` in tiyin. */
   branches: { branchId: string | null; label: string; amount: number; share: number }[];

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
 import { useRetry, useTerminalRights } from '../hooks';
-import { isMccRejected, productOf } from '../status';
+import { isMccRejected, productOf, statesKnown } from '../status';
 import type { ChangeRequest } from '../types';
 
 interface Props {
@@ -23,6 +23,7 @@ export function ProductActions({ terminal, product, onReview, size = 'small' }: 
   const state = productOf(terminal, product);
   const request = (action: ChangeRequest['action']) => onReview({ action, product, tids: [terminal.tid] });
 
+  if (!statesKnown(terminal)) return null;
   if (state?.status === 'error') return <RetryButton terminal={terminal} product={product} size={size} />;
   if (!rights.change || isMccRejected(terminal)) return null;
   if (!state) {

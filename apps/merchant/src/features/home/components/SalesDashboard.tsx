@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OpsUnavailable } from '@/features/operations/OpsUnavailable';
 import { useMerchantId } from '@/shared/session/useSession';
-import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
+import { INSTALLMENT_PRODUCTS, type InstallmentProduct } from '@/shared/types/domain';
 import { useComingSoonPreview } from '@/shared/ui/comingSoonPreview';
 import { homeQueries } from '../api';
 import { DASHBOARD_PERIODS, type Dashboard, type DashboardPeriod, type Metric } from '../types';
@@ -26,7 +26,8 @@ import { RecentSales } from './RecentSales';
 import { TurnoverChart } from './TurnoverChart';
 import styles from '../Home.module.css';
 
-type KpiKey = keyof Dashboard['kpis'];
+/** Tiles of the KPI row; refunds and net turnover go into the turnover tile's note. */
+type KpiKey = keyof Pick<Dashboard['kpis'], 'turnover' | 'count' | 'average' | 'qrShare'>;
 
 /** Cards in one row stretch to the same height; their body takes the free space. */
 const FILL = {
@@ -83,7 +84,7 @@ export function SalesDashboard() {
   const { t } = useTranslation(['home', 'common', 'ui']);
   const merchantId = useMerchantId();
   const [period, setPeriod] = useState<DashboardPeriod>(30);
-  const [product, setProduct] = useState<ProductCode | ''>('');
+  const [product, setProduct] = useState<InstallmentProduct | ''>('');
   const [asTable, setAsTable] = useState(false);
   const preview = useComingSoonPreview();
   const query = useQuery({
@@ -109,7 +110,7 @@ export function SalesDashboard() {
         style={{ width: 210 }}
         options={[
           { value: '', label: t('sales.allProducts') },
-          ...PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
+          ...INSTALLMENT_PRODUCTS.map((p) => ({ value: p, label: t(`common:product.${p}`) })),
         ]}
       />
     </Flex>
@@ -145,10 +146,22 @@ export function SalesDashboard() {
     );
   }
 
+  const money = (tiyin: number) => `${formatCompact(tiyinToSum(tiyin))} ${currency}`;
+  const refunds = data.kpis.refundCount.value;
   const kpis: { key: KpiKey; value: string; points?: boolean; note?: string }[] = [
-    { key: 'turnover', value: `${formatCompact(tiyinToSum(data.kpis.turnover.value))} ${currency}` },
+    {
+      key: 'turnover',
+      value: money(data.kpis.turnover.value),
+      note: refunds
+        ? t('kpis.refundNote', {
+            count: refunds,
+            amount: money(data.kpis.refundAmount.value),
+            net: money(data.kpis.netAmount.value),
+          })
+        : undefined,
+    },
     { key: 'count', value: formatNumber(data.kpis.count.value) },
-    { key: 'average', value: `${formatCompact(tiyinToSum(data.kpis.average.value))} ${currency}` },
+    { key: 'average', value: money(data.kpis.average.value) },
     { key: 'qrShare', value: `${data.kpis.qrShare.value}%`, points: true, note: t('kpis.qrNote') },
   ];
   const topBranch = Math.max(...data.branches.map((b) => b.amount), 1);

@@ -1,7 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
-import { http, merchantPath, numericId } from '@/shared/api';
-import type { ProductStatus } from '@/shared/types/domain';
+import { http, idempotent, merchantPath, numericId } from '@/shared/api';
 import type { Branch, BranchPhoto } from '@/shared/types/entities';
 import type {
   BranchFilter,
@@ -18,7 +17,10 @@ export const branchesApi = {
   list: (m: string, params: { q?: string; filter: BranchFilter }) =>
     unwrap(http.get<BranchList>(path(m, '/branches'), { params })),
   get: (m: string, id: string) => unwrap(http.get<Branch>(path(m, `/branches/${id}`))),
-  create: (m: string, input: BranchInput) => unwrap(http.post<Branch>(path(m, '/branches'), input)),
+  create: (m: string, input: BranchInput) =>
+    idempotent(`branch:${m}`, input, (config) =>
+      unwrap(http.post<Branch>(path(m, '/branches'), input, config)),
+    ),
   update: (m: string, id: string, input: BranchInput) =>
     unwrap(http.put<Branch>(path(m, `/branches/${id}`), input)),
   archive: (m: string, id: string, moveTerminalsTo: string | null) =>
@@ -42,13 +44,7 @@ export const branchesApi = {
   reorderPhotos: (m: string, id: string, ids: string[]) =>
     unwrap(http.put<BranchPhoto[]>(path(m, `/branches/${id}/photos/order`), { ids: ids.map(numericId) })),
 
-  terminals: (m: string) =>
-    unwrap(
-      http.get<(TerminalOption & { uzcard?: ProductStatus | null })[]>(path(m, '/branch-terminals')),
-    ).then(
-      // Dev still names the BNPL status `uzcard`.
-      (rows) => rows.map(({ uzcard, ...row }) => ({ ...row, bnpl: row.bnpl ?? uzcard ?? null })),
-    ),
+  terminals: (m: string) => unwrap(http.get<TerminalOption[]>(path(m, '/branch-terminals'))),
 
   reverseGeocode: (point: { lat: number; lng: number }) =>
     unwrap(http.get<ReverseGeocode>('/geo/reverse', { params: point })),
@@ -59,7 +55,15 @@ export const branchesApi = {
     return unwrap(http.post<ImportReport>(path(m, '/branches/import'), form));
   },
   applyImport: (m: string, id: string) =>
-    unwrap(http.post<{ applied: number; skipped: number }>(path(m, `/branch-imports/${id}/apply`))),
+    idempotent(`import:${m}`, id, (config) =>
+      unwrap(
+        http.post<{ applied: number; skipped: number }>(
+          path(m, `/branch-imports/${id}/apply`),
+          undefined,
+          config,
+        ),
+      ),
+    ),
 };
 
 export const branchKeys = {
