@@ -40,7 +40,7 @@ import { PublicationChecklist } from './components/PublicationChecklist';
 import { TerminalsField } from './components/TerminalsField';
 import { emptyHours, hoursValid } from './hours';
 import type { BranchInput, TerminalOption } from './types';
-import { CITIES, districtsOf, useBranchLabels } from './useBranchLabels';
+import { CITIES, districtsOf, placeFromAddress, useBranchLabels, type PinPlace } from './useBranchLabels';
 import styles from './BranchFormPage.module.css';
 
 /** «Отсутствует» switches are form-only: the server stores an absent phone or description as null. */
@@ -143,6 +143,8 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   const draft = useDraftDefaults(options);
   const [form] = Form.useForm<BranchFormValues>();
   const [pinMissing, setPinMissing] = useState(false);
+  /** Where the map pin is, by the geocoder: picks the city and district, then warns when they differ. */
+  const [pinPlace, setPinPlace] = useState<PinPlace | null>(null);
   const values = Form.useWatch([], form) as BranchFormValues | undefined;
   const initial = branch ? toValues(branch) : draft;
   const firstRun = params.get('preselect') === 'unbound';
@@ -178,6 +180,43 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   };
 
   const watched = values ?? initial;
+
+  const onPlace = (address: string, picked: boolean) => {
+    const place = placeFromAddress(address);
+    setPinPlace(place);
+    if (!picked || !place.city) return;
+    const current = form.getFieldsValue(['city', 'district']) as Pick<BranchFormValues, 'city' | 'district'>;
+    // a district the address does not name stays as chosen, unless the city itself changed
+    form.setFieldsValue({
+      city: place.city,
+      district: place.district ?? (current.city === place.city ? current.district : null),
+    });
+  };
+
+  const cityMismatch = !!pinPlace?.city && !!watched.city && watched.city !== pinPlace.city;
+  const districtMismatch =
+    !cityMismatch && !!pinPlace?.district && !!watched.district && watched.district !== pinPlace.district;
+  const mismatchHelp = (field: 'city' | 'district') => {
+    if (!pinPlace) return undefined;
+    const name =
+      field === 'city' ? labels.city(pinPlace.city) : labels.district(pinPlace.city, pinPlace.district ?? '');
+    return (
+      <span>
+        {t(`form.${field}Mismatch`, { name })}{' '}
+        <Typography.Link
+          onClick={() =>
+            form.setFieldsValue(
+              field === 'city'
+                ? { city: pinPlace.city, district: pinPlace.district }
+                : { district: pinPlace.district },
+            )
+          }
+        >
+          {t('form.usePinPlace')}
+        </Typography.Link>
+      </span>
+    );
+  };
   const currentTerminals = branch
     ? [...branch.terminalIds, ...(watched.terminalIds ?? [])]
     : (watched.terminalIds ?? []);
@@ -227,7 +266,11 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
           if (first) feedback.error(first);
         }}
         onValuesChange={(changed: Partial<BranchFormValues>) => {
-          if ('location' in changed) setPinMissing(false);
+          if ('location' in changed) {
+            setPinMissing(false);
+            // the moved pin is resolved again; typed coordinates or a removed pin leave nothing to compare
+            setPinPlace(null);
+          }
           if ('city' in changed) form.setFieldValue('district', null);
         }}
       >
@@ -254,7 +297,12 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={12}>
-                    <Form.Item name="city" label={t('form.city')}>
+                    <Form.Item
+                      name="city"
+                      label={t('form.city')}
+                      validateStatus={cityMismatch ? 'warning' : undefined}
+                      help={cityMismatch ? mismatchHelp('city') : undefined}
+                    >
                       <Select
                         placeholder={t('form.cityPlaceholder')}
                         options={CITIES.map((c) => ({ value: c.value, label: t(`city.${c.key}`) }))}
@@ -262,7 +310,12 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     </Form.Item>
                   </Col>
                   <Col xs={24} md={12}>
-                    <Form.Item name="district" label={t('form.district')}>
+                    <Form.Item
+                      name="district"
+                      label={t('form.district')}
+                      validateStatus={districtMismatch ? 'warning' : undefined}
+                      help={districtMismatch ? mismatchHelp('district') : undefined}
+                    >
                       <Select
                         allowClear
                         disabled={!watched.city}
@@ -282,6 +335,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                   <LocationField
                     address={watched.address ?? ''}
                     onAddress={(address) => form.setFieldsValue({ address })}
+                    onPlace={onPlace}
                     invalid={pinMissing}
                   />
                 </Form.Item>

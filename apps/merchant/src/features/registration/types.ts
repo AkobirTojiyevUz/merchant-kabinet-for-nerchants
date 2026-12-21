@@ -2,11 +2,11 @@ import type { ISODate } from '@/shared/types/domain';
 
 /**
  * Registration path decided by the server from the INN in the key:
- * plain sign-up, prepared by an Uzcard manager, existing Islamic installment client
- * (signature only), or no terminals at the acquirer yet (an operator checks the application).
- * An INN already on the platform is refused at start (`onboarding.MERCHANT_EXISTS`).
+ * plain sign-up, prepared by an Uzcard manager, or no terminals at the acquirer yet
+ * (an operator checks the application). An INN already on the platform is refused at start
+ * (`onboarding.MERCHANT_EXISTS`). The Islamic-client path is off until its official source is connected.
  */
-export type RegistrationKind = 'new' | 'agent' | 'islamic' | 'noTerminals';
+export type RegistrationKind = 'new' | 'agent' | 'noTerminals';
 
 /**
  * `review` — with an operator (no MID or terminal found); `rejected` comes with `rejectReason`.
@@ -72,7 +72,7 @@ export interface RegistrationSession {
 }
 
 /** Tags the server attaches to keys it recognises (shown next to the certificate). */
-export type KeyTag = 'agent' | 'islamic';
+export type KeyTag = 'agent';
 
 export interface Tariff {
   ratePercent: number;

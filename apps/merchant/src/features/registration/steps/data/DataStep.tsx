@@ -1,6 +1,6 @@
 import { CheckCircleFilled } from '@ant-design/icons';
 import { formatInn, formatPhone, Pill } from '@uzcard/ui';
-import { Alert, Card, Flex, Form, Typography } from 'antd';
+import { Card, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AgentBanner } from '../../components/AgentBanner';
@@ -50,7 +50,7 @@ interface Props {
   onRegistered: (registered: Registered) => void;
 }
 
-/** «Заполните данные» — one form for new, manager-prepared, Islamic-client and no-terminal registrations. */
+/** «Заполните данные» — one form for new, manager-prepared and no-terminal registrations. */
 export function DataStep({ session, onRegistered }: Props) {
   const { t } = useTranslation(['registration', 'common']);
   const [form] = Form.useForm<RegistrationForm>();
@@ -62,7 +62,6 @@ export function DataStep({ session, onRegistered }: Props) {
   const name = useAvailability('name', values.name ?? '', (values.name?.trim().length ?? 0) >= 2);
   const login = useAvailability('login', values.login ?? '', LOGIN_PATTERN.test(values.login ?? ''));
   const state = readiness(values, {
-    kind: session.kind,
     nameAvailable: name.available,
     loginAvailable: login.available,
     phoneVerified,
@@ -107,14 +106,6 @@ export function DataStep({ session, onRegistered }: Props) {
           </div>
 
           {session.agent && <AgentBanner agent={session.agent} />}
-          {session.kind === 'islamic' && (
-            <Alert
-              type="success"
-              showIcon
-              title={t('islamic.title')}
-              description={t('islamic.text', { org: session.legalName })}
-            />
-          )}
           {noTerminals && (
             <div className={styles.row}>
               <span className="muted">{t('noTerminals.acquirers')}</span>

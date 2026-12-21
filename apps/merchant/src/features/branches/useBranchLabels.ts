@@ -6,10 +6,15 @@ import { hoursLines, WEEKDAYS, type DayLabel } from './hours';
 
 /** City reference values as the backend stores them, with their translation keys. */
 export const CITIES = [
-  { value: 'Ташкент', key: 'tashkent' },
-  { value: 'Самарканд', key: 'samarkand' },
-  { value: 'Бухара', key: 'bukhara' },
-  { value: 'Наманган', key: 'namangan' },
+  // «Ташкентская область» / «Toshkent viloyati» is another place than the city
+  {
+    value: 'Ташкент',
+    key: 'tashkent',
+    match: /ташкент(?!ск)|тошкент(?! вилоят)|toshkent(?! viloyat)|tashkent(?! region)/i,
+  },
+  { value: 'Самарканд', key: 'samarkand', match: /самарканд|самарқанд|samarqand|samarkand/i },
+  { value: 'Бухара', key: 'bukhara', match: /бухар|бухоро|buxoro|bukhara/i },
+  { value: 'Наманган', key: 'namangan', match: /наманган|namangan/i },
 ] as const;
 
 const TASHKENT_DISTRICTS = [
@@ -34,6 +39,40 @@ type DistrictKey = (typeof TASHKENT_DISTRICTS)[number] | (typeof REGIONAL_DISTRI
 
 export const districtsOf = (city: string | null): readonly DistrictKey[] =>
   !city ? [] : city === CITIES[0].value ? TASHKENT_DISTRICTS : REGIONAL_DISTRICTS;
+
+/** How a Tashkent district is written in a geocoder address: Russian, Uzbek Cyrillic and Latin. */
+const DISTRICT_NAMES: Record<(typeof TASHKENT_DISTRICTS)[number], RegExp> = {
+  almazar: /алмазар|олмазор|olmazor|almazar/i,
+  bektemir: /бектемир|bektemir/i,
+  mirabad: /мирабад|миробод|mirobod|mirabad/i,
+  mirzo_ulugbek: /улугбек|улуғбек|ulug.?bek/i,
+  sergeli: /сергел|sergel/i,
+  uchtepa: /учтеп|uchtep/i,
+  chilanzar: /чиланзар|чилонзор|chilonzor|chilanzar/i,
+  shaykhantakhur: /шайхант|шайхонт|shayxont|shaykhant/i,
+  yunusabad: /юнусабад|юнусобод|yunusobod|yunusabad/i,
+  yakkasaray: /яккасара|яккасаро|yakkasaro|yakkasara/i,
+  yashnabad: /яшнабад|яшнобод|yashnobod|yashnabad/i,
+  yangihayot: /янгихаёт|янгиҳаёт|yangihayot|yangixayot/i,
+};
+
+export interface PinPlace {
+  /** A `CITIES` value, or null when the address names none of them. */
+  city: string | null;
+  /** Only for Tashkent, where the address names the district. */
+  district: DistrictKey | null;
+}
+
+/** City and district read from the address the map pin resolved to. */
+export function placeFromAddress(address: string): PinPlace {
+  const city = CITIES.find((c) => c.match.test(address))?.value ?? null;
+  if (city !== CITIES[0].value) return { city, district: null };
+  // the part that says «район» / «tumani» first: a street may carry another district's name
+  const parts = address.split(',');
+  const districtPart = parts.find((part) => /район|tuman|туман/i.test(part));
+  const find = (text: string) => TASHKENT_DISTRICTS.find((key) => DISTRICT_NAMES[key].test(text)) ?? null;
+  return { city, district: (districtPart ? find(districtPart) : null) ?? find(address) };
+}
 
 export function useBranchLabels() {
   const { t } = useTranslation('branches');

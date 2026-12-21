@@ -15,6 +15,11 @@ export interface Certificate {
 export type EdsErrorCode =
   /** E-IMZO is not installed or not running. */
   | 'not_installed'
+  /**
+   * The browser does not let this site reach programs on this computer (Chrome's local network access),
+   * so E-IMZO may be running and still out of reach.
+   */
+  | 'blocked'
   /** E-IMZO is older than the API this app relies on. */
   | 'outdated'
   /** E-IMZO refused the site's API-KEY (wrong domain or key). */

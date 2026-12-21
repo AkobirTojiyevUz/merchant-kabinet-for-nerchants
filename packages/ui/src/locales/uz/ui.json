@@ -70,16 +70,27 @@
   "errorPage": {
     "notFound": "Sahifa topilmadi",
     "forbidden": "Rolingizga bu bo‘limga kirish ruxsat etilmagan",
-    "home": "Bosh sahifaga"
+    "home": "Bosh sahifaga",
+    "updated": "Dastur yangilandi",
+    "updatedHint": "Yangi versiya yuklanmoqda… Sahifa o‘zi yangilanmasa, tugmani bosing.",
+    "reload": "Sahifani yangilash"
   },
   "category": {
-    "risk": { "low": "Past", "medium": "O‘rta", "high": "Yuqori" },
+    "risk": {
+      "low": "Past",
+      "medium": "O‘rta",
+      "high": "Yuqori"
+    },
     "acceptance": {
       "allowed": "Ruxsat etilgan",
       "review": "Tekshiruv talab qilinadi",
       "forbidden": "Taqiqlangan"
     },
-    "installment": { "full": "12 oygacha", "short": "Qisqa", "none": "Mavjud emas" },
+    "installment": {
+      "full": "12 oygacha",
+      "short": "Qisqa",
+      "none": "Mavjud emas"
+    },
     "hint": {
       "review": "Ulanishda qo‘shimcha hujjatlarni tekshiramiz: litsenziya yoki biznes-model tavsifi.",
       "forbidden": "Bu subkategoriya uchun to‘lov qabul qilish taqiqlangan.",

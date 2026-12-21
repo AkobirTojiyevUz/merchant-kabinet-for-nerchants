@@ -1,12 +1,11 @@
 import { checkPassword, isCompletePhone } from '@uzcard/ui';
-import type { RegistrationForm, RegistrationKind } from '../types';
+import type { RegistrationForm } from '../types';
 import { EMAIL_PATTERN, LOGIN_PATTERN } from './names';
 
 export type MissingField = 'name' | 'brand' | 'category' | 'phone' | 'email' | 'credentials';
 export type Blocker = 'missing' | 'phone' | 'offers';
 
 interface Checks {
-  kind: RegistrationKind;
   nameAvailable: boolean | undefined;
   loginAvailable: boolean | undefined;
   phoneVerified: boolean;
@@ -16,7 +15,7 @@ interface Checks {
 
 /** What is still missing before «Зарегистрироваться» unlocks, in the order the hint reports it. */
 export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
-  const needsForm = !checks.finishOnly && checks.kind !== 'islamic';
+  const needsForm = !checks.finishOnly;
   const name = values.name?.trim() ?? '';
   const credentials =
     LOGIN_PATTERN.test(values.login ?? '') &&

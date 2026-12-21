@@ -77,6 +77,7 @@ export { Checklist, PasswordChecklist, type ChecklistItem } from './components/C
 export { ConfirmButton } from './components/ConfirmButton';
 export { EventTimeline, type TimelineEvent } from './components/EventTimeline';
 export { ErrorScreen } from './components/ErrorScreen';
+export { installStaleBuildReload, isStaleBuildError } from './lib/staleBuild';
 export { FileField } from './components/FileField';
 export { LanguageSwitch } from './components/LanguageSwitch';
 export { ThemeSwitch } from './components/ThemeSwitch';

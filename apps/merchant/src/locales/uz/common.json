@@ -164,6 +164,7 @@
     "wrongPassword": "ERI kaliti paroli noto‘g‘ri",
     "failed": "Imzolab bo‘lmadi. Kalitni tekshirib, qaytadan urinib ko‘ring.",
     "notInstalled": "E-IMZO topilmadi. E-IMZO’ni o‘rnating yoki ishga tushiring va sahifani yangilang.",
+    "blocked": "Brauzer saytni shu kompyuterdagi E-IMZO’ga ulamayapti. Sayt manzili chapidagi belgini bosing → «Sayt sozlamalari» → «Shu qurilmadagi ilovalar» → «Ruxsat berish», so‘ng sahifani yangilang.",
     "outdated": "E-IMZO’ning eski versiyasi o‘rnatilgan. Yangisini e-imzo.soliq.uz saytidan yuklab oling va sahifani yangilang.",
     "apiKey": "E-IMZO bu sayt bilan ishlashga ruxsat bermadi. E-IMZO’ni yangilang yoki qo‘llab-quvvatlashga murojaat qiling.",
     "noResponse": "E-IMZO javob bermayapti. E-IMZO oynasi javobingizni kutmayaptimi, tekshiring (u brauzer orqasida bo‘lishi mumkin) yoki E-IMZO’ni qayta ishga tushiring.",

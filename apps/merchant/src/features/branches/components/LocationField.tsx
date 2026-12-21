@@ -23,12 +23,14 @@ interface Props {
   /** Address currently typed in the form: an empty one is filled from the pin, a typed one is only suggested. */
   address: string;
   onAddress: (address: string) => void;
+  /** The address the pin resolved to: `picked` when the merchant just put the pin, false for a saved one. */
+  onPlace?: (address: string, picked: boolean) => void;
   invalid?: boolean;
   disabled?: boolean;
 }
 
 /** Map first: the pin is the source of the address, the merchant then adds the house or a landmark. */
-export function LocationField({ value, onChange, address, onAddress, invalid, disabled }: Props) {
+export function LocationField({ value, onChange, address, onAddress, onPlace, invalid, disabled }: Props) {
   const { t, i18n } = useTranslation('branches');
   const [nearby, setNearby] = useState<string | null>(null);
   const [map, setMap] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -42,6 +44,7 @@ export function LocationField({ value, onChange, address, onAddress, invalid, di
     try {
       const found = await branchesApi.reverseGeocode(point);
       if (!found.address) return;
+      onPlace?.(found.address, true);
       const typed = address.trim();
       if (!typed) onAddress(found.address);
       else if (found.address !== typed) setNearby(found.address);
@@ -93,6 +96,23 @@ export function LocationField({ value, onChange, address, onAddress, invalid, di
       mapRef.current?.destroy();
       mapRef.current = null;
       pinRef.current = null;
+    };
+  }, []);
+
+  // a saved pin: resolve it once so the form can compare it with the chosen district
+  const placeSaved = useEffectEvent((address: string) => onPlace?.(address, false));
+  useEffect(() => {
+    const { start } = mapSetup();
+    if (!start) return;
+    let cancelled = false;
+    branchesApi
+      .reverseGeocode(start)
+      .then((found) => !cancelled && found.address && placeSaved(found.address))
+      .catch(() => {
+        // no comparison then; the form still saves
+      });
+    return () => {
+      cancelled = true;
     };
   }, []);
 

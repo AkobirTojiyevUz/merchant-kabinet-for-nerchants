@@ -19,7 +19,7 @@ import type { AgentContext, KeyTag } from '../types';
 import styles from '../registration.module.css';
 
 const NEEDS = ['key', 'contacts', 'requisites'] as const;
-const TROUBLES = ['noEimzo', 'noKey', 'expired'] as const;
+const TROUBLES = ['noEimzo', 'blocked', 'noKey', 'expired'] as const;
 
 function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | undefined }) {
   const { t } = useTranslation(['registration', 'common']);

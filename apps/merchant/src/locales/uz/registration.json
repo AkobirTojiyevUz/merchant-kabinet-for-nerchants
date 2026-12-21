@@ -71,8 +71,7 @@
     "choose": "Tashkilotning ERI kalitini tanlang",
     "pinfl": "JShShIR {{pinfl}}",
     "tag": {
-      "agent": "Menejer tayyorlagan",
-      "islamic": "Etik muddatli to‘lov mijozi"
+      "agent": "Menejer tayyorlagan"
     },
     "expiredWarning": "Kalitlardan birining sertifikati muddati tugagan. Uni ERI ro‘yxatga olish markazida uzaytiring — kiritilgan ma’lumotlar saqlanadi.",
     "renew": "Qanday uzaytiriladi",
@@ -96,6 +95,10 @@
       "noEimzo": {
         "title": "E-IMZO topilmadi",
         "text": "E-IMZO’ni o‘rnating va sahifani yangilang."
+      },
+      "blocked": {
+        "title": "Brauzer E-IMZO’ga ulamayapti",
+        "text": "Manzil chapidagi belgi → «Sayt sozlamalari» → «Shu qurilmadagi ilovalar» → «Ruxsat berish»."
       },
       "noKey": {
         "title": "Kalit topilmadi",
@@ -258,10 +261,6 @@
     "branches_one": "Menejer {{count}} ta filial qo‘shdi",
     "branches_other": "Menejer {{count}} ta filial qo‘shdi",
     "branchesHint": "Manzillar, ish vaqti, xaritadagi nuqtalar va terminallar — ro‘yxatdan o‘tgach tuzatish mumkin"
-  },
-  "islamic": {
-    "title": "Siz UZCARD bilan allaqachon ishlaysiz",
-    "text": "{{org}} etik muddatli to‘lovga allaqachon ulangan. Rekvizitlar va terminallar bizda bor — qayta ro‘yxatdan o‘tish shart emas, faqat imzo qoldi."
   },
   "noTerminals": {
     "title": "STIR {{inn}} bo‘yicha terminallar topilmadi",

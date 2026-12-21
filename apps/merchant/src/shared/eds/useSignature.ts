@@ -50,6 +50,8 @@ export function edsErrorKey(error: unknown) {
   switch (error.code) {
     case 'not_installed':
       return 'eds.notInstalled';
+    case 'blocked':
+      return 'eds.blocked';
     case 'outdated':
       return 'eds.outdated';
     case 'api_key':

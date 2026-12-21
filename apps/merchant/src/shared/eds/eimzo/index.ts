@@ -49,8 +49,34 @@ const keySessions = new Map<string, { keyId: string; loadedAt: number }>();
 
 let ready: Promise<void> | null = null;
 
+/**
+ * Chrome lets a site on the internet open a socket to 127.0.0.1 only after the user allows it
+ * (local network access). Names differ between versions; an unknown name throws and is skipped.
+ */
+async function localAccessState(): Promise<PermissionState | null> {
+  for (const name of ['loopback-network', 'local-network-access', 'local-network']) {
+    try {
+      return (await navigator.permissions.query({ name } as unknown as PermissionDescriptor)).state;
+    } catch {
+      // this browser does not know the permission by that name
+    }
+  }
+  return null;
+}
+
+async function version() {
+  try {
+    return await capiws.version();
+  } catch (e) {
+    // a refused socket looks like a missing E-IMZO; tell the two apart when the browser itself said no
+    if (e instanceof CapiwsConnectionError && (await localAccessState()) === 'denied')
+      throw new EdsError('blocked', e.message);
+    throw e;
+  }
+}
+
 async function connect() {
-  const { major, minor } = await capiws.version();
+  const { major, minor } = await version();
   const installed = Number(major) * 100 + Number(minor);
   if (!installed || installed < MIN_VERSION.major * 100 + MIN_VERSION.minor) throw new EdsError('outdated');
 
@@ -81,6 +107,8 @@ function toEdsError(e: unknown): EdsError {
   if (e instanceof CapiwsCallError) {
     // a wrong PFX password surfaces as a failed decryption of the private key
     if (e.reason.includes('BadPaddingException')) return new EdsError('wrong_password', e.reason);
+    // E-IMZO v6 checks the site's API-KEY on the first real call: «API-key для домена … недействителен»
+    if (/api-?key/i.test(e.reason)) return new EdsError('api_key', e.reason);
     return new EdsError('failed', e.reason);
   }
   return new EdsError('failed', e instanceof Error ? e.message : String(e));
@@ -180,7 +208,11 @@ const createPkcs7 = (keyId: string, data64: string) =>
     .call<CapiwsAnswer & { pkcs7_64: string }>('pkcs7', 'create_pkcs7', [data64, keyId, 'no'])
     .then((answer) => answer.pkcs7_64);
 
-async function sign(certificateId: string, data: string, encoding: 'text' | 'base64' = 'text'): Promise<string> {
+async function sign(
+  certificateId: string,
+  data: string,
+  encoding: 'text' | 'base64' = 'text',
+): Promise<string> {
   await ensureReady();
   const data64 = encoding === 'base64' ? data : utf8ToBase64(data);
   try {

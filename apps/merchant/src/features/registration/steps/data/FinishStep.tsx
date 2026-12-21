@@ -25,7 +25,6 @@ export function FinishStep({ session, onRegistered }: Props) {
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const login = useAvailability('login', values.login ?? '', LOGIN_PATTERN.test(values.login ?? ''));
   const state = readiness(values, {
-    kind: session.kind,
     nameAvailable: undefined,
     loginAvailable: login.available,
     phoneVerified: true,
