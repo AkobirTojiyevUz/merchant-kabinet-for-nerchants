@@ -100,7 +100,9 @@ export function ProductPitch({ info }: { info: ProductInfo & { code: Installment
           <Typography.Title level={4} style={{ margin: 0 }}>
             {t(`pitch.title.${info.code}`)}
           </Typography.Title>
-          <Typography.Text type="secondary">{t(`pitch.lead.${info.code}`)}</Typography.Text>
+          <Typography.Text type="secondary">
+            {t(`pitch.lead.${info.code}`, { rate: info.ratePercent })}
+          </Typography.Text>
         </Flex>
         <div className={styles.highlights}>
           {highlights.map((h) => (
@@ -114,7 +116,7 @@ export function ProductPitch({ info }: { info: ProductInfo & { code: Installment
           <Typography.Text type="secondary" style={{ flex: 1, minWidth: 220, fontSize: 13 }}>
             {t('pitch.footnote')}
           </Typography.Text>
-          <Button type="link" onClick={() => setOpen(true)} style={{ paddingInline: 0 }}>
+          <Button type="link" onClick={() => setOpen(true)}>
             {t('pitch.more')} <RightOutlined />
           </Button>
         </Flex>

@@ -355,7 +355,6 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
             <Card>
               <Flex vertical gap={16}>
                 <PublicationChecklist
-                  hours={watched.hours ?? initial.hours}
                   hasLocation={!!watched.location}
                   hasPhoto={!!branch?.photos.some((p) => p.status === 'ok')}
                   terminalIds={currentTerminals}

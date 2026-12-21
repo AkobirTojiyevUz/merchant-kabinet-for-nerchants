@@ -1,5 +1,6 @@
 import { DeleteOutlined, PictureOutlined, PlusOutlined, StarOutlined } from '@ant-design/icons';
-import { Caption, feedback, useAction } from '@uzcard/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { Caption, feedback, RemoteImage, useAction } from '@uzcard/ui';
 import { Button, Flex, Tooltip, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
@@ -19,22 +20,26 @@ function PhotoTile({
   cover,
   onCover,
   onDelete,
+  onExpired,
   disabled,
 }: {
   photo: BranchPhoto;
   cover: boolean;
   onCover: () => void;
   onDelete: () => void;
+  onExpired: () => void;
   disabled?: boolean;
 }) {
   const { t } = useTranslation('branches');
   return (
     <div className={styles.tile}>
-      {photo.url ? (
-        <img src={photo.url} alt={photo.label} />
-      ) : (
-        <PictureOutlined className={styles.placeholder} />
-      )}
+      {/* approved photos have a permanent link; one under review or rejected is signed for an hour */}
+      <RemoteImage
+        src={photo.url}
+        alt={photo.label}
+        fallback={<PictureOutlined className={styles.placeholder} />}
+        onExpired={photo.status === 'ok' ? undefined : onExpired}
+      />
       <Flex vertical gap={4} className={styles.badges}>
         {cover && (
           <Pill tone="info" plain>
@@ -75,6 +80,7 @@ function PhotoTile({
 export function PhotosField({ branch, disabled }: { branch: Branch; disabled?: boolean }) {
   const { t } = useTranslation('branches');
   const merchantId = useMerchantId();
+  const queryClient = useQueryClient();
   const invalidate = [branchKeys.all(merchantId)];
   const photos = branch.photos;
 
@@ -121,6 +127,9 @@ export function PhotosField({ branch, disabled }: { branch: Branch; disabled?: b
               reorder.mutate([photo.id, ...photos.filter((p) => p.id !== photo.id).map((p) => p.id)])
             }
             onDelete={() => remove.mutate(photo.id)}
+            onExpired={() =>
+              void queryClient.invalidateQueries({ queryKey: branchKeys.detail(merchantId, branch.id) })
+            }
           />
         ))}
         {!disabled && photos.length < MAX_PHOTOS && (

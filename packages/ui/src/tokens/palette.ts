@@ -10,7 +10,7 @@ export const palette = {
 
   /** Text greys: 900 body (16.9:1), 700 labels (12.3:1), 600 secondary (7.7:1), 500 hints (6.1:1; 5.2:1 on the canvas). */
   ink: { 900: '#1A1D24', 700: '#2F3542', 600: '#4B5363', 500: '#5A6273' },
-  /** Surfaces and lines: 50 row hover, 75 table header, 100 page canvas (white cards stand off it), 200 dividers, 300 card outline, 350 button outline, 400 input border (3.1:1). */
+  /** Surfaces and lines: 50 row hover, 75 table header, 100 page canvas (white cards stand off it), 200 dividers, 300 card and button outline, 400 input border (3.1:1). */
   gray: {
     50: '#F5F7FA',
     75: '#EEF1F6',
@@ -19,7 +19,6 @@ export const palette = {
     200: '#E1E5EB',
     250: '#D5DAE2',
     300: '#C8CED8',
-    350: '#B9C0CB',
     400: '#8C94A2',
   },
 

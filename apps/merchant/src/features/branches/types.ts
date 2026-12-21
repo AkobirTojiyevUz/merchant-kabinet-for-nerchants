@@ -1,4 +1,4 @@
-import type { ProductStatus } from '@/shared/types/domain';
+import type { ProductCode, ProductStatus } from '@/shared/types/domain';
 import type { Branch } from '@/shared/types/entities';
 
 export type BranchFilter = 'all' | 'visible' | 'unpublished' | 'archived';
@@ -21,8 +21,13 @@ export interface TerminalOption {
   address: string | null;
   branchId: string | null;
   branchName: string | null;
-  /** UzCard BNPL status on the terminal; null — not connected; `unknown` — integration-hub is down. */
-  bnpl: ProductStatus | 'unknown' | null;
+  /**
+   * Every connected product by code (`{}` — nothing connected). Null with `hasActiveProduct` null
+   * while integration-hub is down: the terminal can still be picked.
+   */
+  products: Partial<Record<ProductCode, ProductStatus>> | null;
+  /** The branch shows in the app through any active product, TezQR alone included. */
+  hasActiveProduct: boolean | null;
 }
 
 export interface ImportReport {

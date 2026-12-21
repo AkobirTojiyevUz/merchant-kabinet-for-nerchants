@@ -2,7 +2,7 @@
 .root {
   overflow: clip;
   border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }

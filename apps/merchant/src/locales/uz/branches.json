@@ -30,7 +30,6 @@
   },
   "reason": {
     "merchant_blocked": "merchant bloklangan",
-    "no_hours": "ish vaqti ko‘rsatilmagan",
     "no_photo": "tasdiqlangan fotosurat yo‘q",
     "no_location": "xaritada nuqta belgilanmagan",
     "no_active_terminal": "faol mahsulotli terminal yo‘q",
@@ -111,7 +110,7 @@
     "descriptionAbsent": "Tavsif mavjud emas",
     "descriptionRequired": "Tavsif qo‘shing yoki «Mavjud emas»ni yoqing",
     "descriptionPlaceholder": "Nima sotasiz, kirish qayerda",
-    "hours": "Ish vaqti · e’lon qilish uchun majburiy",
+    "hours": "Ish vaqti · ixtiyoriy",
     "location": "Xaritadagi nuqta",
     "terminals": "Filial terminallari",
     "terminalsNote": "Terminal faqat bitta filialga biriktiriladi; ko‘chirish tarixda saqlanadi. O‘zgarishlar xaridorlarga 15 daqiqa ichida ko‘rinadi.",
@@ -154,7 +153,6 @@
   "checklist": {
     "title": "E’lon qilish",
     "notBlocked": "Merchant bloklanmagan",
-    "hours": "Ish kunlaridagi ish vaqti ko‘rsatilgan",
     "location": "Xaritada nuqta qo‘yilgan",
     "photo": "Moderator tasdiqlagan fotosurat bor",
     "terminal": "Faol mahsulotli terminal bor (muddatli to‘lov yoki TezQR)",

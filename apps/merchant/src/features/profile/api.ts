@@ -10,6 +10,10 @@ export interface MerchantProfile {
   site: string | null;
   email: string | null;
   phone: string;
+  /**
+   * `status` — the latest upload; `url` — the approved logo (permanent public link), still the previous
+   * one while a new upload is in review; null when none is approved or the file service is down.
+   */
   logo: { status: 'none' | 'review' | 'ok' | 'rejected'; url: string | null };
   /** Branches buyers currently see, for the app preview. */
   visibleBranches: { shortName: string; weekdays: string }[];

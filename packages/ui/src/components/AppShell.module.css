@@ -41,7 +41,7 @@
 /* Long labels (e.g. «Мой профиль и безопасность») wrap instead of being cut off. */
 .nav :global(.ant-menu-item) {
   height: auto;
-  min-height: 38px;
+  min-height: 42px;
   padding-block: 8px;
   line-height: 1.35;
   font-weight: 600;
@@ -51,32 +51,26 @@
   white-space: normal;
 }
 
+/* the current section is a solid brand pill: its icon and counter turn white with the text */
 .nav :global(.ant-menu-item-selected) {
-  position: relative;
   font-weight: 700;
-}
-
-/* a brand bar on the left edge: the current section is found at a glance */
-.nav :global(.ant-menu-item-selected)::before {
-  content: '';
-  position: absolute;
-  inset-block: 8px;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--brand-primary);
 }
 
 .nav :global(.ant-menu-item-selected .ant-menu-item-icon) {
-  color: var(--brand-primary);
+  color: inherit;
 }
 
 .nav :global(.ant-menu-item-group-title) {
-  padding: var(--space-md) var(--space-lg) var(--space-xxs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  margin: var(--space-sm) var(--space-md) 2px;
+  padding: var(--space-sm) var(--space-xxs) 6px;
+  border-top: 1px solid var(--color-border);
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+}
+
+.nav :global(.ant-menu-item-group:first-child .ant-menu-item-group-title) {
+  border-top: 0;
 }
 
 .itemLabel {

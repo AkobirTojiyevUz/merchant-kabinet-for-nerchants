@@ -74,11 +74,8 @@ export interface Me {
 
 /**
  * `signing` — still within the signing period; `expired` — the deadline passed (as in notifications).
- * The endpoint text still says `pending`/`overdue`, so those are read the same way.
  */
-export type OfferState = 'signing' | 'expired' | 'pending' | 'overdue';
-
-export const isOfferExpired = (state: OfferState) => state === 'expired' || state === 'overdue';
+export type OfferState = 'signing' | 'expired';
 
 /** Live state of the selected legal entity: drives banners, badges and onboarding. */
 export interface MerchantContext {

@@ -55,7 +55,7 @@ export function OffersPanel({ blocker, missing, submitting, signedBy, onDecline 
         )}
         <span className={styles.hint}>{t('signedBy', { signer: signedBy })}</span>
         {onDecline && (
-          <Button type="link" onClick={onDecline} style={{ alignSelf: 'flex-start', paddingInline: 0 }}>
+          <Button type="link" onClick={onDecline} style={{ alignSelf: 'flex-start' }}>
             {t('decline.open')}
           </Button>
         )}

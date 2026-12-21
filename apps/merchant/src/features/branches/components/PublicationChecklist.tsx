@@ -1,12 +1,10 @@
 import { Caption, Checklist } from '@uzcard/ui';
 import { Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
-import type { Hours } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import type { TerminalOption } from '../types';
 
 interface Props {
-  hours: Hours;
   hasLocation: boolean;
   /** At least one photo approved by the moderator. */
   hasPhoto: boolean;
@@ -20,7 +18,6 @@ interface Props {
 
 /** What a branch still needs before buyers see it in the UZCARD app (same rule as the server). */
 export function PublicationChecklist({
-  hours,
   hasLocation,
   hasPhoto,
   terminalIds,
@@ -30,11 +27,12 @@ export function PublicationChecklist({
   hidden = false,
 }: Props) {
   const { t } = useTranslation('branches');
-  const activeTerminal = options.some((o) => terminalIds.includes(o.tid) && o.bnpl === 'active');
+  // any active product counts, TezQR alone included
+  const activeTerminal = options.some((o) => terminalIds.includes(o.tid) && o.hasActiveProduct === true);
 
+  // working hours are not a condition: the server publishes a branch without them
   const items = [
     ...(blocked ? [{ key: 'blocked', label: t('checklist.notBlocked'), done: false }] : []),
-    { key: 'hours', label: t('checklist.hours'), done: !!hours.weekdays },
     { key: 'location', label: t('checklist.location'), done: hasLocation },
     { key: 'photo', label: t('checklist.photo'), done: hasPhoto },
     { key: 'terminal', label: t('checklist.terminal'), done: activeTerminal },

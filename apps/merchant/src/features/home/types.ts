@@ -21,6 +21,10 @@ export type AttentionKind =
  * (`productStatesAvailable: false`) the state-dependent counts and `products` are null.
  */
 export interface Overview {
+  /**
+   * Each count is the terminals with at least one product in that state, so one terminal can sit
+   * in several counts (BNPL active and Islamic error): never derive one count from the others.
+   */
   terminals: {
     total: number;
     active: number | null;
@@ -30,7 +34,7 @@ export interface Overview {
   };
   branches: number;
   newTerminals: number;
-  /** Only the products the server reports (TezQR is not in it yet). */
+  /** Every catalogue product by code (bnpl, islamic, tezqr, …); `none` when nothing is connected. */
   products: Partial<Record<ProductCode, ProductAggregate>> | null;
   productStatesAvailable: boolean;
   /** Open issues by kind, only those with a non-zero count. */

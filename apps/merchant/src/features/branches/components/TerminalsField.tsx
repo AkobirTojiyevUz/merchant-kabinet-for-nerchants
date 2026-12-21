@@ -1,9 +1,19 @@
 import { Caption, joinMeta } from '@uzcard/ui';
 import { Checkbox, Empty, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
+import { ProductPills, type ProductPill } from '@/features/terminals/components/ProductStatus';
+import { PRODUCTS } from '@/shared/types/domain';
+import { Pill } from '@/shared/ui/StatusBadge';
 import type { TerminalOption } from '../types';
 import styles from './TerminalsField.module.css';
+
+/** Every product the terminal has, in catalogue order; null while the states are unknown. */
+const pills = ({ products }: TerminalOption): ProductPill[] | null =>
+  products &&
+  PRODUCTS.flatMap((product) => {
+    const status = products[product];
+    return status ? [{ product, status }] : [];
+  });
 
 interface Props {
   value?: string[];
@@ -40,7 +50,6 @@ export function TerminalsField({ value = [], onChange, options, branchId, disabl
                 <Typography.Text strong className="mono">
                   {o.tid}
                 </Typography.Text>
-                <StatusBadge group="productStatus" value={o.bnpl ?? 'none'} />
                 {movesFrom && <Pill tone="warning">{t('form.movesFrom', { branch: o.branchName })}</Pill>}
               </Flex>
               <Caption>
@@ -54,6 +63,7 @@ export function TerminalsField({ value = [], onChange, options, branchId, disabl
                       : t('form.noBranch'),
                 )}
               </Caption>
+              <ProductPills items={pills(o)} />
             </Flex>
           </label>
         );

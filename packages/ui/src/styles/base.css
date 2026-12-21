@@ -49,10 +49,10 @@ body {
   }
 }
 
-/* Outlined icons get a touch more weight so they hold up next to semibold text. */
+/* Outlined icons get the Hissa admin weight, so they hold up next to semibold text. */
 .anticon svg {
   stroke: currentColor;
-  stroke-width: 12;
+  stroke-width: 18;
   stroke-linejoin: round;
   overflow: visible;
 }
@@ -78,10 +78,10 @@ h4.ant-typography {
   font-weight: 700;
 }
 
-/* Tables: column grid lines, a sentence-case semibold header that never wraps mid-word. */
+/* Tables: column grid lines, a brand-tinted bold header that never wraps mid-word. */
 .ant-table-thead > tr > th.ant-table-cell {
-  border-bottom-color: var(--color-border-header) !important;
-  color: var(--color-text-strong);
+  border-bottom-color: var(--brand-tint-strong) !important;
+  color: var(--brand-ink);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -114,14 +114,96 @@ h4.ant-typography {
   border-top: 1px solid var(--color-border);
 }
 
-/* Tabs: labels stay on one line; the selected one is semibold. */
+/*
+ * Sub-page tabs are outlined pills, as the Hissa admin's quick chips: a tab that is not open
+ * still reads as a button, the open one is filled with the brand tint.
+ */
+.ant-tabs-top > .ant-tabs-nav::before {
+  border-bottom: 0;
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab {
+  border: 1.5px solid var(--color-border-card);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:hover {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active,
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active:hover {
+  border-color: var(--brand-ink);
+  background: var(--brand-tint);
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-disabled {
+  opacity: 0.55;
+}
+
+/*
+ * Link buttons wear a tinted outline, as the Hissa admin's «Reset» button: they read as buttons,
+ * not as a word in the text. The selectors outrank antd's own variant rules without !important.
+ */
+.ant-btn.ant-btn.ant-btn-variant-link {
+  --link-tone: var(--brand-primary);
+  border: 1px solid color-mix(in srgb, var(--link-tone) 32%, transparent);
+  background: color-mix(in srgb, var(--link-tone) 5%, transparent);
+  color: var(--link-tone);
+}
+
+.ant-btn.ant-btn.ant-btn-variant-link.ant-btn-dangerous {
+  --link-tone: var(--color-danger);
+}
+
+.ant-btn.ant-btn.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):hover {
+  border-color: var(--link-tone);
+  background: color-mix(in srgb, var(--link-tone) 12%, transparent);
+  color: var(--link-tone);
+}
+
+.ant-btn.ant-btn.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):active {
+  background: color-mix(in srgb, var(--link-tone) 18%, transparent);
+}
+
+.ant-btn.ant-btn.ant-btn-variant-link:disabled,
+.ant-btn.ant-btn.ant-btn-variant-link.ant-btn-disabled {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-subtle);
+}
+
+/* Segmented: the options that are not chosen sit on white with an outline, so they read as buttons too. */
+.ant-segmented .ant-segmented-group {
+  gap: 3px;
+}
+
+.ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected, .ant-segmented-item-disabled) {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-card);
+}
+
+.ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected, .ant-segmented-item-disabled):hover {
+  color: var(--brand-ink);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
 .ant-tabs-tab-active .ant-tabs-tab-btn,
 .ant-segmented-item-selected .ant-segmented-item-label {
   font-weight: 600;
 }
 
 .ant-segmented-item-selected {
-  box-shadow: 0 1px 3px rgba(22, 82, 240, 0.35);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--brand-primary) 35%, transparent);
 }
 
 .ant-segmented {
@@ -160,10 +242,17 @@ h4.ant-typography {
   width: 100%;
 }
 
-.ant-otp .ant-otp-input {
+/* antd wraps each cell in a span: the wrapper is the flex item, and it shrinks on a narrow card */
+.ant-otp .ant-otp-input-wrapper {
   flex: 0 1 52px;
   min-width: 0;
-  height: 56px;
+}
+
+/* the cell keeps the 52 × 56 proportion at any width */
+.ant-otp .ant-otp-input {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 52 / 56;
   padding: 0;
   font-size: 22px;
   font-weight: 700;
@@ -267,6 +356,8 @@ a:focus-visible,
   white-space: nowrap;
   background: var(--tone-bg);
   color: var(--tone-fg);
+  /* a hairline in the tone's own colour keeps a pale pill visible on a white row */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-fg) 22%, transparent);
 }
 
 .status::before {

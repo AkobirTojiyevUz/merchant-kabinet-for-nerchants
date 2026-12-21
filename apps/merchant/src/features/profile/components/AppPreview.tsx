@@ -11,7 +11,8 @@ import styles from './AppPreview.module.css';
 export function AppPreview({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation('profile');
   const subcategory = useSubcategory();
-  const logo = profile.logo.status === 'ok' ? profile.logo.url : null;
+  // `logo.url` is always the approved logo buyers see, also while a newer one waits for moderation
+  const logo = profile.logo.url;
   const bnpl = useProductInfo('bnpl');
 
   return (

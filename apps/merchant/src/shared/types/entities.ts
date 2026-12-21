@@ -51,6 +51,10 @@ export type Hours = Record<Weekday, string>;
 
 export interface BranchPhoto {
   id: string;
+  /**
+   * `ok` — permanent public link, safe to cache; `review` / `rejected` — signed for an hour,
+   * refetch the branch when it fails. Null: no file, or the file service did not answer.
+   */
   url: string | null;
   label: string;
   status: 'ok' | 'review' | 'rejected';
@@ -61,7 +65,7 @@ export type BranchPublication =
   | { state: 'archived' }
   | {
       state: 'unpublished';
-      reason: 'merchant_blocked' | 'hidden' | 'no_hours' | 'no_location' | 'no_photo' | 'no_active_terminal';
+      reason: 'merchant_blocked' | 'hidden' | 'no_location' | 'no_photo' | 'no_active_terminal';
     };
 
 export interface Branch {

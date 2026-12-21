@@ -25,8 +25,6 @@ export const neutral = {
   borderHeader: palette.gray[250],
   /** Card outline against the canvas. */
   borderCard: palette.gray[300],
-  /** Outline of a secondary button. */
-  borderButton: palette.gray[350],
   /** Input, select and checkbox outline: 3:1 against white, so a field is visible without focus. */
   borderStrong: palette.gray[400],
   danger: palette.red[600],
@@ -82,8 +80,6 @@ export const typography = {
 /** Elevation: cards barely lift, popups and drawers float. */
 export const shadows = {
   card: '0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04)',
-  /** Secondary button: a hairline bottom edge so it reads as pressable. */
-  button: '0 1px 2px rgba(16, 24, 40, 0.08)',
   raised: '0 4px 12px -2px rgba(16, 24, 40, 0.10), 0 2px 4px -2px rgba(16, 24, 40, 0.06)',
   overlay: '0 12px 32px -4px rgba(16, 24, 40, 0.16), 0 4px 8px -4px rgba(16, 24, 40, 0.08)',
 } as const;

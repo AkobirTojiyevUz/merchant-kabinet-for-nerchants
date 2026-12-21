@@ -57,7 +57,6 @@
     "footer": "Ulash va o‘chirish egasining ERI imzosi bilan tasdiqlanadi, yangi shartnoma kerak emas.",
     "conditionsCol": "Terminaldagi shartlar",
     "conditionsOpen": "Shartlar",
-    "actions": "Amallar",
     "connectOthers": "Boshqa terminallarni ulash"
   },
   "wizard": {
@@ -101,7 +100,7 @@
     },
     "lead": {
       "bnpl": "Yangi shartnomasiz va terminalda alohida rejimsiz — bir daqiqada ERI imzosi bilan yoqiladi.",
-      "islamic": "Xaridor uchun foiz yo‘q, siz uchun stavka yo‘q. Pul — ertasi kuni."
+      "islamic": "Xaridor foiz to‘lamaydi: xariddan {{rate}}% stavkani siz to‘laysiz. Pul — ertasi kuni."
     },
     "rate": "xariddan — vassalom",
     "noRate": "merchant uchun stavka",

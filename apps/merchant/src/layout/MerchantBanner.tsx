@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { cabinetPath, type SectionKey } from '@/app/sections';
 import { useSession } from '@/shared/session/useSession';
-import { isOfferExpired } from '@/shared/types/domain';
 
 const OFFER_PAGES: SectionKey[] = ['home', 'terminals', 'products'];
 
@@ -38,7 +37,7 @@ export function MerchantBanner() {
 
   const offer = merchant.pendingOffer;
   if (!offer || access.scoped) return null;
-  const expired = isOfferExpired(offer.state);
+  const expired = offer.state === 'expired';
   // A signing reminder belongs where the offer matters; an expired offer is shown everywhere.
   if (!expired && !OFFER_PAGES.some((section) => pathname.startsWith(cabinetPath(section)))) {
     return null;

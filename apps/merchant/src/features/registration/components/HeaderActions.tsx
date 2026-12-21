@@ -28,7 +28,7 @@ export function HeaderActions({ callback, login }: Props) {
         <Button
           type="link"
           onClick={() => void navigate('/login')}
-          style={{ paddingInline: wide ? undefined : 4 }}
+          style={{ paddingInline: wide ? undefined : 10 }}
         >
           {wide ? t('header.haveCabinet') : t('header.signIn')}
         </Button>

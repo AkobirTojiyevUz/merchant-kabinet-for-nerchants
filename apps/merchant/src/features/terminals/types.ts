@@ -39,6 +39,10 @@ export interface HistoryEntry {
   at: ISODate;
   event: HistoryEvent;
   params: Record<string, string>;
+  /**
+   * The member's full name for a cabinet action, «Uzcard» for a staff decision;
+   * null for system events (applied, error) — the line then shows no author.
+   */
   actor: string | null;
 }
 

@@ -56,7 +56,7 @@ export function PhoneVerification({ sessionId, verified, onVerified }: Props) {
         <Form.Item
           label={t('ui:form.otp')}
           extra={
-            <Button type="link" size="small" style={{ paddingInline: 0 }} onClick={() => send.mutate(true)}>
+            <Button type="link" size="small" onClick={() => send.mutate(true)}>
               {t('data.resend')}
             </Button>
           }

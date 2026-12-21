@@ -1,7 +1,8 @@
+import { EditOutlined, SendOutlined, StopOutlined, UnlockOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { CellText, DataTable, formatPhone, RowActions, useAction } from '@uzcard/ui';
+import { CellText, DataTable, formatPhone, RowActions, useAction, type RowActionTone } from '@uzcard/ui';
 import { Flex, type TableProps } from 'antd';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMerchantId } from '@/shared/session/useSession';
 import { Pill, StatusBadge } from '@/shared/ui/StatusBadge';
@@ -18,6 +19,13 @@ const ACTIONS: Record<MemberStatus, RowAction[]> = {
   blocked: ['unblock'],
 };
 
+const ACTION_LOOK: Record<RowAction, { icon: ReactNode; tone: RowActionTone }> = {
+  edit: { icon: <EditOutlined />, tone: 'primary' },
+  resend: { icon: <SendOutlined />, tone: 'primary' },
+  block: { icon: <StopOutlined />, tone: 'danger' },
+  unblock: { icon: <UnlockOutlined />, tone: 'success' },
+};
+
 export function MembersTab({
   drawer,
   setDrawer,
@@ -30,7 +38,7 @@ export function MembersTab({
   const roleName = useRoleName();
   const members = useQuery(staffQueries.members(merchantId));
   const roles = useQuery(staffQueries.roles(merchantId));
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busy, setBusy] = useState<{ id: string; action: RowAction } | null>(null);
   const invalidate = [staffKeys.all(merchantId)];
 
   const resend = useAction((m: Member) => staffApi.resend(merchantId, m.id), {
@@ -45,8 +53,8 @@ export function MembersTab({
 
   const run = (action: RowAction, member: Member) => {
     if (action === 'edit') return setDrawer(member);
-    const done = { onSettled: () => setBusyId(null) };
-    setBusyId(member.id);
+    const done = { onSettled: () => setBusy(null) };
+    setBusy({ id: member.id, action });
     if (action === 'resend') resend.mutate(member, done);
     else setBlocked.mutate({ member, blocked: action === 'block' }, done);
   };
@@ -68,24 +76,23 @@ export function MembersTab({
   const scope = (m: Member) =>
     m.scope === 'all' ? t('scope.all') : m.scopeBranches.map((b) => b.shortName).join(' · ');
 
-  // clicks on the menu stay in the menu and don't open the member
+  // the tiles keep their clicks: a click on one never opens the member
   const rowActions = (m: Member) =>
     !m.isOwner && (
-      <div onClick={(e) => e.stopPropagation()}>
-        <RowActions<RowAction>
-          loading={busyId === m.id}
-          actions={ACTIONS[m.status].map((action) => ({
-            key: action,
-            label: t(`actions.${action}`),
-            danger: action === 'block',
-            confirm:
-              action === 'block'
-                ? { title: t('confirmBlock', { name: m.name }), okText: t('actions.block') }
-                : undefined,
-          }))}
-          onSelect={(action) => run(action, m)}
-        />
-      </div>
+      <RowActions<RowAction>
+        busy={busy?.id === m.id ? busy.action : null}
+        actions={ACTIONS[m.status].map((action) => ({
+          key: action,
+          label: t(`actions.${action}`),
+          ...ACTION_LOOK[action],
+          danger: action === 'block',
+          confirm:
+            action === 'block'
+              ? { title: t('confirmBlock', { name: m.name }), okText: t('actions.block') }
+              : undefined,
+        }))}
+        onSelect={(action) => run(action, m)}
+      />
     );
 
   // the sticky header fixes the table layout: every column but the member has a planned width
@@ -108,7 +115,7 @@ export function MembersTab({
     {
       key: 'actions',
       align: 'right',
-      width: 64,
+      width: 320,
       className: 'uz-cell--actions',
       render: (_, m) => rowActions(m),
     },
@@ -124,19 +131,19 @@ export function MembersTab({
         onRowClick={(m) => {
           if (!m.isOwner && ACTIONS[m.status].includes('edit')) setDrawer(m);
         }}
+        scrollX={1100}
+        // on a phone the action tiles take their own line under the member
         renderMobile={(m) => (
-          <Flex justify="space-between" align="start" gap={8}>
-            <Flex vertical gap={8}>
-              <CellText
-                strong
-                primary={m.name}
-                secondary={<span className="mono">{formatPhone(m.phone)}</span>}
-              />
-              <CellText primary={role(m)} secondary={scope(m)} />
-              <span>
-                <StatusBadge group="employee" value={m.status} />
-              </span>
-            </Flex>
+          <Flex vertical gap={8}>
+            <CellText
+              strong
+              primary={m.name}
+              secondary={<span className="mono">{formatPhone(m.phone)}</span>}
+            />
+            <CellText primary={role(m)} secondary={scope(m)} />
+            <span>
+              <StatusBadge group="employee" value={m.status} />
+            </span>
             {rowActions(m)}
           </Flex>
         )}

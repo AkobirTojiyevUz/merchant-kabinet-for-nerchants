@@ -1,6 +1,6 @@
-import { MoreOutlined } from '@ant-design/icons';
-import { Caption, DataTable } from '@uzcard/ui';
-import { Button, Dropdown, Flex, Typography, type TableProps } from 'antd';
+import { FileTextOutlined, PoweroffOutlined } from '@ant-design/icons';
+import { Caption, DataTable, RowActions, type RowAction } from '@uzcard/ui';
+import { Button, Flex, Typography, type TableProps } from 'antd';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTerminalColumns } from '@/features/terminals/components/columns';
@@ -53,7 +53,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
     {
       key: 'action',
       align: 'right',
-      width: 160,
+      width: 240,
       className: 'uz-cell--actions',
       render: (_, row) => <div onClick={(e) => e.stopPropagation()}>{rowAction(row)}</div>,
     },
@@ -65,24 +65,28 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
     if (!state || state.status === 'error') {
       return <ProductActions terminal={row} product={product} onReview={setReview} />;
     }
-    const items = [
-      ...(product === 'islamic' ? [{ key: 'conditions', label: t('table.conditionsOpen') }] : []),
+    const actions: RowAction<'conditions' | 'disable'>[] = [
+      ...(product === 'islamic'
+        ? [
+            {
+              key: 'conditions' as const,
+              label: t('table.conditionsOpen'),
+              icon: <FileTextOutlined />,
+              tone: 'primary' as const,
+            },
+          ]
+        : []),
       ...(rights.change && !isMccRejected(row)
-        ? [{ key: 'disable', label: t('terminals:drawer.disable'), danger: true }]
+        ? [{ key: 'disable' as const, label: t('select.disable'), icon: <PoweroffOutlined />, danger: true }]
         : []),
     ];
-    if (!items.length) return null;
     return (
-      <Dropdown
-        trigger={['click']}
-        menu={{
-          items,
-          onClick: ({ key }) =>
-            key === 'conditions' ? open(row.tid) : setReview({ action: 'disable', product, tids: [row.tid] }),
-        }}
-      >
-        <Button type="text" icon={<MoreOutlined />} aria-label={t('table.actions')} />
-      </Dropdown>
+      <RowActions
+        actions={actions}
+        onSelect={(key) =>
+          key === 'conditions' ? open(row.tid) : setReview({ action: 'disable', product, tids: [row.tid] })
+        }
+      />
     );
   };
 

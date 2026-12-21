@@ -42,34 +42,37 @@ const TAG_TONES: Record<Status, Tone> = {
   suspended: 'suspended',
 };
 
-/** Compact list cell: one tag per connected product, the reason in a tooltip. */
-export function ProductTags({ terminal }: { terminal: Terminal }) {
+export interface ProductPill {
+  product: ProductCode;
+  status: Status;
+  /** Active Islamic terms, e.g. «6/12». */
+  terms?: string | null;
+  /** Error, rejection or suspension reason, shown in a tooltip. */
+  reason?: string | null;
+}
+
+/**
+ * One tag per connected product: `null` — states unknown (integration-hub is down),
+ * an empty list — nothing connected.
+ */
+export function ProductPills({ items }: { items: ProductPill[] | null }) {
   const { t } = useTranslation(['terminals', 'common']);
   const productName = useProductName();
-  const reasonText = useReasonText();
-  const present = PRODUCTS.flatMap((product) => {
-    const state = productOf(terminal, product);
-    return state ? [{ product, state }] : [];
-  });
 
-  if (!statesKnown(terminal)) return <StatusBadge group="productStatus" value="unknown" />;
-  if (!present.length) {
-    return <Caption>{t('noProducts')}</Caption>;
-  }
+  if (!items) return <StatusBadge group="productStatus" value="unknown" />;
+  if (!items.length) return <Caption>{t('noProducts')}</Caption>;
 
   return (
     <Flex gap={6} wrap>
-      {present.map(({ product, state }) => {
-        const terms = product === 'islamic' && state.status === 'active' ? islamicTerms(terminal, '/') : null;
+      {items.map(({ product, status, terms, reason }) => {
         const label = [
           productName(product),
           terms ? t('tagTerms', { terms }) : null,
-          state.status === 'active' ? null : t(`common:status.productStatus.${state.status}`).toLowerCase(),
+          status === 'active' ? null : t(`common:status.productStatus.${status}`).toLowerCase(),
         ]
           .filter(Boolean)
           .join(' · ');
-        const tag = <Pill tone={TAG_TONES[state.status]}>{label}</Pill>;
-        const reason = reasonText(state);
+        const tag = <Pill tone={TAG_TONES[status]}>{label}</Pill>;
         return reason ? (
           <Tooltip key={product} title={reason}>
             {tag}
@@ -80,4 +83,18 @@ export function ProductTags({ terminal }: { terminal: Terminal }) {
       })}
     </Flex>
   );
+}
+
+/** Compact list cell: one tag per connected product, the reason in a tooltip. */
+export function ProductTags({ terminal }: { terminal: Terminal }) {
+  const reasonText = useReasonText();
+  const items = statesKnown(terminal)
+    ? PRODUCTS.flatMap((product) => {
+        const state = productOf(terminal, product);
+        if (!state) return [];
+        const terms = product === 'islamic' && state.status === 'active' ? islamicTerms(terminal, '/') : null;
+        return [{ product, status: state.status, terms, reason: reasonText(state) }];
+      })
+    : null;
+  return <ProductPills items={items} />;
 }

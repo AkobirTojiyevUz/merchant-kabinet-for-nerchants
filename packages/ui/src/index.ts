@@ -80,6 +80,7 @@ export { PhoneInput } from './components/PhoneInput';
 export { AuthPanel, PublicShell } from './components/PublicShell';
 export { QueryState } from './components/QueryState';
 export { ReasonModal } from './components/ReasonModal';
-export { RowActions, type RowAction } from './components/RowActions';
+export { RemoteImage } from './components/RemoteImage';
+export { RowActions, type RowAction, type RowActionTone } from './components/RowActions';
 export { initials, UserMenu } from './components/UserMenu';
 export { createStatusBadge, Pill, type StatusValue } from './components/StatusBadge';

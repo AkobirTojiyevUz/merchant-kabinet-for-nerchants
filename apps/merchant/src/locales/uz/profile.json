@@ -20,7 +20,7 @@
     "upload": "Yuklash",
     "replace": "Almashtirish",
     "formats": "PNG, JPEG yoki WEBP, 2 MB gacha",
-    "moderation": "Birinchi logotipni Uzcard moderatori tekshiradi. Tekshiruvgacha ilovada savdo nomi ko‘rsatiladi."
+    "moderation": "Har bir yangi logotipni Uzcard moderatori tekshiradi. Tasdiqlanguncha ilovada oldingi logotip, u bo‘lmasa savdo nomi ko‘rsatiladi."
   },
   "security": {
     "title": "Kontaktlar va kirish",
