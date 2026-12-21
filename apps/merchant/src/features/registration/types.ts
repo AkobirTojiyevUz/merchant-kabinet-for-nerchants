@@ -8,8 +8,16 @@ import type { ISODate } from '@/shared/types/domain';
  */
 export type RegistrationKind = 'new' | 'agent' | 'islamic' | 'noTerminals';
 
-/** `review` — with an operator (no MID or terminal found); `rejected` comes with `rejectReason`. */
-export type SessionStatus = 'data' | 'review' | 'registered' | 'rejected' | 'expired' | 'declined';
+/**
+ * `review` — with an operator (no MID or terminal found); `rejected` comes with `rejectReason`.
+ * `signed` — the application is signed, only the cabinet login is left; `approved` — an operator
+ * approved it. Both finish with login, password and the platform offer: no form, no signature.
+ */
+export type SessionStatus =
+  'data' | 'review' | 'signed' | 'approved' | 'registered' | 'rejected' | 'expired' | 'declined';
+
+/** Statuses that finish with credentials only. */
+export const FINISH_STATUSES: readonly SessionStatus[] = ['signed', 'approved'];
 
 export interface ProcessingTerminal {
   tid: string;
@@ -25,6 +33,15 @@ export interface AgentPreparation {
   linkValidTo: ISODate;
   branches: number;
 }
+
+/** `GET /registration/agent-links/{token}`: who sent the link, shown before the key is chosen. */
+export interface AgentLink {
+  agent: AgentPreparation;
+  brand: string | null;
+}
+
+/** The manager's link the registration started from: a long token or a short code typed by hand. */
+export type AgentContext = { token: string } | { code: string };
 
 export interface RegistrationSession {
   id: string;
@@ -97,8 +114,8 @@ export interface ApplicationDocument {
  * with ЭЦП when the merchant first connects a terminal to that product.
  */
 export interface CompletePayload {
-  /** Director's attached PKCS#7 over the application document. */
-  pkcs7: string;
+  /** Director's attached PKCS#7 over the application document; absent for a signed or approved one. */
+  pkcs7?: string;
   login: string;
   password: string;
   platformOfferAccepted: boolean;

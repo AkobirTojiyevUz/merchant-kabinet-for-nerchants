@@ -1,4 +1,11 @@
-import { ApiError, createHttp, createTokenStore, downloadFile as download, refreshSession } from '@uzcard/ui';
+import {
+  ApiError,
+  createHttp,
+  createTokenStore,
+  downloadFile as download,
+  newKey,
+  refreshSession,
+} from '@uzcard/ui';
 import { env } from '@/config/env';
 
 export const tokens = createTokenStore('uzcard-merchant.token');
@@ -55,7 +62,7 @@ export async function idempotent<T>(
   send: (config: { headers: { 'Idempotency-Key': string } }) => Promise<T>,
 ): Promise<T> {
   const id = `${scope}:${JSON.stringify(body)}`;
-  const key = pendingKeys.get(id) ?? crypto.randomUUID();
+  const key = pendingKeys.get(id) ?? newKey();
   pendingKeys.set(id, key);
   try {
     const result = await send({ headers: { 'Idempotency-Key': key } });

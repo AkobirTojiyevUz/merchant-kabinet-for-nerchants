@@ -1,4 +1,4 @@
-import type { InstallmentTerm, ProductCode } from '@/shared/types/domain';
+import type { InstallmentTerm, ProductAggregate, ProductCode } from '@/shared/types/domain';
 
 export interface ProductInfo {
   code: ProductCode;
@@ -20,7 +20,7 @@ export interface ProductInfo {
   connectionMode: 'AUTO' | 'PRODUCT_APPROVAL' | null;
 }
 
-export type ProductAggregate = 'active' | 'pending' | 'error' | 'suspended' | 'none';
+export type { ProductAggregate };
 
 export interface ProductSummary {
   code: ProductCode;

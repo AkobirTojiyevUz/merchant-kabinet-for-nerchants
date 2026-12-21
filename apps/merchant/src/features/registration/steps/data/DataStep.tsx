@@ -1,8 +1,9 @@
-import { CheckCircleFilled, PhoneOutlined } from '@ant-design/icons';
-import { formatDate, formatInn, formatPhone, initials, Pill } from '@uzcard/ui';
-import { Alert, Avatar, Button, Card, Flex, Form, Typography } from 'antd';
+import { CheckCircleFilled } from '@ant-design/icons';
+import { formatInn, formatPhone, Pill } from '@uzcard/ui';
+import { Alert, Card, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgentBanner } from '../../components/AgentBanner';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
@@ -12,29 +13,6 @@ import styles from '../../registration.module.css';
 import { DeclineModal } from './DeclineModal';
 import { MerchantFields } from './MerchantFields';
 import { OffersPanel } from './OffersPanel';
-
-function AgentBanner({ agent }: { agent: NonNullable<RegistrationSession['agent']> }) {
-  const { t } = useTranslation('registration');
-  return (
-    <Card>
-      <Flex gap={12} align="center" wrap>
-        <Avatar
-          size={44}
-          style={{ background: 'var(--tone-info-bg)', color: 'var(--tone-info-fg)', fontWeight: 700 }}
-        >
-          {initials(agent.name)}
-        </Avatar>
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <Typography.Text strong>{t('agent.title', { name: agent.name })}</Typography.Text>
-          <div className={styles.hint}>{t('agent.text', { date: formatDate(agent.linkValidTo) })}</div>
-        </div>
-        <Button icon={<PhoneOutlined />} href={`tel:+${agent.phone}`}>
-          {t('agent.call')}
-        </Button>
-      </Flex>
-    </Card>
-  );
-}
 
 function AgentPrepared({ agent }: { agent: NonNullable<RegistrationSession['agent']> }) {
   const { t } = useTranslation('registration');

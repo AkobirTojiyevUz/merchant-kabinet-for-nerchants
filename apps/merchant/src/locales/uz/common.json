@@ -49,7 +49,12 @@
     "addEntityHint": "Boshqa yuridik shaxsning ERI kalitini ulang — u ro‘yxatda paydo bo‘ladi",
     "entityScopeNote": "Imzo, xodimlar va barcha amallar faqat tanlangan yuridik shaxsda bajariladi.",
     "offerDue": "Oferta {{date}} gacha",
-    "notifications": "Bildirishnomalar"
+    "notifications": "Bildirishnomalar",
+    "notificationsAction": "Amal talab qiladi: {{count}}"
+  },
+  "badgeTitle": {
+    "notifications": "Amal talab qiladi: {{count}}",
+    "terminalsAttention": "E’tibor talab qiladi: {{count}}"
   },
   "support": {
     "title": "Qo‘llab-quvvatlash {{hours}}",

@@ -8,7 +8,8 @@ interface Props {
   blocker: Blocker | null;
   missing: MissingField[];
   submitting: boolean;
-  signedBy: string;
+  /** Who signs the application; absent when it is already signed. */
+  signedBy?: string;
   onDecline?: () => void;
 }
 
@@ -53,7 +54,7 @@ export function OffersPanel({ blocker, missing, submitting, signedBy, onDecline 
             {hint}
           </span>
         )}
-        <span className={styles.hint}>{t('signedBy', { signer: signedBy })}</span>
+        {signedBy && <span className={styles.hint}>{t('signedBy', { signer: signedBy })}</span>}
         {onDecline && (
           <Button type="link" onClick={onDecline} style={{ alignSelf: 'flex-start' }}>
             {t('decline.open')}

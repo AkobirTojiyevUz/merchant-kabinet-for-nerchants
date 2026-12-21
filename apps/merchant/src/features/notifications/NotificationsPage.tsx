@@ -73,8 +73,11 @@ export function NotificationsPage() {
   const { t } = useTranslation('notifications');
   const navigate = useNavigate();
   const merchantId = useMerchantId();
-  const { access, refreshContext } = useSession();
-  const [filter, setFilter] = useState<NotificationFilter>('all');
+  const { access, merchant, refreshContext } = useSession();
+  // the menu badge counts what needs an action: the page opens on the same list, so the numbers match
+  const [filter, setFilter] = useState<NotificationFilter>(() =>
+    merchant?.counters.notifications ? 'actionable' : 'all',
+  );
   const query = useQuery(notificationQueries.list(merchantId, filter));
 
   const after = { invalidate: [notificationKeys.all(merchantId)] };

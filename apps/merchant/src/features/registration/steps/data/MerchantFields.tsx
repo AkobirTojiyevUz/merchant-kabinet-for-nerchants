@@ -1,12 +1,13 @@
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
-import { feedback, initials, PasswordChecklist } from '@uzcard/ui';
+import { feedback, initials } from '@uzcard/ui';
 import { Button, Divider, Flex, Form, Input, Typography, Upload } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategorySelect } from '@/shared/categories/CategorySelect';
-import { EMAIL_PATTERN, LOGIN_PATTERN } from '../../lib/names';
+import { EMAIL_PATTERN } from '../../lib/names';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
+import { CredentialsFields, type LoginCheck } from './CredentialsFields';
 import { PhoneVerification } from './PhoneVerification';
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
@@ -17,7 +18,7 @@ type Feedback = { status?: 'error' | 'success' | 'validating'; help: ReactNode }
 interface Props {
   session: RegistrationSession;
   name: { available: boolean | undefined; checking: boolean };
-  login: { available: boolean | undefined; checking: boolean };
+  login: LoginCheck;
   phoneVerified: boolean;
   onPhoneVerified: () => void;
   logo: File | undefined;
@@ -39,15 +40,6 @@ function useBrandFeedback(brand: string, name: string): Feedback {
   const { t } = useTranslation('registration');
   if (!brand.trim()) return { status: 'error', help: t('data.brand.empty') };
   return { help: brand.trim() === name.trim() ? t('data.brand.same') : t('data.brand.own') };
-}
-
-function useLoginFeedback(value: string, check: Props['login']): Feedback {
-  const { t } = useTranslation('registration');
-  if (!value) return { help: t('data.login.rule') };
-  if (!LOGIN_PATTERN.test(value)) return { status: 'error', help: t('data.login.rule') };
-  if (check.checking) return { status: 'validating', help: t('data.checking') };
-  if (check.available === false) return { status: 'error', help: t('data.login.taken', { login: value }) };
-  return { status: 'success', help: t('data.login.free') };
 }
 
 interface LogoProps {
@@ -122,7 +114,6 @@ export function MerchantFields({
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const nameFeedback = useNameFeedback(values.name ?? '', name);
   const brandFeedback = useBrandFeedback(values.brand ?? '', values.name ?? '');
-  const loginFeedback = useLoginFeedback(values.login ?? '', login);
 
   return (
     <>
@@ -177,39 +168,7 @@ export function MerchantFields({
       <Divider style={{ margin: '8px 0 16px' }} />
       <Typography.Paragraph type="secondary">{t('data.credentialsIntro')}</Typography.Paragraph>
 
-      <Form.Item
-        name="login"
-        label={t('data.login.label')}
-        validateStatus={loginFeedback.status}
-        help={loginFeedback.help}
-        hasFeedback={!!loginFeedback.status}
-      >
-        <Input
-          autoComplete="username"
-          onChange={(e) => form.setFieldValue('login', e.target.value.toLowerCase())}
-        />
-      </Form.Item>
-      <Flex gap={12} wrap>
-        <Form.Item name="password" label={t('data.password')} style={{ flex: '1 1 220px' }}>
-          <Input.Password placeholder={t('ui:password.minLength')} autoComplete="new-password" />
-        </Form.Item>
-        <Form.Item name="confirm" label={t('data.confirm')} style={{ flex: '1 1 220px' }}>
-          <Input.Password placeholder={t('data.confirmPlaceholder')} autoComplete="new-password" />
-        </Form.Item>
-      </Flex>
-      <div style={{ marginBottom: 16 }}>
-        <PasswordChecklist
-          password={values.password ?? ''}
-          confirm={values.confirm ?? ''}
-          extra={[
-            {
-              key: 'login',
-              label: t('data.login.check'),
-              done: LOGIN_PATTERN.test(values.login ?? '') && login.available === true,
-            },
-          ]}
-        />
-      </div>
+      <CredentialsFields login={login} />
 
       <LogoField preparedLabel={session.prefill.logoLabel} value={logo} onChange={onLogo} />
     </>

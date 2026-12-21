@@ -11,6 +11,8 @@ export interface NavItem {
   icon: ReactNode;
   label: ReactNode;
   badge?: number;
+  /** What the badge counts, shown on hover (e.g. «needs an action», not «unread»). */
+  badgeTitle?: string;
 }
 
 export interface NavGroup {
@@ -63,7 +65,9 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
       label: (
         <span className={styles.itemLabel}>
           <span>{item.label}</span>
-          {!!item.badge && <Badge count={item.badge} size="small" className={styles.counter} />}
+          {!!item.badge && (
+            <Badge count={item.badge} size="small" title={item.badgeTitle} className={styles.counter} />
+          )}
         </span>
       ),
     });

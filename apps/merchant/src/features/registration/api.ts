@@ -2,6 +2,8 @@ import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
 import { http } from '@/shared/api';
 import type {
+  AgentContext,
+  AgentLink,
   ApplicationDocument,
   ApplicationInput,
   CompletePayload,
@@ -13,14 +15,23 @@ import type {
   Tariff,
 } from './types';
 
+const agentBody = (agent: AgentContext | null) =>
+  !agent ? {} : 'token' in agent ? { agentToken: agent.token } : { agentLinkCode: agent.code };
+
 export const registrationApi = {
   tariff: () => unwrap(http.get<Tariff>('/tariffs/public')),
-  keyTags: () => unwrap(http.get<Record<string, KeyTag>>('/registration/key-tags')),
+  keyTags: (agentToken?: string) =>
+    unwrap(http.get<Record<string, KeyTag>>('/registration/key-tags', { params: { agentToken } })),
+  /** Public: who sent the link (404 not found, 422 expired). */
+  agentLink: (token: string) =>
+    unwrap(http.get<AgentLink>(`/registration/agent-links/${encodeURIComponent(token)}`)),
   /**
    * `pkcs7` signs an E-IMZO-SERVER challenge; requisites come from its certificate.
-   * An open application of the same person is returned instead of a new one.
+   * An open application of the same person is returned instead of a new one — also an approved one,
+   * which then only needs the login. A refused agent link uses the challenge up: sign a new one.
    */
-  start: (pkcs7: string) => unwrap(http.post<RegistrationSession>('/registration/sessions', { pkcs7 })),
+  start: (pkcs7: string, agent: AgentContext | null) =>
+    unwrap(http.post<RegistrationSession>('/registration/sessions', { pkcs7, ...agentBody(agent) })),
   session: (id: string) => unwrap(http.get<RegistrationSession>(`/registration/sessions/${id}`)),
   nameAvailable: (name: string) =>
     unwrap(http.get<{ available: boolean }>('/registration/name-availability', { params: { name } })),
@@ -51,11 +62,21 @@ const REVIEW_POLL_MS = 30_000;
 
 export const registrationQueries = {
   tariff: () => queryOptions({ queryKey: ['tariff'], queryFn: registrationApi.tariff, staleTime: Infinity }),
-  keyTags: () =>
+  keyTags: (agentToken?: string) =>
     queryOptions({
-      queryKey: ['registration', 'key-tags'],
-      queryFn: registrationApi.keyTags,
+      queryKey: ['registration', 'key-tags', agentToken ?? null],
+      queryFn: () => registrationApi.keyTags(agentToken),
       staleTime: Infinity,
+    }),
+  /** Read once: the link is checked again when the session starts. */
+  agentLink: (token: string) =>
+    queryOptions({
+      queryKey: ['registration', 'agent-link', token],
+      queryFn: () => registrationApi.agentLink(token),
+      staleTime: Infinity,
+      retry: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
     }),
   session: (id: string) =>
     queryOptions({

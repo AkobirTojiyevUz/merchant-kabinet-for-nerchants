@@ -96,13 +96,21 @@ export interface MerchantContext {
     unboundTerminals: number;
     preparedBy: string | null;
   } | null;
-  /** `notifications` is null when the notification service did not answer. */
+  /**
+   * `notifications` — unread ones that need an action (not every unread one); null when the
+   * notification service did not answer.
+   */
   counters: { notifications: number | null; terminalsAttention: number };
+  /** Every catalogue product by code; null while product states are unknown. */
+  products?: Partial<Record<ProductCode, ProductAggregate>> | null;
   /** Support contacts: shown instead of the chat while the chat is off. */
   support: { phone: string; hours: string; telegram: string };
 }
 
 export type ProductStatus = 'active' | 'pending' | 'error' | 'rejected' | 'suspended';
+
+/** A product across all terminals of the merchant; `none` — connected on none. */
+export type ProductAggregate = 'active' | 'pending' | 'error' | 'suspended' | 'none';
 
 export interface Paginated<T> {
   items: T[];

@@ -55,6 +55,7 @@
     "clone": "Asosida o‘zimnikini yaratish",
     "name": "Rol nomi",
     "nameRequired": "Rol nomini kiriting",
+    "permissionsRequired": "Kamida bitta amalni tanlang",
     "can": "Nimalar qila oladi",
     "ownerOnly": "ERI imzosi va xodimlarni boshqarish — faqat egasida, ular o‘z rollarga qo‘shilmaydi.",
     "deleteConfirm": "Rol o‘chirilsinmi?",

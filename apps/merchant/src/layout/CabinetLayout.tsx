@@ -1,6 +1,6 @@
 import { BellOutlined, LogoutOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { AppShell, BrandMark, LanguageSwitch, UserMenu, type NavGroup } from '@uzcard/ui';
-import { Badge, Button, Flex } from 'antd';
+import { Badge, Button, Flex, Tooltip } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
@@ -22,12 +22,16 @@ function useNav(): NavGroup[] {
       title: group === 'main' ? undefined : t(`navGroup.${group}`),
       items: visible
         .filter((s) => (access.scoped ? (s.group.scoped ?? s.group.full) : s.group.full) === group)
-        .map((s) => ({
-          path: `/cabinet/${s.path}`,
-          icon: s.icon,
-          label: t(`nav.${access.scoped && s.scopedLabel ? s.scopedLabel : s.key}`),
-          badge: (s.badge && merchant?.counters[s.badge]) ?? undefined,
-        })),
+        .map((s) => {
+          const badge = (s.badge && merchant?.counters[s.badge]) || undefined;
+          return {
+            path: `/cabinet/${s.path}`,
+            icon: s.icon,
+            label: t(`nav.${access.scoped && s.scopedLabel ? s.scopedLabel : s.key}`),
+            badge,
+            badgeTitle: badge && s.badge ? t(`badgeTitle.${s.badge}`, { count: badge }) : undefined,
+          };
+        }),
     })).filter((g) => g.items.length);
   }, [access, merchant, t]);
 }
@@ -40,6 +44,8 @@ export function CabinetLayout() {
 
   const role = membership?.systemRole ? t(`role.${membership.systemRole}`) : (membership?.roleName ?? '');
   const support = merchant?.support;
+  /** Unread notifications that need an action — not every unread one. */
+  const actionable = merchant?.counters.notifications ?? 0;
 
   return (
     <AppShell
@@ -50,13 +56,19 @@ export function CabinetLayout() {
         <Flex align="center" gap={12}>
           <LanguageSwitch />
           {!access.scoped && (
-            <Badge dot={!!merchant?.counters.notifications} offset={[-6, 6]}>
-              <Button
-                icon={<BellOutlined />}
-                aria-label={t('header.notifications')}
-                onClick={() => void navigate(cabinetPath('notifications'))}
-              />
-            </Badge>
+            <Tooltip title={actionable ? t('header.notificationsAction', { count: actionable }) : undefined}>
+              <Badge dot={!!actionable} offset={[-6, 6]}>
+                <Button
+                  icon={<BellOutlined />}
+                  aria-label={
+                    actionable
+                      ? t('header.notificationsAction', { count: actionable })
+                      : t('header.notifications')
+                  }
+                  onClick={() => void navigate(cabinetPath('notifications'))}
+                />
+              </Badge>
+            </Tooltip>
           )}
           {me && (
             <UserMenu

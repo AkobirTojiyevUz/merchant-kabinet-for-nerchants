@@ -10,10 +10,12 @@ import { eds, type Certificate } from '@/shared/eds/client';
 import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
+import { AgentBanner } from '../components/AgentBanner';
 import { RegistrationSteps } from '../components/RegistrationSteps';
 import { TariffFacts } from '../components/TariffFacts';
+import { isValidAgentContext, useAgentContext } from '../lib/agentContext';
 import { ExistsStep } from '../steps/StatusSteps';
-import type { KeyTag } from '../types';
+import type { AgentContext, KeyTag } from '../types';
 import styles from '../registration.module.css';
 
 const NEEDS = ['key', 'contacts', 'requisites'] as const;
@@ -48,7 +50,13 @@ function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | und
 
 type Organisation = { org: string; inn: string };
 
-function KeyChooser({ onExists }: { onExists: (organisation: Organisation) => void }) {
+interface ChooserProps {
+  agent: AgentContext | null;
+  onStarted: () => void;
+  onExists: (organisation: Organisation) => void;
+}
+
+function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
   const { t } = useTranslation(['registration', 'common']);
   const navigate = useNavigate();
   const { sign } = useSignature();
@@ -59,7 +67,7 @@ function KeyChooser({ onExists }: { onExists: (organisation: Organisation) => vo
     enabled: available.data === true,
     retry: false,
   });
-  const tags = useQuery(registrationQueries.keyTags());
+  const tags = useQuery(registrationQueries.keyTags(agent && 'token' in agent ? agent.token : undefined));
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -74,9 +82,11 @@ function KeyChooser({ onExists }: { onExists: (organisation: Organisation) => vo
       const { signature } = await sign({
         items: [t('signItems.login'), t('signItems.consent')],
         inn: chosen.inn ?? undefined,
+        // a new challenge on every attempt: a refused agent link has used the previous one up
         document: edsApi.challenge,
       });
-      const session = await registrationApi.start(signature);
+      const session = await registrationApi.start(signature, agent);
+      onStarted();
       void navigate(`/register/${session.id}`);
     } catch (error) {
       if (error instanceof ApiError && error.is('MERCHANT_EXISTS'))
@@ -172,8 +182,47 @@ function KeyChooser({ onExists }: { onExists: (organisation: Organisation) => vo
   );
 }
 
+/**
+ * A manager's link: the token is checked once to show who sent it (the short code is checked when the
+ * session starts). A link that is gone or expired is said plainly, with a way to register without it.
+ */
+function AgentLinkState({ agent, onDrop }: { agent: AgentContext; onDrop: () => void }) {
+  const { t } = useTranslation('registration');
+  const valid = isValidAgentContext(agent);
+  const link = useQuery({
+    ...registrationQueries.agentLink('token' in agent ? agent.token : ''),
+    enabled: valid && 'token' in agent,
+  });
+
+  const refused =
+    !valid ||
+    (link.error instanceof ApiError &&
+      link.error.is('ONBOARDING_AGENT_LINK_NOT_FOUND', 'ONBOARDING_AGENT_LINK_EXPIRED'));
+  if (refused) {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        title={valid ? describeError(link.error) : t('errors.agentLinkInvalid')}
+        description={t('agent.linkRefused')}
+        action={
+          <Button size="small" onClick={onDrop}>
+            {t('agent.withoutLink')}
+          </Button>
+        }
+      />
+    );
+  }
+  if (link.data) return <AgentBanner agent={link.data.agent} />;
+  if (link.error) return <Alert type="warning" showIcon title={describeError(link.error)} />;
+  if (link.isFetching) return <Skeleton active avatar paragraph={{ rows: 1 }} />;
+  return <Alert type="info" showIcon title={t('agent.codeNote')} />;
+}
+
 export function KeyStepPage() {
   const { t } = useTranslation('registration');
+  const navigate = useNavigate();
+  const { agent, clear } = useAgentContext();
   const [exists, setExists] = useState<Organisation | null>(null);
 
   if (exists) {
@@ -197,8 +246,17 @@ export function KeyStepPage() {
                 {t('key.title')}
               </Typography.Title>
             </div>
+            {agent && (
+              <AgentLinkState
+                agent={agent}
+                onDrop={() => {
+                  clear();
+                  void navigate('/register', { replace: true });
+                }}
+              />
+            )}
             <TariffFacts layout="tiles" />
-            <KeyChooser onExists={setExists} />
+            <KeyChooser agent={agent} onStarted={clear} onExists={setExists} />
           </Flex>
         </Card>
 

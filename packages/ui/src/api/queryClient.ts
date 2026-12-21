@@ -20,7 +20,10 @@ export function describeError(error: unknown, values?: Record<string, unknown>) 
   if (error.tag === 'network_error') return i18n.t('ui:state.networkError');
 
   const key = `errors:${error.tag.slice(error.tag.lastIndexOf('.') + 1)}`;
-  if (error.tag && i18n.exists(key)) return i18n.t(key, { ...error.params, ...values, defaultValue: '' });
+  // `params.reason` picks a more precise text (`<CODE>_<reason>`) when the app has one
+  const context = typeof error.params.reason === 'string' ? error.params.reason : undefined;
+  if (error.tag && i18n.exists(key))
+    return i18n.t(key, { ...error.params, ...values, context, defaultValue: '' });
 
   // The admin BFF translates its messages from the error dictionary: a specific one beats a generic line.
   const generic = /\.(FORBIDDEN|UNAUTHORIZED|RATE_LIMITED|UNAVAILABLE)$/.test(error.tag);
@@ -53,7 +56,9 @@ export function createQueryClient() {
         refetchOnWindowFocus: false,
         retry: (count, error) =>
           count < 2 &&
-          (!(error instanceof ApiError) || error.tag === 'network_error' || (error.retryable && error.status !== 503)),
+          (!(error instanceof ApiError) ||
+            error.tag === 'network_error' ||
+            (error.retryable && error.status !== 503)),
       },
     },
   });

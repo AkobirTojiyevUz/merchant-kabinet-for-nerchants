@@ -23,7 +23,7 @@ const COMING_SOON: readonly ProductCode[] = ['islamic'];
 function ProductView({ code }: { code: ProductCode }) {
   const { t } = useTranslation(['products', 'common']);
   const rights = useTerminalRights();
-  const { info, summary, terminals, branches, totals, loading } = useProductData(code);
+  const { info, summary, aggregate, terminals, branches, totals, loading } = useProductData(code);
   const [wizard, setWizard] = useState(false);
   const [review, setReview] = useState<ChangeRequest | null>(null);
 
@@ -72,7 +72,7 @@ function ProductView({ code }: { code: ProductCode }) {
             {t(`common:product.${code}`)}
           </Flex>
         }
-        meta={!comingSoon && summary && <StatusBadge group="productAggregate" value={summary.aggregate} />}
+        meta={!comingSoon && aggregate && <StatusBadge group="productAggregate" value={aggregate} />}
         description={
           hasOfferStep(code)
             ? t(`description.${code}`)

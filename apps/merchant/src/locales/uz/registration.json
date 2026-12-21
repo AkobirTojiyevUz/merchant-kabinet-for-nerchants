@@ -252,6 +252,9 @@
     "title": "{{name}}, Uzcard menejeri, hammasini tayyorladi",
     "text": "Ma’lumotlarni tekshiring, parol qo‘ying va «Ro‘yxatdan o‘tish» tugmasini bosing — 2 daqiqa vaqt oladi. Havola {{date}} gacha amal qiladi.",
     "call": "Menejerga qo‘ng‘iroq qilish",
+    "linkRefused": "Menejerdan yangi havola so‘rang yoki havolasiz ro‘yxatdan o‘ting.",
+    "withoutLink": "Havolasiz davom etish",
+    "codeNote": "Menejer kodi bilan ro‘yxatdan o‘tyapsiz: kod kalit bilan imzolanganda tekshiriladi.",
     "branches_one": "Menejer {{count}} ta filial qo‘shdi",
     "branches_other": "Menejer {{count}} ta filial qo‘shdi",
     "branchesHint": "Manzillar, ish vaqti, xaritadagi nuqtalar va terminallar — ro‘yxatdan o‘tgach tuzatish mumkin"
@@ -302,7 +305,17 @@
       "staff": "PDF"
     }
   },
+  "finish": {
+    "signedTitle": "Ariza imzolangan — kabinetga kirishni sozlang",
+    "approvedTitle": "Ariza tasdiqlandi — kabinetga kirishni sozlang",
+    "text": "Ma’lumotlar va imzo allaqachon arizada. Login va parolni o‘ylab toping, platforma ofertasini qabul qiling.",
+    "approvedNote": "Uzcard operatori arizangizni tasdiqladi.",
+    "signedBadge": "Imzolangan",
+    "approvedBadge": "Tasdiqlangan",
+    "credentialsTitle": "Kabinetga kirish"
+  },
   "errors": {
+    "agentLinkInvalid": "Menejer havolasi noto‘g‘ri",
     "sessionNotFound": "Ro‘yxatdan o‘tish topilmadi yoki havola eskirgan"
   }
 }

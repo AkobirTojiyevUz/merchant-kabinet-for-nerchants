@@ -8,17 +8,22 @@ import { registrationKeys, registrationQueries } from '../api';
 import { RegistrationSteps } from '../components/RegistrationSteps';
 import { usePause } from '../lib/usePause';
 import { DataStep } from '../steps/data/DataStep';
+import { FinishStep } from '../steps/data/FinishStep';
 import { ClosedStep, DeclinedStep, ResumeStep, ReviewStep, SuccessStep } from '../steps/StatusSteps';
 import type { Registered } from '../lib/useRegister';
 import type { RegistrationSession } from '../types';
 import styles from '../registration.module.css';
 
-type View = 'resume' | 'data' | 'review' | 'closed' | 'success' | 'declined';
+type View = 'resume' | 'data' | 'finish' | 'review' | 'closed' | 'success' | 'declined';
 
+/** `review` polls every 30 s: when the operator approves, the same page turns into `finish`. */
 function viewOf(session: RegistrationSession, paused: boolean): View {
   switch (session.status) {
     case 'registered':
       return 'success';
+    case 'signed':
+    case 'approved':
+      return 'finish';
     case 'declined':
       return 'declined';
     case 'review':
@@ -34,6 +39,7 @@ function viewOf(session: RegistrationSession, paused: boolean): View {
 const STEP_INDEX: Record<View, 0 | 1 | 2> = {
   resume: 0,
   data: 1,
+  finish: 1,
   review: 1,
   closed: 1,
   declined: 1,
@@ -79,6 +85,7 @@ export function SessionPage() {
           review: <ReviewStep session={session} />,
           closed: <ClosedStep session={session} />,
           data: <DataStep session={session} onRegistered={registered} />,
+          finish: <FinishStep session={session} onRegistered={registered} />,
           success: <SuccessStep session={session} token={token} />,
           declined: <DeclinedStep />,
         } satisfies Record<View, ReactNode>;

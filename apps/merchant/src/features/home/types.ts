@@ -1,7 +1,7 @@
 import type { Operation } from '@/features/operations/types';
-import type { InstallmentTerm, ISODate, ProductCode } from '@/shared/types/domain';
+import type { InstallmentTerm, ISODate, ProductAggregate, ProductCode } from '@/shared/types/domain';
 
-export type ProductAggregate = 'active' | 'pending' | 'error' | 'suspended' | 'none';
+export type { ProductAggregate };
 
 export type ChecklistStep =
   'offers' | 'terminals' | 'branches' | 'firstSale' | 'logo' | 'cashiers' | 'materials';

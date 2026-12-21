@@ -67,7 +67,7 @@ function ProductCard({ code }: { code: ProductCode }) {
   const { t } = useTranslation(['products', 'common']);
   const navigate = useNavigate();
   const facts = useFacts();
-  const { summary, totals, loading } = useProductData(code);
+  const { summary, aggregate, totals, loading } = useProductData(code);
   const connected = isConnected(code, summary, totals);
 
   return (
@@ -81,7 +81,7 @@ function ProductCard({ code }: { code: ProductCode }) {
             <Typography.Title level={4} style={{ margin: 0, flex: 1 }}>
               {t(`common:product.${code}`)}
             </Typography.Title>
-            {summary && <StatusBadge group="productAggregate" value={summary.aggregate} />}
+            {aggregate && <StatusBadge group="productAggregate" value={aggregate} />}
           </Flex>
           <Typography.Text type="secondary">{t(`description.${code}`)}</Typography.Text>
           <div className={styles.facts}>

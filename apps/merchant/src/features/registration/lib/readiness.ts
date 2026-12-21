@@ -10,13 +10,18 @@ interface Checks {
   nameAvailable: boolean | undefined;
   loginAvailable: boolean | undefined;
   phoneVerified: boolean;
+  /** A signed or approved application: only the login, the password and the offer are left. */
+  finishOnly?: boolean;
 }
 
 /** What is still missing before «Зарегистрироваться» unlocks, in the order the hint reports it. */
 export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
-  const needsForm = checks.kind !== 'islamic';
+  const needsForm = !checks.finishOnly && checks.kind !== 'islamic';
   const name = values.name?.trim() ?? '';
-  const login = values.login ?? '';
+  const credentials =
+    LOGIN_PATTERN.test(values.login ?? '') &&
+    checks.loginAvailable === true &&
+    checkPassword(values.password ?? '', values.confirm ?? '').valid;
 
   const missing: MissingField[] = needsForm
     ? [
@@ -25,13 +30,11 @@ export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
         ...(values.category ? [] : (['category'] as const)),
         ...(isCompletePhone(values.phone ?? '') ? [] : (['phone'] as const)),
         ...(EMAIL_PATTERN.test(values.email ?? '') ? [] : (['email'] as const)),
-        ...(LOGIN_PATTERN.test(login) &&
-        checks.loginAvailable === true &&
-        checkPassword(values.password ?? '', values.confirm ?? '').valid
-          ? []
-          : (['credentials'] as const)),
+        ...(credentials ? [] : (['credentials'] as const)),
       ]
-    : [];
+    : checks.finishOnly && !credentials
+      ? ['credentials']
+      : [];
 
   const blocker: Blocker | null = missing.length
     ? 'missing'

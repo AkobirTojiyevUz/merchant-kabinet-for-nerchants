@@ -60,6 +60,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => tokens.onExpire(reset), [reset]);
 
+  // `X-Roles-Version` changes when the owner edits roles or access: re-read who this user is and may do
+  useEffect(() => {
+    let known: string | null = null;
+    const id = http.interceptors.response.use((response) => {
+      const version = response.headers['x-roles-version'] as string | undefined;
+      if (version && known && version !== known) {
+        void queryClient.invalidateQueries({ queryKey: sessionKeys.me });
+        void queryClient.invalidateQueries({ queryKey: sessionKeys.context(null).slice(0, 1) });
+      }
+      if (version) known = version;
+      return response;
+    });
+    return () => http.interceptors.response.eject(id);
+  }, [queryClient]);
+
   const status: SessionValue['status'] =
     tokenState === 'absent' || meQuery.isError ? 'anonymous' : me ? 'authenticated' : 'checking';
 

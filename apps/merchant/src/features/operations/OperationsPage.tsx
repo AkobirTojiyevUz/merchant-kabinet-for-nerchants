@@ -76,7 +76,7 @@ export function OperationsPage() {
 
   const query = useQuery(operationQueries.list(merchantId, filters));
   const data = query.data;
-  const unavailable = query.error instanceof ApiError && query.error.is('OPERATIONS_UNAVAILABLE');
+  const unavailable = query.error instanceof ApiError && query.error.is('SALES_OPERATIONS_UNAVAILABLE');
 
   const exportCsv = useAction(() => operationsApi.exportCsv(merchantId, filters), {
     success: t('exported', { count: data?.total ?? 0 }),

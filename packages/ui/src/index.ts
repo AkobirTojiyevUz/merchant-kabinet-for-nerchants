@@ -30,6 +30,7 @@ export {
   ApiError,
   createHttp,
   createTokenStore,
+  newKey,
   refreshSession,
   unwrap,
   type AccessTokenBody,

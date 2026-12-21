@@ -73,7 +73,11 @@ function RoleEditor({
         >
           <Input maxLength={40} />
         </Form.Item>
-        <Form.Item name="permissions" label={t('roles.can')}>
+        <Form.Item
+          name="permissions"
+          label={t('roles.can')}
+          rules={[{ required: true, type: 'array', min: 1, message: t('roles.permissionsRequired') }]}
+        >
           <Checkbox.Group
             style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
             options={PERMISSIONS.map((p) => ({ value: p, label: t(`permission.${p}`) }))}

@@ -76,23 +76,39 @@ export interface TokenStore {
   clear: () => void;
   expire: () => void;
   onExpire: (listener: () => void) => () => void;
+  /**
+   * Whether this browser signed in and has not signed out since: only then can the refresh cookie
+   * hold a session worth restoring. Without it a fresh visitor would get a 401 on every page load.
+   */
+  mayRestore: () => boolean;
 }
 
-/** sessionStorage-backed access token holder; one per app so cabinets don't share sessions. */
+/**
+ * sessionStorage-backed access token holder; one per app so cabinets don't share sessions.
+ * A localStorage mark (no token in it) remembers that a session exists, for new tabs and reloads.
+ */
 export function createTokenStore(key: string): TokenStore {
   const listeners = new Set<() => void>();
-  const storage = () => {
+  const markKey = `${key}.signed-in`;
+  const storage = (kind: 'sessionStorage' | 'localStorage') => {
     try {
-      return window.sessionStorage;
+      return window[kind];
     } catch {
       return null;
     }
   };
 
   const store: TokenStore = {
-    get: () => storage()?.getItem(key) ?? null,
-    set: (token) => storage()?.setItem(key, token),
-    clear: () => storage()?.removeItem(key),
+    get: () => storage('sessionStorage')?.getItem(key) ?? null,
+    set: (token) => {
+      storage('sessionStorage')?.setItem(key, token);
+      storage('localStorage')?.setItem(markKey, '1');
+    },
+    clear: () => {
+      storage('sessionStorage')?.removeItem(key);
+      storage('localStorage')?.removeItem(markKey);
+    },
+    mayRestore: () => !!store.get() || storage('localStorage')?.getItem(markKey) === '1',
     expire() {
       store.clear();
       listeners.forEach((fn) => fn());
@@ -147,10 +163,18 @@ async function errorBodyOf(data: unknown): Promise<ApiErrorBody | undefined> {
   return body && typeof body === 'object' ? body : undefined;
 }
 
-const newKey = () =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+/**
+ * UUID v4 for `Idempotency-Key`. `crypto.randomUUID` exists only in secure contexts (HTTPS, localhost):
+ * on plain HTTP the key is built from `getRandomValues`, still in the v4 format the server checks.
+ */
+export function newKey(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 type RetriableConfig = InternalAxiosRequestConfig & { _refreshed?: boolean };
 
@@ -234,7 +258,15 @@ export function createHttp(baseURL: string, tokens: TokenStore, options: HttpOpt
     },
   );
 
-  Object.assign(http, { refreshSession: refresh });
+  /** On start: only a browser that signed in asks; a dead cookie drops the mark, so it asks once. */
+  const restore = async () => {
+    if (!tokens.mayRestore()) return null;
+    const token = await refresh();
+    if (!token) tokens.clear();
+    return token;
+  };
+
+  Object.assign(http, { refreshSession: restore });
   return http;
 }
 
