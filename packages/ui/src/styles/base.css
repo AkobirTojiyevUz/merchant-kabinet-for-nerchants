@@ -8,6 +8,13 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* a theme switch repaints at once: nothing fades from the old colours to the new ones */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 body {
   margin: 0;
   background: var(--color-canvas);
@@ -105,7 +112,7 @@ h4.ant-typography {
 .ant-table-sticky-holder {
   box-shadow:
     0 1px 0 var(--color-border),
-    0 6px 10px -8px rgba(16, 24, 40, 0.25);
+    var(--shadow-sticky);
 }
 
 .ant-table-pagination.ant-pagination {
@@ -136,7 +143,7 @@ h4.ant-typography {
 }
 
 .ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:hover {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-accent);
   background: var(--brand-primary-soft);
 }
 
@@ -155,14 +162,14 @@ h4.ant-typography {
  * not as a word in the text. The selectors outrank antd's own variant rules without !important.
  */
 .ant-btn.ant-btn.ant-btn-variant-link {
-  --link-tone: var(--brand-primary);
+  --link-tone: var(--brand-accent);
   border: 1px solid color-mix(in srgb, var(--link-tone) 32%, transparent);
   background: color-mix(in srgb, var(--link-tone) 5%, transparent);
   color: var(--link-tone);
 }
 
 .ant-btn.ant-btn.ant-btn-variant-link.ant-btn-dangerous {
-  --link-tone: var(--color-danger);
+  --link-tone: var(--color-danger-text);
 }
 
 .ant-btn.ant-btn.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):hover {
@@ -194,7 +201,7 @@ h4.ant-typography {
 
 .ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected, .ant-segmented-item-disabled):hover {
   color: var(--brand-ink);
-  box-shadow: inset 0 0 0 1px var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-accent);
 }
 
 .ant-tabs-tab-active .ant-tabs-tab-btn,
@@ -225,6 +232,14 @@ h4.ant-typography {
   font-weight: 600;
 }
 
+/* the browser's autofill paints its own pale box inside the field: keep the field's own colours */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+}
 /* antd lets a help line take the whole gap to the next field, which glues it to the next label */
 .ant-form-item-with-help .ant-form-item-explain {
   margin-bottom: 10px;
@@ -305,7 +320,7 @@ a:focus-visible,
 .ant-segmented-item:has(:focus-visible),
 .ant-checkbox-input:focus-visible + .ant-checkbox-inner,
 [role='button']:focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
 }
 

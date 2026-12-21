@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { BrandMark } from './AppShell';
 import { LanguageSwitch } from './LanguageSwitch';
 import styles from './PublicShell.module.css';
+import { ThemeSwitch } from './ThemeSwitch';
 
 interface ShellProps {
   title: ReactNode;
@@ -22,6 +23,7 @@ export function PublicShell({ title, subtitle, renderBrand, actions, children }:
       <header className={styles.header}>
         {renderBrand ? renderBrand(brand) : brand}
         <div className={styles.actions}>
+          <ThemeSwitch />
           <LanguageSwitch />
           {actions}
         </div>

@@ -4,9 +4,10 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { languageConfig } from '../i18n/languages';
 import { feedback } from '../lib/feedback';
-import type { Brand } from '../tokens/brands';
+import type { BrandTheme } from '../tokens/brands';
 import { createTheme } from './createTheme';
 import { cssVariables } from './cssVariables';
+import { ThemeModeProvider, useThemeMode } from './themeMode';
 import '../styles/fonts.css';
 import '../styles/base.css';
 
@@ -22,16 +23,17 @@ function FeedbackBridge() {
 }
 
 interface Props {
-  brand: Brand;
+  brand: BrandTheme;
   queryClient: QueryClient;
   children: ReactNode;
 }
 
-/** Theme (antd + CSS variables), locale, toasts and data layer for an app. */
-export function AppProviders({ brand, queryClient, children }: Props) {
+function ThemedApp({ brand, queryClient, children }: Props) {
   const { i18n } = useTranslation();
-  const theme = useMemo(() => createTheme(brand), [brand]);
-  const variables = useMemo(() => cssVariables(brand), [brand]);
+  const { mode } = useThemeMode();
+  const colors = brand[mode];
+  const theme = useMemo(() => createTheme(colors, mode), [colors, mode]);
+  const variables = useMemo(() => cssVariables(colors, mode), [colors, mode]);
 
   return (
     <ConfigProvider theme={theme} locale={languageConfig(i18n.language).antd} table={TABLE_CONFIG}>
@@ -41,5 +43,14 @@ export function AppProviders({ brand, queryClient, children }: Props) {
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       </AntApp>
     </ConfigProvider>
+  );
+}
+
+/** Theme (antd + CSS variables, light or dark), locale, toasts and data layer for an app. */
+export function AppProviders(props: Props) {
+  return (
+    <ThemeModeProvider>
+      <ThemedApp {...props} />
+    </ThemeModeProvider>
   );
 }

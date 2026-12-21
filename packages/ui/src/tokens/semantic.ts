@@ -1,7 +1,9 @@
 import { palette } from './palette';
 
-/** Brand-independent roles: text, surfaces, borders, feedback colours. */
-export const neutral = {
+/** Light or dark: every colour role below has one value per mode. */
+export type ThemeMode = 'light' | 'dark';
+
+const neutralLight = {
   /** Body text and headings. */
   text: palette.ink[900],
   /** Form labels, table header text, nav items. */
@@ -10,7 +12,11 @@ export const neutral = {
   textMuted: palette.ink[600],
   /** Hints, placeholders, timestamps — still readable on the canvas. */
   textSubtle: palette.ink[500],
+  /** Text and icons on a solid brand or danger fill: white in both modes. */
+  onPrimary: palette.white,
   surface: palette.white,
+  /** Popups, dropdowns, modals: one step above the card in the dark theme. */
+  surfaceRaised: palette.white,
   /** Table header, read-only blocks inside a card. */
   surfaceAlt: palette.gray[75],
   /** Row hover. */
@@ -19,6 +25,8 @@ export const neutral = {
   surfacePressed: palette.gray[150],
   /** Page background: a clear step darker than white, so cards and controls stand off it. */
   canvas: palette.gray[100],
+  /** Tooltip background, under white text. */
+  tooltip: palette.ink[900],
   /** Dividers inside cards and between rows. */
   border: palette.gray[200],
   /** Line under the table header. */
@@ -32,7 +40,37 @@ export const neutral = {
   success: palette.green[700],
   warning: palette.amber[600],
   counter: palette.red[500],
-} as const;
+};
+
+export type Neutral = Record<keyof typeof neutralLight, string>;
+
+/** Same roles on a dark canvas: cards are lighter than the page, lines and text keep their contrast. */
+const neutralDark: Neutral = {
+  text: palette.mist[50],
+  textStrong: palette.mist[100],
+  textMuted: palette.mist[200],
+  textSubtle: palette.mist[300],
+  onPrimary: palette.white,
+  surface: palette.night[900],
+  surfaceRaised: palette.night[850],
+  surfaceAlt: palette.night[850],
+  surfaceHover: palette.night[825],
+  surfacePressed: palette.night[800],
+  canvas: palette.night[950],
+  tooltip: palette.night[650],
+  border: palette.night[700],
+  borderHeader: palette.night[675],
+  borderCard: palette.night[650],
+  borderStrong: palette.night[500],
+  danger: palette.signal.danger,
+  dangerText: palette.signal.dangerText,
+  success: palette.signal.success,
+  warning: palette.signal.warning,
+  counter: palette.red[500],
+};
+
+/** Brand-independent roles: text, surfaces, borders, feedback colours. */
+export const neutralFor = (mode: ThemeMode): Neutral => (mode === 'dark' ? neutralDark : neutralLight);
 
 export type Tone = 'success' | 'warning' | 'danger' | 'error' | 'neutral' | 'info' | 'suspended';
 
@@ -41,11 +79,13 @@ export interface ToneColors {
   fg: string;
 }
 
+type BaseTones = Record<Exclude<Tone, 'info'>, ToneColors>;
+
 /**
  * Status pill colours: saturated enough to read as a colour on a white row (not a grey smudge),
  * text 5.8–8.6:1 on its pill. `info` follows the brand, so it is filled in per brand.
  */
-export const baseTones: Record<Exclude<Tone, 'info'>, ToneColors> = {
+const tonesLight: BaseTones = {
   success: { bg: palette.green[100], fg: palette.green[800] },
   warning: { bg: palette.amber[150], fg: palette.amber[900] },
   danger: { bg: palette.red[150], fg: palette.red[800] },
@@ -54,11 +94,30 @@ export const baseTones: Record<Exclude<Tone, 'info'>, ToneColors> = {
   suspended: { bg: palette.indigo[100], fg: palette.indigo[800] },
 };
 
+const tonesDark: BaseTones = {
+  success: palette.toneNight.green,
+  warning: palette.toneNight.amber,
+  danger: palette.toneNight.red,
+  error: palette.toneNight.orange,
+  neutral: palette.toneNight.slate,
+  suspended: palette.toneNight.indigo,
+};
+
+export const baseTonesFor = (mode: ThemeMode): BaseTones => (mode === 'dark' ? tonesDark : tonesLight);
+
+interface Callout {
+  bg: string;
+  border: string;
+}
+
 /** Callout boxes (banners) — background + border. */
-export const callouts = {
-  warning: { bg: palette.amber[100], border: palette.amber[200] },
-  danger: { bg: palette.red[100], border: palette.red[200] },
-} as const;
+export const calloutsFor = (mode: ThemeMode): Record<'warning' | 'danger', Callout> =>
+  mode === 'dark'
+    ? { warning: palette.calloutNight.amber, danger: palette.calloutNight.red }
+    : {
+        warning: { bg: palette.amber[100], border: palette.amber[200] },
+        danger: { bg: palette.red[100], border: palette.red[200] },
+      };
 
 /** Controls 8, cards and popups 12, large panels 16; buttons, tags and chips are pills. */
 export const radii = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
@@ -77,9 +136,21 @@ export const typography = {
   caption: 12,
 } as const;
 
-/** Elevation: cards barely lift, popups and drawers float. */
-export const shadows = {
-  card: '0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04)',
-  raised: '0 4px 12px -2px rgba(16, 24, 40, 0.10), 0 2px 4px -2px rgba(16, 24, 40, 0.06)',
-  overlay: '0 12px 32px -4px rgba(16, 24, 40, 0.16), 0 4px 8px -4px rgba(16, 24, 40, 0.08)',
-} as const;
+/** `sticky` sits under a sticky table header. */
+type Shadows = Record<'card' | 'raised' | 'overlay' | 'sticky', string>;
+
+/** Elevation: cards barely lift, popups and drawers float. On a dark canvas the shadow is deeper to still show. */
+export const shadowsFor = (mode: ThemeMode): Shadows =>
+  mode === 'dark'
+    ? {
+        card: '0 1px 2px rgba(0, 0, 0, 0.4)',
+        raised: '0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4)',
+        overlay: '0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 4px 8px -4px rgba(0, 0, 0, 0.4)',
+        sticky: '0 6px 10px -8px rgba(0, 0, 0, 0.7)',
+      }
+    : {
+        card: '0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.04)',
+        raised: '0 4px 12px -2px rgba(16, 24, 40, 0.10), 0 2px 4px -2px rgba(16, 24, 40, 0.06)',
+        overlay: '0 12px 32px -4px rgba(16, 24, 40, 0.16), 0 4px 8px -4px rgba(16, 24, 40, 0.08)',
+        sticky: '0 6px 10px -8px rgba(16, 24, 40, 0.25)',
+      };

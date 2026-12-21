@@ -74,7 +74,7 @@ export function SetupModal() {
       }
     >
       <Flex vertical gap={16} align="start">
-        <EnvironmentOutlined style={{ fontSize: 28, color: 'var(--brand-primary)' }} />
+        <EnvironmentOutlined style={{ fontSize: 28, color: 'var(--brand-accent)' }} />
         <Typography.Title level={4} style={{ margin: 0 }}>
           {t(connect ? 'setup.connectTitle' : 'setup.title')}
         </Typography.Title>

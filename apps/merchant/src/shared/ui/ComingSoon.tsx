@@ -39,7 +39,7 @@ const label: CSSProperties = {
   borderRadius: 20,
   background: 'color-mix(in srgb, var(--color-surface) 60%, transparent)',
   border: '1px solid color-mix(in srgb, var(--color-surface) 80%, transparent)',
-  boxShadow: '0 12px 40px rgb(11 26 51 / 12%)',
+  boxShadow: 'var(--shadow-overlay)',
 };
 
 const icon: CSSProperties = {

@@ -60,6 +60,10 @@
   "language": {
     "label": "Interfeys tili"
   },
+  "theme": {
+    "toDark": "Tungi rejim",
+    "toLight": "Kunduzgi rejim"
+  },
   "pagination": {
     "total": "Jami: {{count}}"
   },

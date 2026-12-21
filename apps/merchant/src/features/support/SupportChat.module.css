@@ -33,17 +33,17 @@
   gap: 8px;
   padding: 14px 16px;
   background: var(--brand-inverse);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .headerMeta {
   font-size: 12px;
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .close {
   margin-inline-start: auto;
-  color: var(--color-surface) !important;
+  color: var(--color-on-primary) !important;
 }
 
 .messages {
@@ -81,7 +81,7 @@
 
 .mine .bubble {
   background: var(--brand-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .theirs .bubble {

@@ -1,5 +1,5 @@
 import { BellOutlined, LogoutOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
-import { AppShell, BrandMark, LanguageSwitch, UserMenu, type NavGroup } from '@uzcard/ui';
+import { AppShell, BrandMark, LanguageSwitch, ThemeSwitch, UserMenu, type NavGroup } from '@uzcard/ui';
 import { Badge, Button, Flex, Tooltip } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +54,7 @@ export function CabinetLayout() {
       headerStart={<EntitySwitcher />}
       headerEnd={
         <Flex align="center" gap={12}>
+          <ThemeSwitch />
           <LanguageSwitch />
           {!access.scoped && (
             <Tooltip title={actionable ? t('header.notificationsAction', { count: actionable }) : undefined}>
@@ -93,7 +94,7 @@ export function CabinetLayout() {
         support && (
           <>
             <div>{t('support.title', { hours: support.hours })}</div>
-            <div style={{ color: 'var(--color-surface)', fontWeight: 600 }}>{support.phone}</div>
+            <div style={{ color: 'var(--color-text)', fontWeight: 600 }}>{support.phone}</div>
             <div>{t('support.telegram', { handle: support.telegram })}</div>
           </>
         )

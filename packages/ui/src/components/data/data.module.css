@@ -147,13 +147,13 @@
 }
 
 .tab:hover {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-accent);
   background: var(--brand-primary-soft);
   color: var(--brand-ink);
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-accent);
   outline-offset: -2px;
 }
 
@@ -179,7 +179,7 @@
 
 .tabActive .tabCount {
   background: var(--brand-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 /* ---------- Panel ---------- */
@@ -387,17 +387,17 @@
 }
 
 .statClickable:hover {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-accent);
   box-shadow: var(--shadow-raised);
 }
 
 .statClickable:hover .statArrow {
-  color: var(--brand-primary);
+  color: var(--brand-accent);
   transform: translateX(2px);
 }
 
 .statClickable:focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
 }
 

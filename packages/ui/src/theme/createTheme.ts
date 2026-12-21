@@ -1,18 +1,25 @@
-import type { ThemeConfig } from 'antd';
+import { theme, type ThemeConfig } from 'antd';
 import type { Brand } from '../tokens/brands';
-import { neutral, radii, shadows, space, typography } from '../tokens/semantic';
+import { neutralFor, radii, shadowsFor, space, typography, type ThemeMode } from '../tokens/semantic';
 
 /** Height of the cabinet header: sticky table headers stop right under it. */
 export const HEADER_HEIGHT = 60;
 export const SIDER_WIDTH = 248;
 
-/** Maps design tokens onto Ant Design's theme. */
-export function createTheme(brand: Brand): ThemeConfig {
+/** Maps design tokens onto Ant Design's theme, for the light or the dark mode. */
+export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
   const focusRing = `0 0 0 3px ${brand.ring}`;
+  const neutral = neutralFor(mode);
+  const shadows = shadowsFor(mode);
 
   return {
     cssVar: { prefix: 'uz' },
+    // the dark algorithm derives what is not set below (alert fills, disabled states) from dark seeds
+    algorithm: mode === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
+      colorBgContainer: neutral.surface,
+      colorBgElevated: neutral.surfaceRaised,
+      colorTextLightSolid: neutral.onPrimary,
       colorPrimary: brand.primary,
       colorPrimaryHover: brand.primaryHover,
       colorInfo: brand.primary,
@@ -73,7 +80,7 @@ export function createTheme(brand: Brand): ThemeConfig {
         itemActiveBg: neutral.surfacePressed,
         // the current section is a solid brand pill with white text
         itemSelectedBg: brand.primary,
-        itemSelectedColor: neutral.surface,
+        itemSelectedColor: neutral.onPrimary,
         groupTitleColor: neutral.textSubtle,
         groupTitleFontSize: typography.caption,
         itemBorderRadius: radii.pill,
@@ -132,7 +139,7 @@ export function createTheme(brand: Brand): ThemeConfig {
         defaultBorderColor: neutral.borderCard,
         defaultColor: neutral.text,
         defaultHoverBg: brand.primarySoft,
-        defaultHoverBorderColor: brand.primary,
+        defaultHoverBorderColor: brand.accent,
         defaultHoverColor: brand.ink,
         defaultActiveBg: brand.tint,
         defaultActiveBorderColor: brand.primaryHover,
@@ -179,9 +186,9 @@ export function createTheme(brand: Brand): ThemeConfig {
         trackPadding: 3,
         itemColor: neutral.textMuted,
         itemHoverColor: neutral.text,
-        itemHoverBg: 'rgba(0, 0, 0, 0.04)',
+        itemHoverBg: neutral.surfaceHover,
         itemSelectedBg: brand.primary,
-        itemSelectedColor: neutral.surface,
+        itemSelectedColor: neutral.onPrimary,
         borderRadius: radii.pill,
         borderRadiusSM: radii.pill,
         borderRadiusLG: radii.pill,
@@ -192,12 +199,12 @@ export function createTheme(brand: Brand): ThemeConfig {
       Pagination: {
         borderRadius: radii.pill,
         itemActiveBg: brand.primary,
-        itemActiveColor: neutral.surface,
-        itemActiveColorHover: neutral.surface,
+        itemActiveColor: neutral.onPrimary,
+        itemActiveColorHover: neutral.onPrimary,
         itemBg: 'transparent',
         itemSize: 32,
       },
-      Tooltip: { borderRadius: radii.sm, colorBgSpotlight: neutral.text },
+      Tooltip: { borderRadius: radii.sm, colorBgSpotlight: neutral.tooltip },
       Modal: { borderRadiusLG: radii.lg, titleFontSize: 18 },
       Drawer: { footerPaddingBlock: space.md, footerPaddingInline: space.xl },
       Alert: { borderRadiusLG: radii.md, withDescriptionPadding: `${space.md}px ${space.lg}px` },

@@ -1,11 +1,14 @@
 import { palette } from './palette';
-import { baseTones, type Tone, type ToneColors } from './semantic';
+import { baseTonesFor, type ThemeMode, type Tone, type ToneColors } from './semantic';
 
+/** One brand in one mode. */
 export interface Brand {
-  name: string;
+  /** Solid fills under white text: primary buttons, the current nav item, counters. */
   primary: string;
   primaryHover: string;
   primarySoft: string;
+  /** Brand colour as a line or text on a card: link buttons, hovered outlines, focus ring. */
+  accent: string;
   /** Brand-tinted surfaces: selected nav item, active tab, selected row; `ink` is text on them. */
   tint: string;
   tintStrong: string;
@@ -19,6 +22,12 @@ export interface Brand {
   info: ToneColors;
 }
 
+export interface BrandTheme {
+  name: string;
+  light: Brand;
+  dark: Brand;
+}
+
 /**
  * Each app picks one brand. Re-skinning an app = editing its brand here;
  * no component hard-codes a colour.
@@ -26,20 +35,40 @@ export interface Brand {
 export const brands = {
   merchant: {
     name: 'merchant',
-    primary: palette.blue[500],
-    primaryHover: palette.blue[600],
-    primarySoft: palette.blue[50],
-    tint: palette.blue[175],
-    tintStrong: palette.blue[150],
-    ink: palette.blue[700],
-    ring: palette.blue.ring,
-    link: palette.blue[700],
-    linkHover: palette.blue[800],
-    inverse: palette.ink[900],
-    info: { bg: palette.blue[150], fg: palette.blue[700] },
+    light: {
+      primary: palette.blue[500],
+      primaryHover: palette.blue[600],
+      primarySoft: palette.blue[50],
+      accent: palette.blue[500],
+      tint: palette.blue[175],
+      tintStrong: palette.blue[150],
+      ink: palette.blue[700],
+      ring: palette.blue.ring,
+      link: palette.blue[700],
+      linkHover: palette.blue[800],
+      inverse: palette.ink[900],
+      info: { bg: palette.blue[150], fg: palette.blue[700] },
+    },
+    dark: {
+      primary: palette.blue.night[500],
+      primaryHover: palette.blue.night[400],
+      primarySoft: palette.blue.night.soft,
+      accent: palette.blue.night.link,
+      tint: palette.blue.night.tint,
+      tintStrong: palette.blue.night.tintStrong,
+      ink: palette.blue.night.ink,
+      ring: palette.blue.night.ring,
+      link: palette.blue.night.link,
+      linkHover: palette.blue.night.linkHover,
+      inverse: palette.night[800],
+      info: { bg: palette.blue.night.tintStrong, fg: palette.blue.night.ink },
+    },
   },
-} as const satisfies Record<string, Brand>;
+} as const satisfies Record<string, BrandTheme>;
 
 export type BrandName = keyof typeof brands;
 
-export const tonesFor = (brand: Brand): Record<Tone, ToneColors> => ({ ...baseTones, info: brand.info });
+export const tonesFor = (brand: Brand, mode: ThemeMode): Record<Tone, ToneColors> => ({
+  ...baseTonesFor(mode),
+  info: brand.info,
+});

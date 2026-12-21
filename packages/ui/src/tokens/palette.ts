@@ -33,6 +33,54 @@ export const palette = {
     700: '#1340B8',
     800: '#0B2E8F',
     ring: 'rgba(22, 82, 240, 0.2)',
+    /** Dark theme: white on 500 is 4.4:1; `ink` on `tint` 8.9:1; `link` on the dark card 7.6:1. */
+    night: {
+      500: '#3D6FF5',
+      400: '#5A86F7',
+      soft: '#16203A',
+      tint: '#1A2A4D',
+      tintStrong: '#21366A',
+      ink: '#B9CCFF',
+      link: '#8FB0FF',
+      linkHover: '#B9CCFF',
+      ring: 'rgba(90, 134, 247, 0.35)',
+    },
+  },
+
+  /**
+   * Dark theme surfaces and lines: 950 page canvas, 900 cards, 850 popups and table header,
+   * 825 row hover, 800 pressed, 700 dividers, 675 header line, 650 card and button outline,
+   * 600 secondary button outline, 500 input border (3.7:1 on a card).
+   */
+  night: {
+    950: '#0F1218',
+    900: '#171B22',
+    850: '#1E232C',
+    825: '#1B2028',
+    800: '#262C37',
+    700: '#2A303B',
+    675: '#333A46',
+    650: '#3A4250',
+    600: '#4A5262',
+    500: '#6B7485',
+  },
+  /** Dark theme text on a card: 50 body (15.6:1), 100 labels (12.1:1), 200 secondary (8.4:1), 300 hints (5.9:1). */
+  mist: { 50: '#E8EBF0', 100: '#CDD2DB', 200: '#A9B0BC', 300: '#8C94A2' },
+  /** Dark theme feedback colours: readable as text on a dark card, white still reads on `danger`. */
+  signal: { danger: '#E5484D', dangerText: '#FF8A80', success: '#3FBF7F', warning: '#E0A43A' },
+  /** Dark theme status pills: a deep fill of the tone with light text, 7–10:1 on its pill. */
+  toneNight: {
+    green: { bg: '#123A26', fg: '#7EE2A8' },
+    amber: { bg: '#3D2E0A', fg: '#F5CF6B' },
+    red: { bg: '#451A17', fg: '#FF9B92' },
+    orange: { bg: '#45230F', fg: '#FFB088' },
+    slate: { bg: '#2A303B', fg: '#CDD2DB' },
+    indigo: { bg: '#272255', fg: '#B9B0FF' },
+  },
+  /** Dark theme banners: a tinted card with a visible edge. */
+  calloutNight: {
+    amber: { bg: '#2B2210', border: '#5C4715' },
+    red: { bg: '#2E1513', border: '#6B2A24' },
   },
 
   green: { 50: '#E3F4EA', 100: '#D1F0DD', 700: '#0B6B3A', 800: '#0A6634' },

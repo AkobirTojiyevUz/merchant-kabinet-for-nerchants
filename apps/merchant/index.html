@@ -12,6 +12,20 @@
     />
     <title>UzCard Connect</title>
     <script>
+      // the saved theme (or the system one) before the app loads, so a dark page never flashes white
+      (function () {
+        var mode = null;
+        try {
+          mode = localStorage.getItem('uz-theme');
+        } catch (e) {}
+        if (mode !== 'light' && mode !== 'dark') {
+          mode = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = mode;
+        document.documentElement.style.colorScheme = mode;
+      })();
+    </script>
+    <script>
       // GitHub Pages hands deep links over as ?redirect=<path> (see .github/pages-404.html)
       (function () {
         var target = new URLSearchParams(location.search).get('redirect');

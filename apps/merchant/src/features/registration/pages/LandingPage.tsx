@@ -81,7 +81,7 @@ export function LandingPage() {
         <div className={styles.tiles}>
           {BENEFITS.map(({ key, icon }) => (
             <Flex key={key} gap={10} align="flex-start">
-              <span style={{ color: 'var(--brand-primary)', fontSize: 18 }}>{icon}</span>
+              <span style={{ color: 'var(--brand-accent)', fontSize: 18 }}>{icon}</span>
               <div>
                 <Typography.Text strong>{t(`landing.benefits.${key}.title`)}</Typography.Text>
                 <div className={styles.hint}>{t(`landing.benefits.${key}.text`)}</div>

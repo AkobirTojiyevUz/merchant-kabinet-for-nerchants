@@ -159,7 +159,7 @@
   height: 32px;
   border-radius: var(--radius-sm);
   background: var(--brand-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   font-size: 16px;
   font-weight: 800;
 }

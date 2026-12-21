@@ -52,9 +52,7 @@ export function EntitySwitcher() {
               .join(' · ')}
           </Caption>
         </Flex>
-        {m.merchantId === membership.merchantId && (
-          <CheckOutlined style={{ color: 'var(--brand-primary)' }} />
-        )}
+        {m.merchantId === membership.merchantId && <CheckOutlined style={{ color: 'var(--brand-accent)' }} />}
       </Flex>
     ),
   }));

@@ -21,7 +21,7 @@
 }
 
 .active {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-accent);
   background: var(--brand-primary-soft);
 }
 

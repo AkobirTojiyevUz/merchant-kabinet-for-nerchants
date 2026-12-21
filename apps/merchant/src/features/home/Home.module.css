@@ -101,11 +101,11 @@
 }
 
 .teaserLink:hover {
-  border-color: var(--brand-primary);
+  border-color: var(--brand-accent);
 }
 
 .teaserLink:focus-visible {
-  outline: 2px solid var(--brand-primary);
+  outline: 2px solid var(--brand-accent);
   outline-offset: 2px;
 }
 
