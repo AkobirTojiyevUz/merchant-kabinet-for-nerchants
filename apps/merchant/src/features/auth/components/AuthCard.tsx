@@ -3,6 +3,7 @@ import { AuthPanel } from '@uzcard/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { Showcase } from '@/features/registration/components/Showcase';
 
 interface Props {
   title: ReactNode;
@@ -19,6 +20,7 @@ export function AuthCard({ backToLogin, ...panel }: Props) {
   return (
     <AuthPanel
       {...panel}
+      aside={<Showcase />}
       back={
         backToLogin && (
           <Link to="/login">

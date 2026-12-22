@@ -1,5 +1,6 @@
-import { Grid, Pagination, Spin, Table, type TableProps } from 'antd';
+import { Checkbox, Grid, Pagination, Spin, Table, type TableProps } from 'antd';
 import { useState, type Key, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LIST_PAGINATION, TABLE_SCROLL, TABLE_STICKY } from '../../lib/table';
 import styles from './DataTable.module.css';
 import { EmptyState } from './EmptyState';
@@ -84,6 +85,7 @@ export function DataTable<T extends object>({
           render={renderMobile}
           onRowClick={onRowClick}
           pagination={pagination}
+          rowSelection={rowSelection}
         />
       ) : (
         <Table<T>
@@ -106,7 +108,7 @@ export function DataTable<T extends object>({
   );
 }
 
-function MobileList<T>({
+function MobileList<T extends object>({
   rows,
   loading,
   empty,
@@ -114,6 +116,7 @@ function MobileList<T>({
   render,
   onRowClick,
   pagination,
+  rowSelection,
 }: {
   rows: readonly T[] | undefined;
   loading?: boolean;
@@ -122,7 +125,9 @@ function MobileList<T>({
   render: (row: T) => ReactNode;
   onRowClick?: (row: T) => void;
   pagination: TableProps<T>['pagination'];
+  rowSelection?: TableProps<T>['rowSelection'];
 }) {
+  const { t } = useTranslation('ui');
   const [localPage, setLocalPage] = useState(1);
   const all = rows ?? [];
   const config = pagination || undefined;
@@ -141,12 +146,59 @@ function MobileList<T>({
     );
   if (!all.length) return <>{empty}</>;
 
+  // the same selection contract as the table: keys, rows and per-row checkbox props
+  const selected = new Set(rowSelection?.selectedRowKeys);
+  const selectable = rowSelection
+    ? all.filter((row) => !rowSelection.getCheckboxProps?.(row).disabled).map((row) => keyOf(rowKey, row))
+    : [];
+  const select = (keys: Key[], type: 'single' | 'all') =>
+    rowSelection?.onChange?.(
+      keys,
+      all.filter((row) => keys.includes(keyOf(rowKey, row))),
+      { type },
+    );
+  const chosen = selectable.filter((key) => selected.has(key)).length;
+
   return (
     <>
+      {rowSelection && (
+        <div className={styles.selectAll}>
+          <Checkbox
+            checked={!!chosen && chosen === selectable.length}
+            indeterminate={!!chosen && chosen < selectable.length}
+            disabled={!selectable.length}
+            onChange={(e) =>
+              select(
+                e.target.checked
+                  ? [...new Set([...selected, ...selectable])]
+                  : [...selected].filter((key) => !selectable.includes(key)),
+                'all',
+              )
+            }
+          >
+            {t('actions.selectAll')}
+          </Checkbox>
+        </div>
+      )}
       <ul className={styles.list}>
         {shown.map((row) => (
           <li key={keyOf(rowKey, row)} className={styles.item}>
-            {onRowClick ? (
+            {rowSelection ? (
+              <label className={styles.itemSelect}>
+                <Checkbox
+                  checked={selected.has(keyOf(rowKey, row))}
+                  disabled={rowSelection.getCheckboxProps?.(row).disabled}
+                  onChange={(e) => {
+                    const key = keyOf(rowKey, row);
+                    select(
+                      e.target.checked ? [...selected, key] : [...selected].filter((k) => k !== key),
+                      'single',
+                    );
+                  }}
+                />
+                <div className={styles.itemSelectBody}>{render(row)}</div>
+              </label>
+            ) : onRowClick ? (
               <div
                 role="button"
                 tabIndex={0}

@@ -1,5 +1,5 @@
 import { PageHeader } from '@uzcard/ui';
-import { Button, Card, Col, Flex, Row, Skeleton, Typography } from 'antd';
+import { Button, Card, Flex, Skeleton, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -75,8 +75,8 @@ function ProductCard({ code }: { code: ProductCode }) {
       {loading ? (
         <Skeleton active />
       ) : (
-        <Flex vertical gap={16}>
-          <Flex align="center" gap={12} wrap>
+        <Flex vertical gap={16} style={{ height: '100%' }}>
+          <Flex align="center" gap={12}>
             <ProductMark code={code} />
             <Typography.Title level={4} style={{ margin: 0, flex: 1 }}>
               {t(`common:product.${code}`)}
@@ -94,7 +94,8 @@ function ProductCard({ code }: { code: ProductCode }) {
           </div>
           <Button
             type="primary"
-            style={{ alignSelf: 'flex-start' }}
+            block
+            className={styles.cardAction}
             onClick={() => void navigate(productSlug(code))}
           >
             {connected ? t('open') : t('connect')}
@@ -110,13 +111,11 @@ export function ProductsPage() {
   return (
     <div className="page">
       <PageHeader title={t('title')} description={t('subtitle')} />
-      <Row gutter={[16, 16]}>
+      <div className={styles.cards}>
         {PRODUCTS.map((code) => (
-          <Col key={code} xs={24} xl={12} xxl={8}>
-            <ProductCard code={code} />
-          </Col>
+          <ProductCard key={code} code={code} />
         ))}
-      </Row>
+      </div>
     </div>
   );
 }

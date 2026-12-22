@@ -6,19 +6,17 @@ import { useNavigate } from 'react-router';
 import { useSession } from '@/shared/session/useSession';
 import type { Membership } from '@/shared/types/domain';
 
-/** Name with its INN/branch underneath; on phones only the (truncated) name fits next to the header icons. */
+/** Name with its INN/branch underneath; takes the free width of the header and shortens only past it. */
 function EntityTitle({ name, caption }: { name: string; caption: string }) {
   const screens = Grid.useBreakpoint();
   return (
-    <Flex vertical style={{ lineHeight: 1.3, minWidth: 0, maxWidth: screens.md ? 360 : 140 }}>
+    <Flex vertical style={{ lineHeight: 1.3, minWidth: 0, maxWidth: 360 }}>
       <Typography.Text strong ellipsis style={{ fontSize: screens.md ? 15 : 14 }}>
         {name}
       </Typography.Text>
-      {screens.md && (
-        <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
-          {caption}
-        </Typography.Text>
-      )}
+      <Typography.Text type="secondary" ellipsis style={{ fontSize: 12 }}>
+        {caption}
+      </Typography.Text>
     </Flex>
   );
 }
@@ -82,9 +80,9 @@ export function EntitySwitcher() {
       <button
         type="button"
         aria-label={t('header.switchEntity')}
-        style={{ all: 'unset', cursor: 'pointer', minWidth: 0 }}
+        style={{ all: 'unset', cursor: 'pointer', minWidth: 0, paddingBlock: 4 }}
       >
-        <Flex align="center" gap={8}>
+        <Flex align="center" gap={8} style={{ minWidth: 0 }}>
           <EntityTitle name={membership.legalName} caption={t('inn', { inn: formatInn(membership.inn) })} />
           <CaretDownOutlined style={{ fontSize: 11, color: 'var(--color-text-muted)' }} />
         </Flex>

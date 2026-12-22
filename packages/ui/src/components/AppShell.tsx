@@ -2,8 +2,9 @@ import { MenuOutlined } from '@ant-design/icons';
 import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { SIDER_WIDTH } from '../theme/createTheme';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { PHONE_QUERY, SIDER_WIDTH } from '../theme/createTheme';
 import styles from './AppShell.module.css';
 
 export interface NavItem {
@@ -71,12 +72,19 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
         </span>
       ),
     });
-    return groups.map((group) => ({
-      type: 'group' as const,
-      key: group.key,
-      label: group.title,
-      children: group.items.map(toItem),
-    }));
+    // the first group has no heading: its items sit at the top without an empty title line
+    return groups.flatMap<NonNullable<MenuProps['items']>[number]>((group) =>
+      group.title
+        ? [
+            {
+              type: 'group' as const,
+              key: group.key,
+              label: group.title,
+              children: group.items.map(toItem),
+            },
+          ]
+        : group.items.map(toItem),
+    );
   }, [groups]);
 
   const selected = activePath(groups, pathname);
@@ -94,9 +102,65 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
   );
 }
 
+/** The dot sits on the icon, not on the corner of the wide pill around it. */
+const DOT_OFFSET: [number, number] = [-15, 5];
+
+/** Phone navigation under the thumb: the main sections and the full menu. */
+function BottomNav({
+  tabs,
+  active,
+  menuBadge,
+  onMenu,
+}: {
+  tabs: NavItem[];
+  active: string | undefined;
+  menuBadge: boolean;
+  onMenu: () => void;
+}) {
+  const { t } = useTranslation('ui');
+  // a section that has no tab of its own lights up «Menu», where it lives
+  const inMenu = !!active && !tabs.some((tab) => tab.path === active);
+
+  return (
+    <nav className={styles.bottomNav} aria-label={t('actions.menu')}>
+      {tabs.map((tab) => (
+        <Link
+          key={tab.path}
+          to={tab.path}
+          className={styles.bottomTab}
+          aria-current={tab.path === active ? 'page' : undefined}
+        >
+          <Badge dot={!!tab.badge} title={tab.badgeTitle} offset={DOT_OFFSET}>
+            <span className={styles.bottomIcon}>{tab.icon}</span>
+          </Badge>
+          <span className={styles.bottomLabel}>{tab.label}</span>
+        </Link>
+      ))}
+      <button
+        type="button"
+        className={styles.bottomTab}
+        data-current={inMenu || undefined}
+        aria-label={t('actions.openMenu')}
+        onClick={onMenu}
+      >
+        <Badge dot={menuBadge} offset={DOT_OFFSET}>
+          <span className={styles.bottomIcon}>
+            <MenuOutlined />
+          </span>
+        </Badge>
+        <span className={styles.bottomLabel}>{t('actions.menu')}</span>
+      </button>
+    </nav>
+  );
+}
+
 interface Props {
   brand: ReactNode;
   nav: NavGroup[];
+  /** Up to four sections for the phone's bottom bar; without them a phone keeps the menu button in the header. */
+  phoneTabs?: NavItem[];
+  /** Language and theme for a phone, where the header has no room: shown in the menu drawer. */
+  phoneTools?: ReactNode;
   /** Left part of the header (search, organisation switcher). */
   headerStart?: ReactNode;
   /** Right part of the header (language, notifications, profile). */
@@ -109,11 +173,25 @@ interface Props {
 }
 
 /** Sidebar + header layout shared by all cabinets; collapses to a drawer below `xl` so tablets keep the full width for tables. */
-export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, banner, children }: Props) {
+export function AppShell({
+  brand,
+  nav,
+  phoneTabs,
+  phoneTools,
+  headerStart,
+  headerEnd,
+  siderFooter,
+  banner,
+  children,
+}: Props) {
   const { t } = useTranslation('ui');
   const screens = Grid.useBreakpoint();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const compact = !screens.xl;
+  const phone = useMediaQuery(PHONE_QUERY);
+  const { pathname } = useLocation();
+  const bottomNav = phone && !!phoneTabs?.length;
+  const tabPaths = new Set(phoneTabs?.map((tab) => tab.path));
 
   const sider = (onNavigate?: () => void) => (
     <div className={styles.siderInner}>
@@ -121,12 +199,13 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
       <nav className={styles.nav}>
         <SideNav groups={nav} onNavigate={onNavigate} />
       </nav>
+      {phone && phoneTools && <div className={styles.phoneTools}>{phoneTools}</div>}
       {siderFooter && <div className={styles.siderFooter}>{siderFooter}</div>}
     </div>
   );
 
   return (
-    <Layout className={styles.root}>
+    <Layout className={bottomNav ? `${styles.root} ${styles.withBottomNav}` : styles.root}>
       {!compact && (
         <Layout.Sider width={SIDER_WIDTH} className={styles.sider}>
           {sider()}
@@ -136,7 +215,7 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
       <Drawer
         open={compact && drawerOpen}
         placement="left"
-        size={SIDER_WIDTH + 16}
+        size={phone ? 'min(86vw, 340px)' : SIDER_WIDTH + 16}
         closable={false}
         onClose={() => setDrawerOpen(false)}
         styles={{ body: { padding: 0 } }}
@@ -146,7 +225,7 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
 
       <Layout>
         <Layout.Header className={styles.header}>
-          {compact && (
+          {compact && !bottomNav && (
             <Button
               type="text"
               icon={<MenuOutlined />}
@@ -162,6 +241,15 @@ export function AppShell({ brand, nav, headerStart, headerEnd, siderFooter, bann
           {children}
         </Layout.Content>
       </Layout>
+
+      {bottomNav && (
+        <BottomNav
+          tabs={phoneTabs}
+          active={activePath(nav, pathname)}
+          menuBadge={nav.some((g) => g.items.some((i) => !!i.badge && !tabPaths.has(i.path)))}
+          onMenu={() => setDrawerOpen(true)}
+        />
+      )}
     </Layout>
   );
 }

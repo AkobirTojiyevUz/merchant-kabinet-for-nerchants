@@ -13,7 +13,7 @@ export {
   type ToneColors,
 } from './tokens/semantic';
 export { brands, tonesFor, type Brand, type BrandName, type BrandTheme } from './tokens/brands';
-export { createTheme, HEADER_HEIGHT, SIDER_WIDTH } from './theme/createTheme';
+export { createTheme, HEADER_HEIGHT, PHONE_QUERY, SIDER_WIDTH } from './theme/createTheme';
 export { cssVariables } from './theme/cssVariables';
 export { AppProviders } from './theme/AppProviders';
 export { THEME_STORAGE_KEY, useThemeMode } from './theme/themeMode';
@@ -48,6 +48,7 @@ export { downloadFile, saveBlob } from './api/download';
 export { feedback } from './lib/feedback';
 export * from './lib/format';
 export { checkPassword, PASSWORD_RULES, type PasswordRule } from './lib/password';
+export { useMediaQuery } from './lib/useMediaQuery';
 export { useDebounced } from './lib/useDebounced';
 export { useUrlFilters } from './lib/useUrlFilters';
 export { LIST_PAGINATION, MODAL_TABLE_SCROLL, TABLE_SCROLL, TABLE_STICKY } from './lib/table';

@@ -12,13 +12,13 @@ export const palette = {
   ink: { 900: '#1A1D24', 700: '#2F3542', 600: '#4B5363', 500: '#5A6273' },
   /** Surfaces and lines: 50 row hover, 75 table header, 100 page canvas (white cards stand off it), 200 dividers, 300 card and button outline, 400 input border (3.1:1). */
   gray: {
-    50: '#F5F7FA',
-    75: '#EEF1F6',
-    100: '#E9ECF1',
+    50: '#F8F9FC',
+    75: '#F3F5FA',
+    100: '#F0F2F7',
     150: '#E2E6EC',
-    200: '#E1E5EB',
+    200: '#E6E9F0',
     250: '#D5DAE2',
-    300: '#C8CED8',
+    300: '#D9DEE8',
     400: '#8C94A2',
   },
 
@@ -33,6 +33,10 @@ export const palette = {
     700: '#1340B8',
     800: '#0B2E8F',
     ring: 'rgba(22, 82, 240, 0.2)',
+    /** Solid brand fills with depth: white text passes AA on both ends. */
+    gradient: 'linear-gradient(135deg, #2F63F5 0%, #1246D6 100%)',
+    /** Large brand surfaces (sign-in panel, home hero). */
+    hero: 'radial-gradient(120% 140% at 100% 0%, #3B6FFA 0%, transparent 55%), linear-gradient(140deg, #1648D8 0%, #0A2A86 100%)',
     /** Dark theme: white on 500 is 4.4:1; `ink` on `tint` 8.9:1; `link` on the dark card 7.6:1. */
     night: {
       500: '#3D6FF5',
@@ -44,6 +48,8 @@ export const palette = {
       link: '#8FB0FF',
       linkHover: '#B9CCFF',
       ring: 'rgba(90, 134, 247, 0.35)',
+      gradient: 'linear-gradient(135deg, #4474F6 0%, #2B5AE0 100%)',
+      hero: 'radial-gradient(120% 140% at 100% 0%, #2B57C9 0%, transparent 55%), linear-gradient(140deg, #1A3A93 0%, #101C42 100%)',
     },
   },
 
@@ -53,14 +59,14 @@ export const palette = {
    * 600 secondary button outline, 500 input border (3.7:1 on a card).
    */
   night: {
-    950: '#0F1218',
-    900: '#171B22',
-    850: '#1E232C',
-    825: '#1B2028',
+    950: '#0B0E14',
+    900: '#141922',
+    850: '#1C222D',
+    825: '#191F29',
     800: '#262C37',
-    700: '#2A303B',
+    700: '#262D39',
     675: '#333A46',
-    650: '#3A4250',
+    650: '#313948',
     600: '#4A5262',
     500: '#6B7485',
   },

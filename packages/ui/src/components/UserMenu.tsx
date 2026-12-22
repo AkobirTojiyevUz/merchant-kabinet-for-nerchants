@@ -22,8 +22,11 @@ export function UserMenu({ name, caption, menu }: Props) {
 
   return (
     <Dropdown trigger={['click']} menu={menu}>
-      <Flex align="center" gap={10} style={{ cursor: 'pointer' }} role="button" tabIndex={0}>
-        <Avatar style={{ background: 'var(--tone-info-bg)', color: 'var(--tone-info-fg)', fontWeight: 700 }}>
+      <Flex align="center" gap={10} style={{ flex: 'none', cursor: 'pointer' }} role="button" tabIndex={0}>
+        <Avatar
+          size={40}
+          style={{ background: 'var(--tone-info-bg)', color: 'var(--tone-info-fg)', fontWeight: 700 }}
+        >
           {initials(name)}
         </Avatar>
         {screens.md && (

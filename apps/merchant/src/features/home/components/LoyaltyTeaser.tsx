@@ -1,5 +1,5 @@
 import { BarChartOutlined, PrinterOutlined } from '@ant-design/icons';
-import { Button, Card, Flex, Typography } from 'antd';
+import { Button, Flex } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { cabinetPath } from '@/app/sections';
@@ -16,13 +16,11 @@ export function LoyaltyTeaser() {
   const navigate = useNavigate();
 
   return (
-    <Card className={styles.teaser} styles={{ body: { padding: 24 } }}>
-      <Flex vertical gap={16}>
+    <section className={styles.teaser}>
+      <Flex vertical gap={20}>
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>
-            {t('teaser.title')}
-          </Typography.Title>
-          <Typography.Text type="secondary">{t('teaser.text')}</Typography.Text>
+          <h2 className={styles.teaserTitle}>{t('teaser.title')}</h2>
+          <p className={styles.teaserText}>{t('teaser.text')}</p>
         </div>
         <div className={styles.teaserLinks}>
           {LINKS.map(({ key, icon }) => (
@@ -37,21 +35,15 @@ export function LoyaltyTeaser() {
               </span>
               <span>
                 <b>{t(`teaser.${key}.title`)}</b>
-                <span className="muted" style={{ display: 'block', fontSize: 12 }}>
-                  {t(`teaser.${key}.text`)}
-                </span>
+                <span className={styles.teaserLinkText}>{t(`teaser.${key}.text`)}</span>
               </span>
             </button>
           ))}
         </div>
-        <Button
-          type="primary"
-          style={{ alignSelf: 'flex-start' }}
-          onClick={() => void navigate(cabinetPath('analytics'))}
-        >
+        <Button className={styles.teaserCta} onClick={() => void navigate(cabinetPath('analytics'))}>
           {t('teaser.cta')}
         </Button>
       </Flex>
-    </Card>
+    </section>
   );
 }

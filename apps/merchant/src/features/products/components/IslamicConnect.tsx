@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Caption, LIST_PAGINATION, Pill } from '@uzcard/ui';
+import { Caption, LIST_PAGINATION, PHONE_QUERY, useMediaQuery } from '@uzcard/ui';
 import { Alert, Button, Card, Checkbox, Flex, Skeleton, Table, Typography } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { terminalsApi } from '@/features/terminals/api';
+import { previewColumns } from '@/features/terminals/components/previewColumns';
 import { useProductChange, useTerminalRights } from '@/features/terminals/hooks';
 import { useOfferItem, useTermLabel } from '@/features/terminals/labels';
 import type { PreviewRow, TerminalRow } from '@/features/terminals/types';
@@ -32,6 +33,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
   const termLabel = useTermLabel();
   const offerLabel = useOfferItem();
   const rights = useTerminalRights();
+  const phone = useMediaQuery(PHONE_QUERY);
   // The catalogue's default term is always on and cannot be removed.
   const defaultTerm = info.defaultTerm as InstallmentTerm;
   const [terms, setTerms] = useState<InstallmentTerm[]>(() => [
@@ -116,25 +118,11 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
                   onChange: (keys) => setPicked(keys as string[]),
                   getCheckboxProps: (row) => ({ disabled: !!row.skip }),
                 }}
-                columns={[
-                  { key: 'tid', dataIndex: 'tid', render: (tid: string) => <b className="mono">{tid}</b> },
-                  {
-                    key: 'branch',
-                    dataIndex: 'branchName',
-                    render: (name: string | null) => name ?? t('terminals:noBranch'),
-                  },
-                  {
-                    key: 'skip',
-                    align: 'right',
-                    render: (_, row) =>
-                      row.skip &&
-                      row.skip !== 'not_connected' && (
-                        <Pill tone="neutral" plain>
-                          {t(`wizard.skip.${row.skip}`)}
-                        </Pill>
-                      ),
-                  },
-                ]}
+                columns={previewColumns({
+                  phone,
+                  noBranch: t('terminals:noBranch'),
+                  note: (row) => row.skip && row.skip !== 'not_connected' && t(`wizard.skip.${row.skip}`),
+                })}
                 showHeader={false}
               />
             )}

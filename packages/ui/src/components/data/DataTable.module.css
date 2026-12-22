@@ -98,6 +98,30 @@
   background: var(--color-surface-hover);
 }
 
+/* choosing rows on a phone: the whole block is the checkbox's label */
+.selectAll {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+}
+
+.itemSelect {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  cursor: pointer;
+}
+
+.itemSelect:has(input:checked) {
+  background: var(--brand-primary-soft);
+}
+
+.itemSelectBody {
+  flex: 1;
+  min-width: 0;
+}
+
 .itemStatic {
   padding: var(--space-md);
 }

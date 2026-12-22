@@ -108,7 +108,7 @@
   .fab,
   .panel {
     right: 16px;
-    bottom: 16px;
+    bottom: calc(16px + var(--bottom-nav, 0px));
   }
 
   /* on a phone the label would cover table rows: keep only the round icon */

@@ -98,7 +98,11 @@ export function StatCard({
   const body = (
     <>
       <div className={styles.statLabel}>
-        {icon}
+        {icon && (
+          <span className={styles.statIcon} aria-hidden>
+            {icon}
+          </span>
+        )}
         <span className={styles.statLabelText}>{label}</span>
         {onClick && <RightOutlined className={styles.statArrow} aria-hidden />}
       </div>

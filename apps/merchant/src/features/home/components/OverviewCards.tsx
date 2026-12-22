@@ -1,3 +1,4 @@
+import { AlertOutlined, AppstoreOutlined, MobileOutlined } from '@ant-design/icons';
 import { Caption, StatCard, StatGrid } from '@uzcard/ui';
 import { Flex } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -27,6 +28,7 @@ export function OverviewCards({ overview }: { overview: Overview }) {
   return (
     <StatGrid min={260}>
       <StatCard
+        icon={<MobileOutlined />}
         label={t('kpi.terminals')}
         value={
           terminals.active === null
@@ -45,6 +47,7 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       </StatCard>
 
       <StatCard
+        icon={<AlertOutlined />}
         label={t('kpi.attention')}
         value={issues}
         tone={blocked ? 'danger' : 'default'}
@@ -60,7 +63,11 @@ export function OverviewCards({ overview }: { overview: Overview }) {
       </StatCard>
 
       {access.isOwner && (
-        <StatCard label={t('kpi.products')} onClick={() => void navigate(cabinetPath('products'))}>
+        <StatCard
+          icon={<AppstoreOutlined />}
+          label={t('kpi.products')}
+          onClick={() => void navigate(cabinetPath('products'))}
+        >
           {/* Unknown states (integration-hub down): every product «unknown»; otherwise only those reported. */}
           {PRODUCTS.filter((p) => !overview.products || overview.products[p]).map((p) => (
             <Flex key={p} justify="space-between" align="center" gap={8}>

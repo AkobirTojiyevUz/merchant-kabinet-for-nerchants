@@ -30,6 +30,9 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  /* a notched phone held sideways: nothing hides under the cut-out */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 /* Page frame: one width, one rhythm for every cabinet page. */
@@ -43,6 +46,20 @@ body {
   box-sizing: border-box;
   /* bottom space keeps the floating help button off the last row */
   padding: var(--space-xl) var(--space-xl) 96px;
+  animation: page-in 0.24s ease-out;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
 }
 
 .page--narrow {
@@ -52,7 +69,8 @@ body {
 @media (max-width: 768px) {
   .page {
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-md) 88px;
+    /* the phone tab bar covers the bottom of the screen */
+    padding: var(--space-md) var(--space-md) calc(var(--bottom-nav, 56px) + var(--space-xxl));
   }
 }
 
@@ -83,6 +101,55 @@ h4.ant-typography {
 
 .ant-card-head-title {
   font-weight: 700;
+}
+
+/* a long card title wraps instead of ending in «…»; its actions drop below when they do not fit */
+.ant-card .ant-card-head-title {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 600px) {
+  .ant-card .ant-card-head {
+    padding-block: var(--space-sm);
+  }
+
+  .ant-card .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+  }
+
+  .ant-card .ant-card-head-title {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
+  .ant-card .ant-card-extra {
+    margin-inline-start: 0;
+  }
+}
+
+/* Primary buttons carry the brand gradient and a soft glow; the flat colour stays underneath as a fallback. */
+.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled) {
+  background-image: var(--brand-gradient);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 6px 16px -8px color-mix(in srgb, var(--brand-primary) 70%, transparent);
+  transition:
+    filter 0.15s,
+    box-shadow 0.15s;
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled):hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 10px 22px -8px color-mix(in srgb, var(--brand-primary) 75%, transparent);
+}
+
+.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled):active {
+  filter: brightness(0.95);
 }
 
 /* Tables: column grid lines, a brand-tinted bold header that never wraps mid-word. */
@@ -155,6 +222,73 @@ h4.ant-typography {
 
 .ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-disabled {
   opacity: 0.55;
+}
+
+/* tabs that do not fit fade out, and the «more» button is as easy to tap as a tab */
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-wrap-ping-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-more {
+  min-width: 40px;
+  border: 1.5px solid var(--color-border-card);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+/* a two-month range calendar is wider than a phone: the months go one under the other */
+@media (max-width: 600px) {
+  .ant-picker-dropdown .ant-picker-panels {
+    flex-direction: column;
+  }
+
+  .ant-picker-dropdown .ant-picker-panel-container {
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+
+  /* and the calendar is a sheet at the bottom: next to its field it runs past the edges of the screen */
+  .ant-picker-dropdown-range {
+    position: fixed !important;
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    min-width: 0 !important;
+  }
+
+  .ant-picker-dropdown-range
+    :is(
+      .ant-picker-panel-container,
+      .ant-picker-panel-layout > div,
+      .ant-picker-panels,
+      .ant-picker-panel,
+      .ant-picker-date-panel,
+      .ant-picker-month-panel,
+      .ant-picker-year-panel,
+      .ant-picker-content
+    ) {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  .ant-picker-dropdown-range .ant-picker-range-arrow {
+    display: none !important;
+  }
+}
+
+/* On phones a notice's action drops under the text instead of squeezing it. */
+@media (max-width: 600px) {
+  .ant-alert:has(> .ant-alert-actions) {
+    flex-wrap: wrap;
+  }
+
+  .ant-alert > .ant-alert-section {
+    flex: 1 1 0;
+  }
+
+  .ant-alert > .ant-alert-actions {
+    flex-basis: 100%;
+    margin: 10px 0 0;
+  }
 }
 
 /*
@@ -230,6 +364,43 @@ h4.ant-typography {
 
 .ant-tag {
   font-weight: 600;
+}
+
+/* the hidden search field of a select counts too: under 16px iOS zooms the page in on focus */
+@media (max-width: 767px) {
+  .ant-select input,
+  .ant-pagination input {
+    font-size: 16px !important;
+  }
+
+  /* window buttons that do not fit one line keep a gap between the lines */
+  .ant-modal .ant-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .ant-modal .ant-modal-footer > .ant-btn {
+    margin-inline-start: 0 !important;
+  }
+
+  /* closing a window or clearing a field must not need a precise tap */
+  .ant-drawer .ant-drawer-close,
+  .ant-modal .ant-modal-close {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ant-input-clear-icon {
+    position: relative;
+  }
+
+  .ant-input-clear-icon::before {
+    position: absolute;
+    inset: -14px;
+    content: '';
+  }
 }
 
 /* the browser's autofill paints its own pale box inside the field: keep the field's own colours */
@@ -381,6 +552,44 @@ a:focus-visible,
   height: 6px;
   border-radius: 50%;
   background: currentColor;
+}
+
+/* on phones a long status or button goes to a second line instead of widening the page */
+@media (max-width: 767px) {
+  .status {
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+    padding-block: 4px;
+    box-sizing: border-box;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .status::before {
+    flex: none;
+  }
+
+  .page .ant-btn:not(.ant-btn-icon-only),
+  .ant-modal .ant-btn:not(.ant-btn-icon-only),
+  .ant-drawer .ant-btn:not(.ant-btn-icon-only) {
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding-block: 6px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .page .ant-btn-sm:not(.ant-btn-icon-only),
+  .ant-modal .ant-btn-sm:not(.ant-btn-icon-only),
+  .ant-drawer .ant-btn-sm:not(.ant-btn-icon-only) {
+    min-height: 38px;
+  }
+
+  .page .ant-btn-lg:not(.ant-btn-icon-only) {
+    min-height: 48px;
+  }
 }
 
 .status--plain::before {

@@ -68,6 +68,17 @@
   border-style: dashed;
 }
 
+@media (max-width: 767px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .tile {
+    height: 40px;
+    padding-inline: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile:hover:not(:disabled) {
     transform: none;

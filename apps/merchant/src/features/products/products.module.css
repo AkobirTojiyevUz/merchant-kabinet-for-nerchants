@@ -1,5 +1,23 @@
+/* equal cards; the button of each sits on the same line */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
 .card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+}
+
+.card :global(.ant-card-body) {
+  flex: 1;
+  container-type: inline-size;
+}
+
+.cardAction {
+  margin-top: auto;
 }
 
 .mark {
@@ -31,7 +49,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 8px;
 }
 
@@ -43,6 +61,41 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-alt);
   font-size: 13px;
+}
+
+/* in a narrow card a fact is one line: name on the left, value on the right */
+@container (max-width: 440px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fact {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .fact b {
+    text-align: end;
+  }
+}
+
+@media (max-width: 600px) {
+  .highlights .highlight {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .highlights .highlightValue {
+    font-size: 24px;
+    white-space: nowrap;
+  }
+
+  .highlights .highlightLabel {
+    text-align: end;
+  }
 }
 
 .layout {

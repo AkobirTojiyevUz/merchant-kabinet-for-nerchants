@@ -47,7 +47,7 @@
   margin: 0 !important;
   font-size: var(--font-page-title) !important;
   font-weight: 800 !important;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.25 !important;
   overflow-wrap: anywhere;
 }
@@ -71,7 +71,7 @@
 
 @media (max-width: 600px) {
   .title {
-    font-size: 22px !important;
+    font-size: 24px !important;
   }
 
   /* actions take their own row under the title on a phone, sharing it in equal parts */

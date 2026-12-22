@@ -40,12 +40,14 @@ interface PanelProps {
   back?: ReactNode;
   /** Text under the card, e.g. «Ещё не подключены? …». */
   footer?: ReactNode;
+  /** Brand panel beside the card on wide screens. */
+  aside?: ReactNode;
   children?: ReactNode;
 }
 
 /** The narrow card every sign-in screen uses, centred in the free height of `PublicShell`. */
-export function AuthPanel({ title, subtitle, back, footer, children }: PanelProps) {
-  return (
+export function AuthPanel({ title, subtitle, back, footer, aside, children }: PanelProps) {
+  const panel = (
     <div className={styles.panelWrap}>
       <Card className={styles.panel}>
         {back && <div className={styles.panelBack}>{back}</div>}
@@ -56,6 +58,13 @@ export function AuthPanel({ title, subtitle, back, footer, children }: PanelProp
         {children}
       </Card>
       {footer && <div className={styles.panelFooter}>{footer}</div>}
+    </div>
+  );
+  if (!aside) return panel;
+  return (
+    <div className={styles.split}>
+      <aside className={styles.aside}>{aside}</aside>
+      {panel}
     </div>
   );
 }

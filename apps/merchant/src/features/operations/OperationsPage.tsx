@@ -1,4 +1,10 @@
-import { DownloadOutlined } from '@ant-design/icons';
+import {
+  DownloadOutlined,
+  RiseOutlined,
+  RollbackOutlined,
+  UnorderedListOutlined,
+  WalletOutlined,
+} from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
   ApiError,
@@ -205,21 +211,24 @@ export function OperationsPage() {
       {data && !unavailable && (
         <StatGrid>
           <StatCard
+            icon={<UnorderedListOutlined />}
             label={t('stats.operations')}
             value={formatNumber(data.total)}
             hint={t('stats.operationsHint', { date: asOf })}
           />
           <StatCard
+            icon={<RiseOutlined />}
             label={t('stats.turnover')}
             value={sum(data.totals.amount)}
             hint={t('stats.salesHint', { count: data.totals.count })}
           />
           <StatCard
+            icon={<RollbackOutlined />}
             label={t('stats.refunds')}
             value={sum(data.totals.refundAmount)}
             hint={t('stats.refundsHint', { count: data.totals.refundCount })}
           />
-          <StatCard label={t('stats.net')} value={sum(data.totals.netAmount)} />
+          <StatCard icon={<WalletOutlined />} label={t('stats.net')} value={sum(data.totals.netAmount)} />
         </StatGrid>
       )}
 

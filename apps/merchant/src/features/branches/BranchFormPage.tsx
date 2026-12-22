@@ -41,6 +41,7 @@ import { TerminalsField } from './components/TerminalsField';
 import { emptyHours, hoursValid } from './hours';
 import type { BranchInput, TerminalOption } from './types';
 import { CITIES, districtsOf, placeFromAddress, useBranchLabels, type PinPlace } from './useBranchLabels';
+import { features } from '@/config/env';
 import styles from './BranchFormPage.module.css';
 
 /** «Отсутствует» switches are form-only: the server stores an absent phone or description as null. */
@@ -422,7 +423,10 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
             </Card>
           </Col>
         </Row>
-        <div className={styles.saveBar}>{saveButton}</div>
+        {/* the floating help button, when the chat is on, needs its corner */}
+        <div className={styles.saveBar} style={features.supportChat ? { paddingInlineEnd: 148 } : undefined}>
+          {saveButton}
+        </div>
       </Form>
     </>
   );

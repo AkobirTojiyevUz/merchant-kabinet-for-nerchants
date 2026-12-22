@@ -20,6 +20,8 @@
     "showPassword": "Parolni ko‘rsatish",
     "hidePassword": "Parolni yashirish",
     "copy": "Nusxa olish",
+    "menu": "Menyu",
+    "selectAll": "Barchasini tanlash",
     "openMenu": "Menyuni ochish",
     "more": "Amallar",
     "logout": "Chiqish"

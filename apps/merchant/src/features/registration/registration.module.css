@@ -28,16 +28,87 @@
   top: 88px;
 }
 
+/* the landing takes the free height of the page and sits in the middle of it */
+.landing {
+  flex: 1;
+  gap: 48px;
+  align-items: center;
+}
+
+.landingActions {
+  margin: 28px 0 36px;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.benefitIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--tone-info-bg);
+  color: var(--tone-info-fg);
+  font-size: 17px;
+}
+
+@media (max-width: 900px) {
+  .landing {
+    gap: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .landingActions {
+    margin: 20px 0 28px;
+  }
+
+  .landingActions > * {
+    flex: 1 1 100%;
+  }
+
+  .benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .hero {
-  font-size: clamp(28px, 4vw, 40px);
-  line-height: 1.15;
-  margin: 12px 0 16px !important;
+  font-size: clamp(32px, 4.6vw, 52px) !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.03em;
+  margin: 16px 0 !important;
+  text-wrap: balance;
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
+}
+
+/* on a phone each fact is one line: name on the left, value on the right */
+@media (max-width: 480px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiles .tile {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tiles .tileValue {
+    text-align: end;
+  }
 }
 
 .tile {
@@ -145,19 +216,8 @@
 
 /* Landing: «Всё для роста — в одном кабинете» */
 .showcase {
-  border-color: var(--tone-info-bg);
-  background: linear-gradient(160deg, var(--tone-info-bg) 0%, var(--color-surface) 55%);
-}
-
-.showcaseIcon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--brand-accent);
-  font-size: 18px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 24px;
+  background: var(--brand-hero);
+  box-shadow: var(--shadow-raised);
 }

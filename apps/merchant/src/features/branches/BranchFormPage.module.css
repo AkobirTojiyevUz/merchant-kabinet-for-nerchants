@@ -17,15 +17,22 @@
     display: none;
   }
 
-  /* Keep Save reachable on long forms; leave room for the floating help button. */
+  /* Keep Save reachable on long forms, above the phone tab bar and across the whole page width. */
   .saveBar {
     position: sticky;
-    bottom: 0;
+    bottom: var(--bottom-nav, 0px);
     z-index: 5;
     display: block;
-    margin: 16px -16px -16px;
-    padding: 12px 148px 12px 16px;
+    margin: 16px calc(-1 * var(--space-xl)) -16px;
+    padding: 12px var(--space-xl);
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 768px) {
+  .saveBar {
+    margin-inline: calc(-1 * var(--space-md));
+    padding-inline: var(--space-md);
   }
 }

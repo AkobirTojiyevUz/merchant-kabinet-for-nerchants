@@ -1,6 +1,6 @@
 import { CheckOutlined } from '@ant-design/icons';
 import { Caption, formatDate, Pill } from '@uzcard/ui';
-import { Button, Card, Flex, Typography } from 'antd';
+import { Button, Card, Flex, Progress, Typography } from 'antd';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -70,7 +70,16 @@ export function LaunchChecklist({ items }: { items: ChecklistItem[] }) {
         </Pill>
       }
     >
-      <Flex vertical gap={14}>
+      <Progress
+        percent={items.length ? Math.round((done / items.length) * 100) : 0}
+        showInfo={false}
+        size="small"
+        strokeColor="var(--brand-primary)"
+        railColor="var(--color-surface-pressed)"
+        aria-label={t('checklist.progress', { done, total: items.length })}
+        style={{ marginBottom: 16 }}
+      />
+      <div className={styles.steps}>
         {items.map((item, index) => {
           const step = STEPS[item.step];
           return (
@@ -90,7 +99,7 @@ export function LaunchChecklist({ items }: { items: ChecklistItem[] }) {
             </Flex>
           );
         })}
-      </Flex>
+      </div>
     </Card>
   );
 }

@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { languageConfig } from '../i18n/languages';
 import { feedback } from '../lib/feedback';
 import type { BrandTheme } from '../tokens/brands';
-import { createTheme } from './createTheme';
+import { useMediaQuery } from '../lib/useMediaQuery';
+import { createTheme, PHONE_QUERY } from './createTheme';
 import { cssVariables } from './cssVariables';
 import { ThemeModeProvider, useThemeMode } from './themeMode';
 import '../styles/fonts.css';
@@ -32,7 +33,8 @@ function ThemedApp({ brand, queryClient, children }: Props) {
   const { i18n } = useTranslation();
   const { mode } = useThemeMode();
   const colors = brand[mode];
-  const theme = useMemo(() => createTheme(colors, mode), [colors, mode]);
+  const touch = useMediaQuery(PHONE_QUERY);
+  const theme = useMemo(() => createTheme(colors, mode, touch), [colors, mode, touch]);
   const variables = useMemo(() => cssVariables(colors, mode), [colors, mode]);
 
   return (

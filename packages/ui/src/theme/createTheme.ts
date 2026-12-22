@@ -4,10 +4,20 @@ import { neutralFor, radii, shadowsFor, space, typography, type ThemeMode } from
 
 /** Height of the cabinet header: sticky table headers stop right under it. */
 export const HEADER_HEIGHT = 60;
-export const SIDER_WIDTH = 248;
+export const SIDER_WIDTH = 256;
+/** Below this width the cabinet is used by thumb: see `touch` in `createTheme`. */
+export const PHONE_QUERY = '(max-width: 767px)';
 
-/** Maps design tokens onto Ant Design's theme, for the light or the dark mode. */
-export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
+/**
+ * Phone sizes: 44px controls are comfortable to tap, and 16px fields keep iOS Safari from
+ * zooming the page in when one is focused.
+ */
+const touchControls = { controlHeight: 44, controlHeightSM: 38, controlHeightLG: 48 };
+const FIELD_FONT = 16;
+
+/** Maps design tokens onto Ant Design's theme, for the light or the dark mode; `touch` — phone sizes. */
+export function createTheme(brand: Brand, mode: ThemeMode, touch = false): ThemeConfig {
+  const field = touch ? { inputFontSize: FIELD_FONT } : {};
   const focusRing = `0 0 0 3px ${brand.ring}`;
   const neutral = neutralFor(mode);
   const shadows = shadowsFor(mode);
@@ -55,7 +65,8 @@ export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
       borderRadiusLG: radii.md,
       controlHeight: 38,
       controlHeightSM: 30,
-      controlHeightLG: 44,
+      controlHeightLG: 46,
+      ...(touch && touchControls),
       boxShadow: shadows.overlay,
       boxShadowSecondary: shadows.overlay,
       boxShadowTertiary: shadows.card,
@@ -84,7 +95,7 @@ export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
         groupTitleColor: neutral.textSubtle,
         groupTitleFontSize: typography.caption,
         itemBorderRadius: radii.pill,
-        itemHeight: 42,
+        itemHeight: 40,
         itemMarginInline: space.sm,
         itemMarginBlock: 2,
         itemPaddingInline: space.md,
@@ -150,9 +161,14 @@ export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
         paddingInlineLG: space.xl,
         contentFontSizeSM: 13,
       },
-      Input: { activeShadow: focusRing, hoverBorderColor: neutral.textSubtle, paddingInline: space.sm },
-      InputNumber: { activeShadow: focusRing, hoverBorderColor: neutral.textSubtle },
-      DatePicker: { activeShadow: focusRing, hoverBorderColor: neutral.textSubtle },
+      Input: {
+        activeShadow: focusRing,
+        hoverBorderColor: neutral.textSubtle,
+        paddingInline: space.sm,
+        ...field,
+      },
+      InputNumber: { activeShadow: focusRing, hoverBorderColor: neutral.textSubtle, ...field },
+      DatePicker: { activeShadow: focusRing, hoverBorderColor: neutral.textSubtle, ...field },
       Select: {
         activeOutlineColor: brand.ring,
         hoverBorderColor: neutral.textSubtle,
@@ -202,7 +218,7 @@ export function createTheme(brand: Brand, mode: ThemeMode): ThemeConfig {
         itemActiveColor: neutral.onPrimary,
         itemActiveColorHover: neutral.onPrimary,
         itemBg: 'transparent',
-        itemSize: 32,
+        itemSize: touch ? 40 : 32,
       },
       Tooltip: { borderRadius: radii.sm, colorBgSpotlight: neutral.tooltip },
       Modal: { borderRadiusLG: radii.lg, titleFontSize: 18 },

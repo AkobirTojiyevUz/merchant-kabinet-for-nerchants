@@ -1,5 +1,13 @@
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons';
-import { feedback, formatDate, MODAL_TABLE_SCROLL, useAction } from '@uzcard/ui';
+import {
+  CellText,
+  feedback,
+  formatDate,
+  MODAL_TABLE_SCROLL,
+  PHONE_QUERY,
+  useAction,
+  useMediaQuery,
+} from '@uzcard/ui';
 import { Button, Card, Col, Flex, Modal, Row, Spin, Statistic, Table, Typography, Upload } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { downloadFile } from '@/shared/api';
@@ -12,6 +20,7 @@ const MAX_SIZE_MB = 10;
 
 function ReportView({ report }: { report: ImportReport }) {
   const { t } = useTranslation('branches');
+  const phone = useMediaQuery(PHONE_QUERY);
   const tiles = [
     { key: 'created', value: report.created, tone: undefined },
     { key: 'updated', value: report.updated, tone: undefined },
@@ -47,9 +56,21 @@ function ReportView({ report }: { report: ImportReport }) {
           scroll={MODAL_TABLE_SCROLL}
           dataSource={report.errors}
           columns={[
-            { title: t('import.row'), dataIndex: 'row', width: 80 },
-            { title: t('import.branch'), dataIndex: 'branch' },
-            { title: t('import.error'), dataIndex: 'message' },
+            { title: t('import.row'), dataIndex: 'row', width: phone ? 64 : 80 },
+            ...(phone
+              ? [
+                  {
+                    title: `${t('import.branch')} · ${t('import.error')}`,
+                    key: 'error',
+                    render: (_: unknown, e: ImportReport['errors'][number]) => (
+                      <CellText strong primary={e.branch} secondary={e.message} />
+                    ),
+                  },
+                ]
+              : [
+                  { title: t('import.branch'), dataIndex: 'branch' },
+                  { title: t('import.error'), dataIndex: 'message' },
+                ]),
           ]}
         />
       )}

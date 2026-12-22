@@ -1,4 +1,4 @@
-import { feedback, joinMeta, MODAL_TABLE_SCROLL } from '@uzcard/ui';
+import { CellText, feedback, joinMeta, MODAL_TABLE_SCROLL, PHONE_QUERY, useMediaQuery } from '@uzcard/ui';
 import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +52,7 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
   const tids = selected ?? items.map((n) => n.tid);
 
   const connect = useConnectNewTerminals();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   const submit = ({ products, branchId: target }: ModalValues) => {
     const toNewBranch = target === NEW_BRANCH;
@@ -90,16 +91,32 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
           scroll={MODAL_TABLE_SCROLL}
           dataSource={items}
           rowSelection={{ selectedRowKeys: tids, onChange: (keys) => setSelected(keys as string[]) }}
-          columns={[
-            {
-              key: 'tid',
-              dataIndex: 'tid',
-              title: t('columns.terminal'),
-              render: (tid: string) => <b className="mono">{tid}</b>,
-            },
-            { key: 'model', render: (_, n) => joinMeta(n.model, n.acquirerBank) },
-            { key: 'address', title: t('columns.branch'), render: (_, n) => n.address ?? '—' },
-          ]}
+          columns={
+            phone
+              ? [
+                  {
+                    key: 'terminal',
+                    title: t('columns.terminal'),
+                    render: (_, n) => (
+                      <CellText
+                        strong
+                        primary={<span className="mono">{n.tid}</span>}
+                        secondary={joinMeta(n.model, n.acquirerBank, n.address ?? '—')}
+                      />
+                    ),
+                  },
+                ]
+              : [
+                  {
+                    key: 'tid',
+                    dataIndex: 'tid',
+                    title: t('columns.terminal'),
+                    render: (tid: string) => <b className="mono">{tid}</b>,
+                  },
+                  { key: 'model', render: (_, n) => joinMeta(n.model, n.acquirerBank) },
+                  { key: 'address', title: t('columns.branch'), render: (_, n) => n.address ?? '—' },
+                ]
+          }
         />
         <Form
           form={form}

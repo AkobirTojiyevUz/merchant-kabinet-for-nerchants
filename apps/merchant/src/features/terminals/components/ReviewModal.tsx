@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { MODAL_TABLE_SCROLL, Pill } from '@uzcard/ui';
+import { MODAL_TABLE_SCROLL, PHONE_QUERY, useMediaQuery } from '@uzcard/ui';
 import { Alert, Descriptions, Flex, Modal, Skeleton, Table, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useProductInfo } from '@/features/products/api';
@@ -9,6 +9,7 @@ import { terminalsApi } from '../api';
 import { useProductChange } from '../hooks';
 import { useOfferItem, useProductName } from '../labels';
 import type { ChangeRequest, PreviewRow } from '../types';
+import { previewColumns } from './previewColumns';
 
 interface Props {
   request: ChangeRequest | null;
@@ -21,6 +22,7 @@ export function ReviewModal({ request, onClose }: Props) {
   const merchantId = useMerchantId();
   const productName = useProductName();
   const offerLabel = useOfferItem();
+  const phone = useMediaQuery(PHONE_QUERY);
 
   const preview = useQuery({
     queryKey: ['terminals', merchantId, 'preview', request],
@@ -86,24 +88,11 @@ export function ReviewModal({ request, onClose }: Props) {
             pagination={false}
             scroll={MODAL_TABLE_SCROLL}
             dataSource={preview.data?.rows}
-            columns={[
-              { key: 'tid', dataIndex: 'tid', render: (tid: string) => <b className="mono">{tid}</b> },
-              {
-                key: 'branch',
-                dataIndex: 'branchName',
-                render: (name: string | null) => name ?? t('noBranch'),
-              },
-              {
-                key: 'note',
-                align: 'right',
-                render: (_, row) =>
-                  row.skip && (
-                    <Pill tone="neutral" plain>
-                      {t(`review.skip.${row.skip}`)}
-                    </Pill>
-                  ),
-              },
-            ]}
+            columns={previewColumns({
+              phone,
+              noBranch: t('noBranch'),
+              note: (row) => row.skip && t(`review.skip.${row.skip}`),
+            })}
             showHeader={false}
           />
 
