@@ -34,5 +34,14 @@
     "badge": "Muddatli to‘lov",
     "terms": "Kassada {{pos}} oy · QR orqali {{qr}} oy",
     "noBranches": "E’lon qilingan filiallar yo‘q"
+  },
+  "requisites": {
+    "title": "Rekvizitlar",
+    "name": "Yuridik nomi",
+    "form": "Faoliyat shakli",
+    "kind": {
+      "INN": "Tashkilot",
+      "PINFL": "Yakka tartibdagi tadbirkor"
+    }
   }
 }

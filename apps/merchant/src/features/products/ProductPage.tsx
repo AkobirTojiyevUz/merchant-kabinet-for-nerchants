@@ -2,7 +2,7 @@ import { ErrorScreen, feedback, PageHeader } from '@uzcard/ui';
 import { Button, Flex, Skeleton } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { useTerminalRights } from '@/features/terminals/hooks';
 import { canConnect } from '@/features/terminals/status';
@@ -24,6 +24,9 @@ function ProductView({ code }: { code: ProductCode }) {
   const { t } = useTranslation(['products', 'common']);
   const rights = useTerminalRights();
   const { info, summary, aggregate, terminals, branches, totals, loading } = useProductData(code);
+  const navigate = useNavigate();
+  /** A signed change ends the work on this page: back to the products. */
+  const leave = () => void navigate('/cabinet/products');
   const [wizard, setWizard] = useState(false);
   const [review, setReview] = useState<ChangeRequest | null>(null);
 
@@ -48,7 +51,7 @@ function ProductView({ code }: { code: ProductCode }) {
     ));
 
   const body = showWizard ? (
-    <IslamicConnect info={info} terminals={terminals} more={connected} onDone={() => setWizard(false)} />
+    <IslamicConnect info={info} terminals={terminals} more={connected} onDone={leave} />
   ) : (
     <>
       {isInstallment(info.code) && <ProductPitch info={{ ...info, code: info.code }} />}
@@ -58,6 +61,7 @@ function ProductView({ code }: { code: ProductCode }) {
         branches={branches}
         totals={totals}
         extra={tableAction}
+        onDone={leave}
       />
     </>
   );
@@ -89,7 +93,7 @@ function ProductView({ code }: { code: ProductCode }) {
       ) : (
         body
       )}
-      <ReviewModal request={review} onClose={() => setReview(null)} />
+      <ReviewModal request={review} onClose={() => setReview(null)} onDone={leave} />
     </>
   );
 }

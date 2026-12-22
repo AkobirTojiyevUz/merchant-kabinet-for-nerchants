@@ -24,13 +24,13 @@
     "offer": {
       "body": "{{date}} gacha imzolang, aks holda mahsulot to‘xtatiladi.",
       "bodyExpired": "Imzolash muddati tugadi — mahsulot to‘xtatildi. Imzolang, terminallar «Faol» holatiga qaytadi.",
-      "bodyNoDate": "Yangi versiya bilan «Hujjatlar» bo‘limida tanishing.",
+      "bodyNoDate": "Yangi versiya bilan «Ofertalar» bo‘limida tanishing.",
       "cta": "Ochish"
     },
     "new_terminals": {
       "title_one": "Yangi terminal topildi",
       "title_other": "Yangi terminallar topildi: {{count}}",
-      "body": "Bank ularni STIRingizga ro‘yxatdan o‘tkazdi. Bitta imzo bilan ulang.",
+      "body": "Bank ularni STIR yoki JSHSHIRingizga ro‘yxatdan o‘tkazdi. Bitta imzo bilan ulang.",
       "cta": "Ulash"
     },
     "branch_unpublished": {

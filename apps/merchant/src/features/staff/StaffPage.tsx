@@ -1,30 +1,22 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { PageHeader, useUrlFilters } from '@uzcard/ui';
-import { Button, Tabs } from 'antd';
-import { useState, type ReactNode } from 'react';
+import { PageHeader } from '@uzcard/ui';
+import { Button } from 'antd';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Navigate, useSearchParams } from 'react-router';
+import { cabinetPath, type SectionKey } from '@/app/sections';
 import type { Member } from './api';
 import { MembersTab } from './components/MembersTab';
-import { OwnerTab } from './components/OwnerTab';
-import { RolesTab } from './components/RolesTab';
-import { StaffLog } from './components/StaffLog';
 
-const TABS = ['members', 'roles', 'log', 'owner'] as const;
-type Tab = (typeof TABS)[number];
-const DEFAULTS = { tab: 'members' };
+/** Former tabs of this page, now sections of their own: old links keep working. */
+const MOVED: Record<string, SectionKey> = { roles: 'roles', log: 'staffLog', owner: 'owner' };
 
 export function StaffPage() {
   const { t } = useTranslation('staff');
-  const [filters, setFilters] = useUrlFilters(DEFAULTS);
+  const [params] = useSearchParams();
   const [drawer, setDrawer] = useState<Member | 'new' | null>(null);
-  const tab = (TABS.includes(filters.tab as Tab) ? filters.tab : 'members') as Tab;
-
-  const content: Record<Tab, ReactNode> = {
-    members: <MembersTab drawer={drawer} setDrawer={setDrawer} />,
-    roles: <RolesTab />,
-    log: <StaffLog />,
-    owner: <OwnerTab />,
-  };
+  const moved = MOVED[params.get('tab') ?? ''];
+  if (moved) return <Navigate to={cabinetPath(moved)} replace />;
 
   return (
     <div className="page">
@@ -32,23 +24,12 @@ export function StaffPage() {
         title={t('title')}
         description={t('subtitle')}
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setFilters({ tab: 'members' });
-              setDrawer('new');
-            }}
-          >
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setDrawer('new')}>
             {t('invite')}
           </Button>
         }
       />
-      <Tabs
-        activeKey={tab}
-        onChange={(key) => setFilters({ tab: key })}
-        items={TABS.map((key) => ({ key, label: t(`tabs.${key}`), children: content[key] }))}
-      />
+      <MembersTab drawer={drawer} setDrawer={setDrawer} />
     </div>
   );
 }

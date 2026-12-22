@@ -4,8 +4,9 @@ import { routes as authRoutes } from '@/features/auth/routes';
 import { routes as registrationRoutes } from '@/features/registration/routes';
 import { CabinetLayout } from '@/layout/CabinetLayout';
 import { CabinetHome, RequireSection, RequireSession } from '@/layout/guards';
+import { MovedTab } from '@/layout/MovedTab';
 import { PublicLayout } from '@/layout/PublicLayout';
-import { SECTIONS } from './sections';
+import { MOVED_TABS, SECTIONS } from './sections';
 
 const cabinet: RouteObject = {
   path: '/cabinet',
@@ -20,6 +21,10 @@ const cabinet: RouteObject = {
           path: section.path,
           element: <RequireSection section={section} />,
           children: section.routes,
+        })),
+        ...Object.entries(MOVED_TABS).map<RouteObject>(([path, tabs]) => ({
+          path,
+          element: <MovedTab tabs={tabs} />,
         })),
         { path: '*', element: <ErrorScreen kind="notFound" /> },
       ],

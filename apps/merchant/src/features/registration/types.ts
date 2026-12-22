@@ -1,3 +1,4 @@
+import type { TaxIdType } from '@/shared/taxId';
 import type { ISODate } from '@/shared/types/domain';
 
 /**
@@ -47,7 +48,10 @@ export interface RegistrationSession {
   id: string;
   status: SessionStatus;
   kind: RegistrationKind;
+  /** STIR, or PINFL of a sole proprietor (`taxIdType`). */
   inn: string;
+  taxIdType?: TaxIdType | null;
+  /** «YaTT Ф.И.О.» for a sole proprietor, who is also the `head`. */
   legalName: string;
   head: string;
   headShort: string;

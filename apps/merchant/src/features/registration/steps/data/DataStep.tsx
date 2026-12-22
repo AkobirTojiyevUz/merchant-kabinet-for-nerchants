@@ -3,14 +3,17 @@ import { formatInn, formatPhone, Pill } from '@uzcard/ui';
 import { Card, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { taxIdTypeOf } from '@/shared/taxId';
 import { AgentBanner } from '../../components/AgentBanner';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
+import { useMissingText } from '../../lib/useMissingText';
 import { useRegister, type Registered } from '../../lib/useRegister';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
 import { DeclineModal } from './DeclineModal';
+import { LegalEntityCard } from './LegalEntityCard';
 import { MerchantFields } from './MerchantFields';
 import { OffersPanel } from './OffersPanel';
 
@@ -29,7 +32,7 @@ function AgentPrepared({ agent }: { agent: NonNullable<RegistrationSession['agen
   );
 }
 
-/** Terminals found by INN are not connected at registration: that happens in the cabinet, product by product. */
+/** Terminals found by the tax number are not connected at registration: that happens in the cabinet, product by product. */
 function TerminalsInfo({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common']);
   const eligible = session.terminals.filter((x) => x.eligible).length;
@@ -37,7 +40,11 @@ function TerminalsInfo({ session }: { session: RegistrationSession }) {
     <Card title={t('products.title')}>
       <div className={styles.tile}>
         <Typography.Text strong>
-          {t('products.terminalsFound', { count: eligible, inn: formatInn(session.inn) })}
+          {t('products.terminalsFound', {
+            context: taxIdTypeOf(session.taxIdType, session.inn),
+            count: eligible,
+            inn: formatInn(session.inn),
+          })}
         </Typography.Text>
         <div className={styles.hint}>{t('products.terminalsLater')}</div>
       </div>
@@ -53,6 +60,8 @@ interface Props {
 /** «Заполните данные» — one form for new, manager-prepared and no-terminal registrations. */
 export function DataStep({ session, onRegistered }: Props) {
   const { t } = useTranslation(['registration', 'common']);
+  const context = taxIdTypeOf(session.taxIdType, session.inn);
+  const missingText = useMissingText(context);
   const [form] = Form.useForm<RegistrationForm>();
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const [phoneVerified, setPhoneVerified] = useState(session.prefill.phoneVerified);
@@ -70,7 +79,7 @@ export function DataStep({ session, onRegistered }: Props) {
 
   const noTerminals = session.kind === 'noTerminals';
   const missingBadge = state.missing.length
-    ? t('data.left', { list: state.missing.map((m) => t(`missing.${m}`)).join(', ') })
+    ? t('data.left', { list: missingText(state.missing) })
     : t('data.filled');
 
   return (
@@ -98,10 +107,12 @@ export function DataStep({ session, onRegistered }: Props) {
         <div className={styles.stack}>
           <div>
             <Typography.Title level={2} style={{ margin: 0 }}>
-              {noTerminals ? t('noTerminals.title', { inn: formatInn(session.inn) }) : t('data.title')}
+              {noTerminals
+                ? t('noTerminals.title', { context, inn: formatInn(session.inn) })
+                : t('data.title')}
             </Typography.Title>
             <Typography.Paragraph type="secondary" style={{ margin: '6px 0 0' }}>
-              {noTerminals ? t('noTerminals.text') : t('data.text')}
+              {noTerminals ? t('noTerminals.text', { context }) : t('data.text')}
             </Typography.Paragraph>
           </div>
 
@@ -113,22 +124,11 @@ export function DataStep({ session, onRegistered }: Props) {
             </div>
           )}
 
-          <Card>
-            <Flex justify="space-between" align="start" gap={8}>
-              <div>
-                <span className={styles.hint}>{t('data.orgCaption')}</span>
-                <Typography.Title level={4} style={{ margin: '2px 0' }}>
-                  {session.legalName}
-                </Typography.Title>
-                <span className="muted">{`${t('common:inn', { inn: formatInn(session.inn) })} · ${session.head}`}</span>
-              </div>
-              <Pill tone="success">{t('data.verified')}</Pill>
-            </Flex>
-          </Card>
+          <LegalEntityCard session={session} badge={t('data.verified')} />
 
           {state.needsForm && (
             <Card
-              title={t('data.formTitle')}
+              title={t('data.formTitle', { context })}
               extra={<Pill tone={state.missing.length ? 'warning' : 'success'}>{missingBadge}</Pill>}
             >
               <Typography.Paragraph type="secondary">
@@ -153,8 +153,9 @@ export function DataStep({ session, onRegistered }: Props) {
         <OffersPanel
           blocker={state.blocker}
           missing={state.missing}
+          context={context}
           submitting={complete.isPending}
-          signedBy={`${session.headShort} · ${t('common:inn', { inn: formatInn(session.inn) })}`}
+          signedBy={`${session.headShort} · ${t('common:inn', { context, inn: formatInn(session.inn) })}`}
           onDecline={session.agent ? () => setDeclineOpen(true) : undefined}
         />
       </div>

@@ -1,3 +1,5 @@
+import type { TaxIdType } from '../taxId';
+
 /**
  * Entities shared by several cabinet features. Wire format = MERCHANT-BFF contract (camelCase),
  * except ids: int64 ids arrive as numbers and are kept as strings (`shared/api.ts`).
@@ -41,7 +43,10 @@ export type SystemRole = 'owner' | 'manager' | 'accountant' | 'cashier';
 export interface Membership {
   merchantId: string;
   legalName: string;
+  /** STIR of an organisation or PINFL of a sole proprietor. */
   inn: string;
+  /** Not sent by `/me` yet: `taxIdTypeOf` then goes by the length. */
+  taxIdType?: TaxIdType | null;
   merchantStatus: 'active' | 'blocked' | null;
   roleId: string;
   /** System role code, or null for a custom role (then `roleName` is shown). */
@@ -82,6 +87,8 @@ export interface MerchantContext {
   id: string;
   legalName: string;
   inn: string;
+  /** `PINFL`: a sole proprietor, `inn` carries the PINFL. */
+  taxIdType?: TaxIdType | null;
   tradeName: string;
   status: 'active' | 'blocked';
   block: { reason: string; since: ISODate } | null;

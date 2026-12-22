@@ -1,5 +1,9 @@
 import type { RouteObject } from 'react-router';
 
-export const routes: RouteObject[] = [
-  { index: true, lazy: () => import('./DocumentsPage').then((m) => ({ Component: m.DocumentsPage })) },
+export const offerRoutes: RouteObject[] = [
+  { index: true, lazy: () => import('./pages').then((m) => ({ Component: m.OffersPage })) },
+];
+
+export const signLogRoutes: RouteObject[] = [
+  { index: true, lazy: () => import('./pages').then((m) => ({ Component: m.SignLogPage })) },
 ];

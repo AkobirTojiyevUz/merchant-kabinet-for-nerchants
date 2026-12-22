@@ -14,8 +14,8 @@ export interface SignRequest {
   /** Lines shown under «Что подписываете»: the user's summary of the action. */
   items: string[];
   title?: string;
-  /** Restrict keys to this organisation (owner signs only with the entity's key). */
-  inn?: string;
+  /** Restrict keys to this STIR or, for a sole proprietor, PINFL (the owner signs only with their key). */
+  taxId?: string;
   /**
    * Fetches the text to sign once a key is chosen, so a 10-minute document is never stale:
    * an E-IMZO-SERVER challenge, or the server's document for an action.

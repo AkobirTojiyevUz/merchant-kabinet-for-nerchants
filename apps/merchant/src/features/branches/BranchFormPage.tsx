@@ -8,6 +8,7 @@ import {
   phoneInputMask,
   QueryState,
   useAction,
+  useListPath,
 } from '@uzcard/ui';
 import {
   Button,
@@ -135,6 +136,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   const { t } = useTranslation(['branches', 'ui']);
   const merchantId = useMerchantId();
   const navigate = useNavigate();
+  const list = useListPath('/cabinet/branches');
   const [params] = useSearchParams();
   const { merchant, refreshContext } = useSession();
   const labels = useBranchLabels();
@@ -169,13 +171,12 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
     save.mutate(input, {
       onSuccess: (saved) => {
         void refreshContext();
-        if (branch) return feedback.success(t('toast.saved'));
-        if (firstRun && input.terminalIds.length) {
+        if (!branch && firstRun && input.terminalIds.length) {
           feedback.success(t('toast.createdFirstRun'));
           return void navigate('/cabinet/terminals');
         }
-        feedback.success(t('toast.created', { name: saved.name }));
-        void navigate(`/cabinet/branches/${saved.id}`, { replace: true });
+        feedback.success(branch ? t('toast.saved') : t('toast.created', { name: saved.name }));
+        void navigate(list);
       },
     });
   };
@@ -231,7 +232,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   return (
     <>
       <PageHeader
-        back={{ to: '/cabinet/branches', label: t('title') }}
+        back={{ to: list, label: t('title') }}
         title={branch ? branch.name : t('form.newTitle')}
         meta={
           branch && (
@@ -250,7 +251,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
               variant="buttons"
               branch={branch}
               others={(siblings.data?.items ?? []).filter((b) => b.id !== branch.id && !b.archived)}
-              onArchived={() => void navigate('/cabinet/branches')}
+              onDone={() => void navigate(list)}
             />
           )
         }

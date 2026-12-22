@@ -14,10 +14,12 @@ interface Props {
   tid: string;
   conditions: IslamicCondition[];
   editable: boolean;
+  /** A change was signed and sent. */
+  onDone: () => void;
 }
 
 /** Islamic installment terms on one terminal; every change is signed by the owner. */
-export function IslamicConditions({ tid, conditions, editable }: Props) {
+export function IslamicConditions({ tid, conditions, editable, onDone }: Props) {
   const { t } = useTranslation('terminals');
   const termLabel = useTermLabel();
   const change = useConditionChange(tid, (term) => termLabel(term as InstallmentTerm));
@@ -48,12 +50,18 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
                   {free[0] && (
                     <Button
                       size="small"
-                      onClick={() => change.mutate({ op: 'swap', term: c.term, newTerm: free[0] })}
+                      onClick={() =>
+                        change.mutate({ op: 'swap', term: c.term, newTerm: free[0] }, { onSuccess: onDone })
+                      }
                     >
                       {t('conditions.swap', { term: termLabel(free[0]) })}
                     </Button>
                   )}
-                  <Button size="small" danger onClick={() => change.mutate({ op: 'remove', term: c.term })}>
+                  <Button
+                    size="small"
+                    danger
+                    onClick={() => change.mutate({ op: 'remove', term: c.term }, { onSuccess: onDone })}
+                  >
                     {t('conditions.remove')}
                   </Button>
                 </div>
@@ -75,9 +83,7 @@ export function IslamicConditions({ tid, conditions, editable }: Props) {
             type="primary"
             disabled={!toAdd}
             loading={change.isPending}
-            onClick={() =>
-              toAdd && change.mutate({ op: 'add', term: toAdd }, { onSuccess: () => setToAdd(undefined) })
-            }
+            onClick={() => toAdd && change.mutate({ op: 'add', term: toAdd }, { onSuccess: onDone })}
           >
             {t('conditions.add')}
           </Button>

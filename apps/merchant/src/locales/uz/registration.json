@@ -10,7 +10,7 @@
     "text": "Savdo, terminallar va filiallar — bitta kabinetda. Onlayn tahlil va savdo statistikasi, xaridorlar uchun UzCard BNPL muddatli to‘lovi va ertasi kuni ekvayer bankdan pul. 5 daqiqada ulanish, bankka bormasdan.",
     "connect": "Onlayn ulanish",
     "callback": "Menga qo‘ng‘iroq qiling",
-    "noVisit": "Faqat tashkilotning ERI kaliti kerak",
+    "noVisit": "Faqat tashkilot yoki YaTT ERI kaliti kerak",
     "benefits": {
       "eds": {
         "title": "ERI orqali onlayn",
@@ -68,8 +68,7 @@
     "title": "UzCard BNPL’ni 5 daqiqada ulang",
     "eimzoReady": "E-IMZO o‘rnatilgan",
     "ready": "Tayyor",
-    "choose": "Tashkilotning ERI kalitini tanlang",
-    "pinfl": "JShShIR {{pinfl}}",
+    "choose": "Tashkilot yoki YaTT ERI kalitini tanlang",
     "tag": {
       "agent": "Menejer tayyorlagan"
     },
@@ -77,7 +76,6 @@
     "renew": "Qanday uzaytiriladi",
     "renewHint": "Uzaytirish bo‘yicha yo‘riqnoma yangi oynada ochiladi",
     "signAndContinue": "ERI bilan imzolash va davom etish",
-    "needOrganisation": "Ro‘yxatdan o‘tish uchun jismoniy shaxs emas, tashkilot kaliti kerak",
     "notListedTitle": "Kalit ro‘yxatda yo‘qmi?",
     "notListedText": "Ko‘pincha rahbar kaliti buxgalterda bo‘ladi. Unga havolani yuboring — u shu qadamdan davom ettiradi.",
     "copyLink": "Havoladan nusxa olish",
@@ -86,9 +84,9 @@
     "noEimzoText": "E-IMZO’ni o‘rnating va sahifani yangilang. ERI kaliti shu kompyuterga ulangan bo‘lishi kerak.",
     "needsTitle": "Nima kerak bo‘ladi",
     "needs": {
-      "key": "Shu kompyuterda tashkilotning ERI kaliti (E-IMZO)",
-      "contacts": "Rahbar telefoni va e-mail, logotip — ixtiyoriy",
-      "requisites": "Rekvizitlarni ERI sertifikatidan, terminallarni STIR bo‘yicha protsessingdan olamiz"
+      "key": "Shu kompyuterda tashkilot yoki YaTT ERI kaliti (E-IMZO)",
+      "contacts": "Rahbar yoki tadbirkor telefoni va e-mail, logotip — ixtiyoriy",
+      "requisites": "Rekvizitlarni ERI sertifikatidan, terminallarni STIR yoki JSHSHIR bo‘yicha protsessingdan olamiz"
     },
     "troubleTitle": "Nimadir chiqmadimi?",
     "trouble": {
@@ -108,17 +106,21 @@
         "title": "Sertifikat muddati tugagan",
         "text": "Kalitni ERI ro‘yxatga olish markazida uzaytiring va qayting."
       }
-    }
+    },
+    "needKey": "Tashkilot yoki YaTT kaliti kerak. USB-kalitni ulang yoki havolani kalit o‘rnatilgan kompyuterda oching."
   },
   "signItems": {
     "login": "UzCard Connect platformasiga kirish",
     "consent": "STIR bo‘yicha rekvizitlar va terminallarni olishga rozilik",
+    "consent_PINFL": "JSHSHIR bo‘yicha rekvizitlar va terminallarni olishga rozilik",
     "application": "{{org}} ning UzCard Connect platformasiga ulanish arizasi"
   },
   "review": {
     "title": "Ariza operator tekshiruvida",
     "text": "STIR bo‘yicha MID yoki terminal topilmadi, shuning uchun arizani operator tekshiradi. Natija SMS orqali keladi — sahifani yopsangiz ham bo‘ladi.",
-    "operator": "STIR {{inn}} bo‘yicha operator tekshiruvi"
+    "text_PINFL": "JSHSHIR bo‘yicha MID yoki terminal topilmadi, shuning uchun arizani operator tekshiradi. Natija SMS orqali keladi — sahifani yopsangiz ham bo‘ladi.",
+    "operator": "STIR {{inn}} bo‘yicha operator tekshiruvi",
+    "operator_PINFL": "JSHSHIR {{inn}} bo‘yicha operator tekshiruvi"
   },
   "closed": {
     "rejectedTitle": "Ariza rad etildi",
@@ -152,14 +154,18 @@
     "caption": "Ma’lumotlarni olish bosqichida to‘xtagansiz",
     "title": "Shu joydan davom etamiz",
     "text": "{{org}} · STIR {{inn}}. Jarayon saqlangan — «Ro‘yxatdan o‘tishni davom ettirish» havolasi bilan SMS yuboramiz. Eslatmalar — 1, 3 va 7-kunlari.",
+    "text_PINFL": "{{org}} · JSHSHIR {{inn}}. Jarayon saqlangan — «Ro‘yxatdan o‘tishni davom ettirish» havolasi bilan SMS yuboramiz. Eslatmalar — 1, 3 va 7-kunlari.",
     "eds": "ERI imzosi",
     "requisites": "Tashkilot rekvizitlari",
+    "requisites_PINFL": "Tadbirkor rekvizitlari",
     "data": "Ma’lumotlar va ro‘yxatdan o‘tish"
   },
   "exists": {
     "title": "{{org}} platformada allaqachon ishlamoqda",
     "text": "Bitta STIR’ga ikkinchi kabinet ochilmaydi. Mavjudiga kiring — u yerda yangi mahsulotlar va terminallarni ulash mumkin.",
+    "text_PINFL": "Bitta JSHSHIR’ga ikkinchi kabinet ochilmaydi. Mavjudiga kiring — u yerda yangi mahsulotlar va terminallarni ulash mumkin.",
     "innFromKey": "Kalitdagi STIR",
+    "innFromKey_PINFL": "Kalitdagi JSHSHIR",
     "login": "Kabinetga kirish",
     "notMe": "Men ro‘yxatdan o‘tmaganman — qo‘ng‘iroq qiling"
   },
@@ -169,8 +175,10 @@
     "title": "Ma’lumotlarni to‘ldiring",
     "text": "ERI imzosi tekshirildi. Rekvizitlar va terminallarni kalit va protsessingdan oldik — ma’lumotlarni to‘ldiring va «Ro‘yxatdan o‘tish» tugmasini bosing.",
     "orgCaption": "Tashkilot · ERI sertifikatidan",
+    "orgCaption_PINFL": "Yakka tartibdagi tadbirkor · ERI sertifikatidan",
     "verified": "Tekshirildi",
     "formTitle": "Merchant va rahbar ma’lumotlari",
+    "formTitle_PINFL": "Merchant va tadbirkor ma’lumotlari",
     "formSubtitle": "Brend va toifani xaridorlar UZCARD ilovasida ko‘radi",
     "formSubtitleAgent": "Menejer to‘ldirgan — tekshiring, kerak bo‘lsa tuzating",
     "filled": "To‘ldirilgan",
@@ -178,7 +186,9 @@
     "checking": "Tekshirilmoqda…",
     "name": {
       "label": "Kompaniya nomi",
+      "label_PINFL": "Tadbirkor nomi",
       "empty": "Kompaniya nomini kiriting",
+      "empty_PINFL": "Tadbirkor nomini kiriting",
       "short": "Kamida 2 ta belgi",
       "taken": "«{{name}}» nomi boshqa merchantda band — shahar yoki aniqlik qo‘shing",
       "free": "Nom bo‘sh"
@@ -187,17 +197,21 @@
       "label": "Savdo nomi (brend)",
       "empty": "Savdo nomini kiriting",
       "same": "Kompaniya nomi bilan bir xil — xaridorlar sizni boshqa nom bilan bilsa, o‘zgartiring. Birinchi filial ham shunday nomlanadi",
+      "same_PINFL": "Tadbirkor nomi bilan bir xil — xaridorlar sizni boshqa nom bilan bilsa, o‘zgartiring. Birinchi filial ham shunday nomlanadi",
       "own": "Xaridorlar sizni UZCARD ilovasida shu nom bilan ko‘radi. Birinchi filial ham shunday nomlanadi"
     },
     "phone": "Merchant va rahbar telefoni",
+    "phone_PINFL": "Tadbirkor telefoni",
     "getCode": "Kodni olish",
     "codeSent": "Kod {{phone}} raqamiga yuborildi",
     "codeResent": "Kod qayta yuborildi",
     "resend": "Kod kelmadimi? Qayta yuborish",
     "phoneVerified": "Telefon tasdiqlandi",
     "email": "Merchant va rahbar e-maili",
+    "email_PINFL": "Tadbirkor e-maili",
     "emailHint": "Oferta nusxasi va parolni tiklash shu yerga keladi",
     "credentialsIntro": "Rahbarning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
+    "credentialsIntro_PINFL": "Tadbirkorning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
     "login": {
       "label": "Login",
       "rule": "Lotin harflari, raqamlar, nuqta yoki chiziqcha, 4–32 belgi",
@@ -223,6 +237,7 @@
   },
   "missing": {
     "name": "kompaniya nomi",
+    "name_PINFL": "tadbirkor nomi",
     "brand": "brend",
     "category": "faoliyat turi",
     "phone": "telefon",
@@ -232,7 +247,9 @@
   "products": {
     "title": "Terminallar va mahsulotlar",
     "terminalsFound_one": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
+    "terminalsFound_PINFL_one": "JSHSHIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
     "terminalsFound_other": "STIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
+    "terminalsFound_PINFL_other": "JSHSHIR {{inn}} bo‘yicha {{count}} ta terminal topildi",
     "terminalsLater": "Hozir ular ulanmaydi. Ro‘yxatdan o‘tgach kabinetda filial qo‘shing, unga terminallarni biriktiring va ularni «UzCard BNPL» yoki «Etik muddatli to‘lov»ga ulang. Mahsulot ofertasini ulash vaqtida ERI bilan imzolaysiz."
   },
   "offers": {
@@ -264,7 +281,9 @@
   },
   "noTerminals": {
     "title": "STIR {{inn}} bo‘yicha terminallar topilmadi",
+    "title_PINFL": "JSHSHIR {{inn}} bo‘yicha terminallar topilmadi",
     "text": "Terminallarni ekvayer bank beradi. Bank STIR’ingizga terminal ro‘yxatdan o‘tkazishi bilan u kabinetda paydo bo‘ladi — ro‘yxatdan o‘tishni hozir yakunlab, terminallarni keyin ulash mumkin.",
+    "text_PINFL": "Terminallarni ekvayer bank beradi. Bank JSHSHIR’ingizga terminal ro‘yxatdan o‘tkazishi bilan u kabinetda paydo bo‘ladi — ro‘yxatdan o‘tishni hozir yakunlab, terminallarni keyin ulash mumkin.",
     "acquirers": "Ekvayer banklar"
   },
   "decline": {
@@ -282,8 +301,9 @@
   },
   "success": {
     "title": "Tayyor — kabinet ochildi",
-    "text": "Ro‘yxatdan o‘tish {{date}} da yakunlandi. Platforma ofertasi qabul qilindi — nusxasi «Hujjatlar» bo‘limida.",
+    "text": "Ro‘yxatdan o‘tish {{date}} da yakunlandi. Platforma ofertasi qabul qilindi — nusxasi «Ofertalar» bo‘limida.",
     "textNoTerminals": "Ro‘yxatdan o‘tish yakunlandi, platforma ofertasi qabul qilindi. Bank STIR’ingizga terminallarni ro‘yxatdan o‘tkazishi bilan SMS yuboramiz — ularni bitta imzo bilan ulaysiz.",
+    "textNoTerminals_PINFL": "Ro‘yxatdan o‘tish yakunlandi, platforma ofertasi qabul qilindi. Bank JSHSHIR’ingizga terminallarni ro‘yxatdan o‘tkazishi bilan SMS yuboramiz — ularni bitta imzo bilan ulaysiz.",
     "toCabinet": "Kabinetga o‘tish",
     "checklistTitle": "Muddatli to‘lov bilan sotishni boshlash uchun",
     "done": "tayyor",

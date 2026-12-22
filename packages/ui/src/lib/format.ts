@@ -35,8 +35,11 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat(languageConfig(i18n.language).intl).format(value);
 }
 
-/** 301234567 → 301 234 567 */
-export const formatInn = (inn: string) => inn.replace(/\D/g, '').replace(/(\d{3})(?=\d)/g, '$1 ');
+/** 301234567 → 301 234 567; a PINFL (14 digits) and a masked number are shown as they came. */
+export const formatInn = (inn: string) => {
+  const digits = inn.replace(/[\s-]/g, '');
+  return /^\d{9}$/.test(digits) ? digits.replace(/(\d{3})(?=\d)/g, '$1 ') : digits;
+};
 
 /** 998901234567 → +998 90 123 45 67 */
 export function formatPhone(phone: string) {

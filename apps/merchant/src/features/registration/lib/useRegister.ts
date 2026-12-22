@@ -41,7 +41,7 @@ export function useRegister(session: RegistrationSession, logo: File | undefined
     };
     const { signature } = await sign({
       items: [t('signItems.application', { org: session.legalName })],
-      inn: session.inn,
+      taxId: session.inn,
       document: () =>
         registrationApi
           .signingDocument(session.id, input)

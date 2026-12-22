@@ -3,14 +3,20 @@ import type { ISODate } from '@/shared/types/domain';
 export interface Certificate {
   id: string;
   holder: string;
-  /** Director of an organisation, or a personal (individual) key. */
+  /** Key of an organisation, or a personal one: a sole proprietor signs with it. */
   kind: 'director' | 'individual';
   orgName: string | null;
+  /** STIR of the organisation; null for a personal key. */
   inn: string | null;
+  /** Of the key's holder, in both kinds of keys. */
+  pinfl: string | null;
   pinflMasked: string | null;
   validTo: ISODate;
   expired: boolean;
 }
+
+/** The number a key signs for: STIR of an organisation key, PINFL of a personal one. */
+export const taxIdOfKey = (cert: Certificate) => cert.inn ?? cert.pinfl;
 
 export type EdsErrorCode =
   /** E-IMZO is not installed or not running. */

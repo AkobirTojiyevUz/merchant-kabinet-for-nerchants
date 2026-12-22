@@ -38,9 +38,16 @@ export const isMccRejected = (t: Terminal) =>
 
 export const isPending = (t: Terminal) => PRODUCTS.some((p) => productOf(t, p)?.status === 'pending');
 
-/** The product can be switched on: states are known, it is absent and the MCC fits. */
+/**
+ * The organisation or the terminal is blocked: every product waits for the unblocking and comes back
+ * by itself, so connecting, retrying and changing terms make no sense.
+ */
+export const isBlocked = (t: Terminal) =>
+  PRODUCTS.some((p) => productOf(t, p)?.reason === 'merchant_blocked');
+
+/** The product can be switched on: states are known, it is absent, the MCC fits and nothing is blocked. */
 export const canConnect = (t: Terminal, product: ProductCode) =>
-  statesKnown(t) && !productOf(t, product) && !isMccRejected(t);
+  statesKnown(t) && !productOf(t, product) && !isMccRejected(t) && !isBlocked(t);
 
 export interface ProductTotals {
   total: number;
@@ -48,6 +55,7 @@ export interface ProductTotals {
   active: number;
   error: number;
   rejected: number;
+  suspended: number;
   suitable: number;
 }
 
@@ -60,6 +68,7 @@ export function totalsFor(terminals: Terminal[], product: ProductCode): ProductT
     active: count('active'),
     error: count('error'),
     rejected: count('rejected'),
+    suspended: count('suspended'),
     suitable: terminals.filter((t) => !isMccRejected(t)).length,
   };
 }

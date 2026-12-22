@@ -1,9 +1,13 @@
 {
-  "title": "Hujjatlar",
-  "subtitle": "Imzolangan ofertalar va barcha ERI tasdiqlari. Shartnomaning butun muddati davomida saqlanadi.",
-  "tabs": {
-    "offers": "Ofertalar",
-    "log": "ERI tasdiqlari jurnali"
+  "pages": {
+    "offers": {
+      "title": "Ofertalar",
+      "description": "Platforma va mahsulot ofertalari: imzolangan va imzo kutayotgan versiyalar."
+    },
+    "log": {
+      "title": "ERI tasdiqlari jurnali",
+      "description": "ERI bilan tasdiqlangan barcha amallar. Shartnomaning butun muddati davomida saqlanadi."
+    }
   },
   "columns": {
     "document": "Hujjat",

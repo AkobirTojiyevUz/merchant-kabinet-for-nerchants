@@ -45,7 +45,7 @@ export function MerchantBanner() {
 
   const document = t(`offerDocument.${offer.document}`);
   const values = { document, version: offer.version, date: formatDate(offer.deadline) };
-  const toDocuments = () => void navigate(cabinetPath('documents'));
+  const toOffers = () => void navigate(cabinetPath('offers'));
   const ownerNote = access.canSign ? '' : ` ${t('banner.ownerSigns')}`;
 
   if (!expired) {
@@ -60,7 +60,7 @@ export function MerchantBanner() {
         }
         action={
           access.canSign && (
-            <Button type="primary" size="small" onClick={toDocuments}>
+            <Button type="primary" size="small" onClick={toOffers}>
               {t('banner.deadlineCta')}
             </Button>
           )
@@ -77,7 +77,7 @@ export function MerchantBanner() {
       description={t('banner.expiredBody') + ownerNote}
       action={
         access.canSign && (
-          <Button type="primary" size="small" onClick={toDocuments}>
+          <Button type="primary" size="small" onClick={toOffers}>
             {t('banner.expiredCta')}
           </Button>
         )

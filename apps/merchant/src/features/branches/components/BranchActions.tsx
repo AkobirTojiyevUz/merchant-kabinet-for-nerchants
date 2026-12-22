@@ -72,11 +72,12 @@ interface Props {
   others: Branch[];
   /** `menu` — compact row actions in the list; `buttons` — the branch page header. */
   variant?: 'menu' | 'buttons';
-  onArchived?: () => void;
+  /** The branch was published, hidden or archived. */
+  onDone?: () => void;
 }
 
 /** Publish / take off the UZCARD app, and archive. */
-export function BranchActions({ branch, others, variant = 'menu', onArchived }: Props) {
+export function BranchActions({ branch, others, variant = 'menu', onDone }: Props) {
   const { t } = useTranslation('branches');
   const merchantId = useMerchantId();
   const { refreshContext } = useSession();
@@ -94,14 +95,19 @@ export function BranchActions({ branch, others, variant = 'menu', onArchived }: 
   if (branch.archived) return null;
   const visible = branch.publication.state === 'visible';
   const run = (action: typeof publish) =>
-    action.mutate(undefined, { onSuccess: () => void refreshContext() });
+    action.mutate(undefined, {
+      onSuccess: () => {
+        void refreshContext();
+        onDone?.();
+      },
+    });
   const modal = (
     <ArchiveModal
       branch={branch}
       others={others}
       open={archiving}
       onClose={() => setArchiving(false)}
-      onDone={onArchived}
+      onDone={onDone}
     />
   );
 

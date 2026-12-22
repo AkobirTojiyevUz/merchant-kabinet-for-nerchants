@@ -4,6 +4,7 @@ import { Dropdown, Flex, Grid, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useSession } from '@/shared/session/useSession';
+import { taxIdTypeOf } from '@/shared/taxId';
 import type { Membership } from '@/shared/types/domain';
 
 /** Name with its INN/branch underneath; takes the free width of the header and shortens only past it. */
@@ -25,7 +26,7 @@ function EntityTitle({ name, caption }: { name: string; caption: string }) {
 export function EntitySwitcher() {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
-  const { me, membership, access, switchMerchant } = useSession();
+  const { me, membership, access, taxIdType, switchMerchant } = useSession();
   if (!me || !membership) return null;
 
   const roleLabel = (m: Membership) => (m.systemRole ? t(`role.${m.systemRole}`) : m.roleName);
@@ -42,7 +43,7 @@ export function EntitySwitcher() {
           <Typography.Text strong>{m.legalName}</Typography.Text>
           <Caption>
             {[
-              t('inn', { inn: formatInn(m.inn) }),
+              t('inn', { context: taxIdTypeOf(m.taxIdType, m.inn), inn: formatInn(m.inn) }),
               roleLabel(m),
               m.offerDeadline && t('header.offerDue', { date: formatDate(m.offerDeadline) }),
             ]
@@ -83,7 +84,10 @@ export function EntitySwitcher() {
         style={{ all: 'unset', cursor: 'pointer', minWidth: 0, paddingBlock: 4 }}
       >
         <Flex align="center" gap={8} style={{ minWidth: 0 }}>
-          <EntityTitle name={membership.legalName} caption={t('inn', { inn: formatInn(membership.inn) })} />
+          <EntityTitle
+            name={membership.legalName}
+            caption={t('inn', { context: taxIdType, inn: formatInn(membership.inn) })}
+          />
           <CaretDownOutlined style={{ fontSize: 11, color: 'var(--color-text-muted)' }} />
         </Flex>
       </button>

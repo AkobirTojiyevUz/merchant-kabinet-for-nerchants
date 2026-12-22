@@ -2,17 +2,20 @@ import { isCompletePhone, PhoneInput, Pill, useAction } from '@uzcard/ui';
 import { Button, Flex, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TaxIdType } from '@/shared/taxId';
 import { registrationApi } from '../../api';
 import type { RegistrationForm } from '../../types';
 
 interface Props {
   sessionId: string;
+  /** Whose phone it is: an organisation's or a sole proprietor's. */
+  context: TaxIdType;
   verified: boolean;
   onVerified: () => void;
 }
 
 /** Phone + SMS code. Once confirmed the number is locked. */
-export function PhoneVerification({ sessionId, verified, onVerified }: Props) {
+export function PhoneVerification({ sessionId, context, verified, onVerified }: Props) {
   const { t } = useTranslation(['registration', 'ui']);
   const form = Form.useFormInstance<RegistrationForm>();
   const phone = Form.useWatch('phone', form) ?? '';
@@ -32,10 +35,10 @@ export function PhoneVerification({ sessionId, verified, onVerified }: Props) {
 
   return (
     <>
-      <Form.Item label={t('data.phone')} required>
+      <Form.Item label={t('data.phone', { context })} required>
         <Flex gap={8}>
           <Form.Item name="phone" noStyle>
-            <PhoneInput disabled={verified || sent} aria-label={t('data.phone')} />
+            <PhoneInput disabled={verified || sent} aria-label={t('data.phone', { context })} />
           </Form.Item>
           {verified ? (
             <Pill tone="success">{t('data.phoneVerified')}</Pill>

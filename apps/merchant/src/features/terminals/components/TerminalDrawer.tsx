@@ -10,6 +10,7 @@ import { terminalQueries, terminalsApi } from '../api';
 import { useRefreshTerminals, useTerminalRights } from '../hooks';
 import { useHistoryText, useProductName } from '../labels';
 import type { BranchOption, ChangeRequest, TerminalDetails, TerminalRow } from '../types';
+import { isBlocked } from '../status';
 import { IslamicConditions } from './IslamicConditions';
 import { ProductActions } from './ProductActions';
 import { ProductStatus } from './ProductStatus';
@@ -19,10 +20,12 @@ function ProductBlock({
   terminal,
   product,
   onReview,
+  onDone,
 }: {
   terminal: TerminalRow;
   product: ProductCode;
   onReview: (r: ChangeRequest) => void;
+  onDone: () => void;
 }) {
   const productName = useProductName();
   const rights = useTerminalRights();
@@ -32,24 +35,41 @@ function ProductBlock({
     <Card
       size="small"
       title={productName(product)}
-      extra={<ProductActions terminal={terminal} product={product} onReview={onReview} />}
+      extra={<ProductActions terminal={terminal} product={product} onReview={onReview} onDone={onDone} />}
     >
       <Flex vertical gap={16}>
         <ProductStatus terminal={terminal} product={product} />
         {islamic && islamic.status !== 'rejected' && (
-          <IslamicConditions tid={terminal.tid} conditions={islamic.conditions} editable={rights.change} />
+          <IslamicConditions
+            tid={terminal.tid}
+            conditions={islamic.conditions}
+            editable={rights.change && !isBlocked(terminal)}
+            onDone={onDone}
+          />
         )}
       </Flex>
     </Card>
   );
 }
 
-function BranchBinding({ terminal, branches }: { terminal: TerminalRow; branches: BranchOption[] }) {
+function BranchBinding({
+  terminal,
+  branches,
+  onDone,
+}: {
+  terminal: TerminalRow;
+  branches: BranchOption[];
+  onDone: () => void;
+}) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
   const rights = useTerminalRights();
   const refresh = useRefreshTerminals();
   const [branchId, setBranchId] = useState(terminal.branch?.id);
+  const saved = () => {
+    onDone();
+    void refresh();
+  };
 
   const bind = useAction((id: string) => terminalsApi.bindBranch(merchantId, terminal.tid, id), {
     success: (_, id) =>
@@ -72,7 +92,7 @@ function BranchBinding({ terminal, branches }: { terminal: TerminalRow; branches
           <Button
             disabled={!branchId || branchId === terminal.branch?.id}
             loading={bind.isPending}
-            onClick={() => branchId && bind.mutate(branchId, { onSuccess: () => void refresh() })}
+            onClick={() => branchId && bind.mutate(branchId, { onSuccess: saved })}
           >
             {terminal.branch ? t('drawer.move') : t('drawer.bind')}
           </Button>
@@ -83,18 +103,22 @@ function BranchBinding({ terminal, branches }: { terminal: TerminalRow; branches
   );
 }
 
-function TerminalName({ terminal }: { terminal: TerminalRow }) {
+function TerminalName({ terminal, onDone }: { terminal: TerminalRow; onDone: () => void }) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
   const rights = useTerminalRights();
   const refresh = useRefreshTerminals();
   const [value, setValue] = useState(terminal.name ?? '');
+  const saved = () => {
+    onDone();
+    void refresh();
+  };
   const changed = value.trim() !== (terminal.name ?? '');
 
   const rename = useAction((name: string) => terminalsApi.rename(merchantId, terminal.tid, name), {
     success: (_, name) => (name.trim() ? t('name.saved', { name: name.trim() }) : t('name.cleared')),
   });
-  const save = () => changed && rename.mutate(value, { onSuccess: () => void refresh() });
+  const save = () => changed && rename.mutate(value, { onSuccess: saved });
 
   return (
     <Flex vertical gap={8}>
@@ -150,7 +174,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** «Карточка терминала»: name, products, Islamic terms, branch binding and history. */
+/** «Карточка терминала»: name, products, Islamic terms, branch binding and history. A confirmed action closes it. */
 export function TerminalDrawer({ tid, branches, onClose }: Props) {
   const { t } = useTranslation('terminals');
   const merchantId = useMerchantId();
@@ -183,7 +207,7 @@ export function TerminalDrawer({ tid, branches, onClose }: Props) {
                 )}
               </Typography.Text>
             )}
-            <TerminalName key={details.terminal.name ?? ''} terminal={details.terminal} />
+            <TerminalName key={details.terminal.name ?? ''} terminal={details.terminal} onDone={onClose} />
             {rights.readOnlyNote && <Alert type="info" showIcon title={t('readOnlyNote')} />}
             {PRODUCTS.map((product) => (
               <ProductBlock
@@ -191,19 +215,21 @@ export function TerminalDrawer({ tid, branches, onClose }: Props) {
                 terminal={details.terminal}
                 product={product}
                 onReview={setReview}
+                onDone={onClose}
               />
             ))}
             <BranchBinding
               key={details.terminal.branch?.id ?? 'none'}
               terminal={details.terminal}
               branches={branches}
+              onDone={onClose}
             />
             <Link to={`/cabinet/operations?tid=${details.terminal.tid}`}>{t('drawer.operations')}</Link>
             <History details={details} />
           </Flex>
         )}
       </QueryState>
-      <ReviewModal request={review} onClose={() => setReview(null)} />
+      <ReviewModal request={review} onClose={() => setReview(null)} onDone={onClose} />
     </Drawer>
   );
 }

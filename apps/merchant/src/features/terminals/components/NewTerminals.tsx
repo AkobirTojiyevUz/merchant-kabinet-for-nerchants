@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { numericId } from '@/shared/api';
+import { useSession } from '@/shared/session/useSession';
 import type { ProductCode } from '@/shared/types/domain';
 import { useConnectNewTerminals, useNewTerminals } from '../hooks';
 import { useProductName } from '../labels';
@@ -11,13 +12,14 @@ import type { BranchOption, NewTerminal, NewTerminalsConnect } from '../types';
 
 /** Banner on the terminals page when the acquirer registered new TIDs on the INN. */
 export function NewTerminalsCard({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const { taxIdType } = useSession();
   const { t } = useTranslation('terminals');
   return (
     <Alert
       type="info"
       showIcon
       title={t('fresh.title', { count })}
-      description={t('fresh.body')}
+      description={t('fresh.body', { context: taxIdType })}
       action={
         <Button type="primary" size="small" onClick={onOpen}>
           {t('fresh.open')}

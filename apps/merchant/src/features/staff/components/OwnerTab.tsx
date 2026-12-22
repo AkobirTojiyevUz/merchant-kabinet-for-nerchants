@@ -3,14 +3,24 @@ import { feedback, formatDate, formatInn } from '@uzcard/ui';
 import { Alert, Button, Card, Col, Flex, Radio, Row, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { eds } from '@/shared/eds/client';
 import { useSignedAction } from '@/shared/eds/useSignedAction';
-import { useMerchantId, useSession } from '@/shared/session/useSession';
+import { sessionKeys, useMerchantId, useSession } from '@/shared/session/useSession';
 import { Pill } from '@/shared/ui/StatusBadge';
 import { staffApi, staffKeys, staffQueries, type OwnerChangeInput } from '../api';
 
-/** New director with a key for the same INN takes over; offers and terminals stay as they are. */
+/** A sole proprietor owns the cabinet in person: nobody else has a key with their PINFL. */
 export function OwnerTab() {
+  const { t } = useTranslation('staff');
+  const { taxIdType } = useSession();
+  if (taxIdType === 'PINFL')
+    return <Alert type="info" showIcon title={t('owner.soleTitle')} description={t('owner.soleText')} />;
+  return <OwnerChange />;
+}
+
+/** New director with a key for the same INN takes over; offers and terminals stay as they are. */
+function OwnerChange() {
   const { t } = useTranslation('staff');
   const merchantId = useMerchantId();
   const { membership } = useSession();
@@ -26,6 +36,7 @@ export function OwnerTab() {
   const innMismatch = !!chosen && chosen.inn !== inn;
 
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const change = useSignedAction({
     signing: ({ input }: { input: OwnerChangeInput; holder: string }) => ({
       action: 'ownerChange',
@@ -35,7 +46,12 @@ export function OwnerTab() {
     run: ({ input }, signed) => staffApi.changeOwner(merchantId, { ...input, certificateId }, signed),
     onSuccess: async () => {
       feedback.success(t('toast.ownerChanged'));
-      await queryClient.invalidateQueries({ queryKey: staffKeys.all(merchantId) });
+      // the signed-in person is no longer the owner: leave the owner's section and re-read their rights
+      await navigate('/cabinet');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: staffKeys.all(merchantId) }),
+        queryClient.invalidateQueries({ queryKey: sessionKeys.me }),
+      ]);
     },
   });
 

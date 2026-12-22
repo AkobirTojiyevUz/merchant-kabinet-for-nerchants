@@ -1,12 +1,16 @@
 import { Button, Card, Checkbox, Flex, Form, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TaxIdType } from '@/shared/taxId';
 import type { MissingField, Blocker } from '../../lib/readiness';
+import { useMissingText } from '../../lib/useMissingText';
 import styles from '../../registration.module.css';
 
 interface Props {
   blocker: Blocker | null;
   missing: MissingField[];
+  /** Whose fields are missing: an organisation's or a sole proprietor's. */
+  context: TaxIdType;
   submitting: boolean;
   /** Who signs the application; absent when it is already signed. */
   signedBy?: string;
@@ -17,12 +21,13 @@ interface Props {
  * Right column: the platform offer, acceptance and the submit button with the reason it is disabled.
  * Product offers are not part of registration — they are signed when a product is first connected.
  */
-export function OffersPanel({ blocker, missing, submitting, signedBy, onDecline }: Props) {
+export function OffersPanel({ blocker, missing, context, submitting, signedBy, onDecline }: Props) {
   const { t } = useTranslation(['registration', 'common']);
+  const missingText = useMissingText(context);
   const [open, setOpen] = useState(false);
   const hint =
     blocker === 'missing'
-      ? t('hint.missing', { list: missing.map((m) => t(`missing.${m}`)).join(', ') })
+      ? t('hint.missing', { list: missingText(missing) })
       : blocker && t(`hint.${blocker}`);
 
   return (

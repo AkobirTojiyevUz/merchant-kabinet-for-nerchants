@@ -4,6 +4,8 @@ import { Caption, formatDate, PageHeader, QueryState } from '@uzcard/ui';
 import { Alert, Button, Card, Col, Descriptions, Flex, Row, Typography } from 'antd';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { cabinetPath } from '@/app/sections';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { isSignable, type OfferRecord } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -15,6 +17,8 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
   const { t } = useTranslation(['documents', 'common']);
   const { access, membership } = useSession();
   const signing = useOfferSigning();
+  const navigate = useNavigate();
+  const list = cabinetPath('offers');
   const signable = isSignable(offer);
   const deadline = formatDate(offer.signDeadline);
   const deadlineLine =
@@ -32,7 +36,7 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
   return (
     <>
       <PageHeader
-        back={{ to: '/cabinet/documents', label: t('title') }}
+        back={{ to: list, label: t('pages.offers.title') }}
         title={t('view.title', {
           document: t(`common:offerDocument.${offer.document}`),
           version: offer.version,
@@ -105,7 +109,7 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
                     type="primary"
                     block
                     loading={signing.pending}
-                    onClick={() => void signing.start(offer)}
+                    onClick={() => signing.start(offer, () => void navigate(list))}
                   >
                     {t('view.sign')}
                   </Button>

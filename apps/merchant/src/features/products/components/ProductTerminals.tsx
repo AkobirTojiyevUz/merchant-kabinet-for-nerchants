@@ -26,10 +26,12 @@ interface Props {
   branches: BranchOption[];
   totals: ProductTotals;
   extra?: ReactNode;
+  /** A product change was signed and sent. */
+  onDone: () => void;
 }
 
 /** «Терминалы с продуктом»: per-terminal status, row actions and bulk connect / disable of the selection. */
-export function ProductTerminals({ product, terminals, branches, totals, extra }: Props) {
+export function ProductTerminals({ product, terminals, branches, totals, extra, onDone }: Props) {
   const { t } = useTranslation(['products', 'terminals']);
   const rights = useTerminalRights();
   const [tid, setTid] = useState<string | null>(null);
@@ -99,6 +101,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           rejected: totals.rejected,
           total: totals.total,
         })}
+        {totals.suspended > 0 && ` · ${t('table.suspended', { count: totals.suspended })}`}
       </Caption>
       {rights.change && (
         <Flex gap={8} align="center" wrap>
@@ -160,6 +163,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra }
           if (review && review.tids.length > 1) setSelected([]);
           setReview(null);
         }}
+        onDone={onDone}
       />
     </Flex>
   );

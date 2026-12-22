@@ -44,7 +44,7 @@
   "toast": {
     "restored": "Filial tiklandi",
     "saved": "Filial saqlandi. Xaridorlar o‘zgarishlarni 15 daqiqa ichida ko‘radi",
-    "created": "«{{name}}» filiali yaratildi",
+    "created": "«{{name}}» filiali yaratildi. Ilovada ko‘rinishi uchun uni ochib, surat qo‘shing",
     "createdFirstRun": "Filial yaratildi. Terminalni oching va «Ulash» tugmasini bosing — ERI bilan tasdiqlang",
     "archived": "Filial arxivga o‘tkazildi. Operatsiyalar tarixi saqlanadi",
     "published": "Filial e’lon qilindi. Xaridorlar uni 15 daqiqa ichida ko‘radi",
@@ -130,6 +130,7 @@
     "lat": "Kenglik",
     "lng": "Uzunlik",
     "noTerminals": "STIRingizda hozircha terminallar yo‘q",
+    "noTerminals_PINFL": "JSHSHIRingizda hozircha terminallar yo‘q",
     "movesFrom": "«{{branch}}» filialidan ko‘chiriladi",
     "inThisBranch": "shu filialda",
     "currentlyIn": "hozir: «{{branch}}»",

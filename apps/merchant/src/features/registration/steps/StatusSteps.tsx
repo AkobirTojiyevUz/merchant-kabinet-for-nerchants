@@ -3,6 +3,7 @@ import { formatDate, formatInn } from '@uzcard/ui';
 import { Button, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { taxIdTypeOf } from '@/shared/taxId';
 import { useSession } from '@/shared/session/useSession';
 import { useCallbackModal } from '../components/CallbackModal';
 import { ProgressRows, StepCard } from '../components/StepCard';
@@ -10,15 +11,16 @@ import { usePause } from '../lib/usePause';
 import type { RegistrationSession } from '../types';
 import styles from '../registration.module.css';
 
-/** No MID or terminal was found by INN: an operator checks the application; no cabinet yet. */
+/** No MID or terminal was found by the tax number: an operator checks the application; no cabinet yet. */
 export function ReviewStep({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common']);
+  const context = taxIdTypeOf(session.taxIdType, session.inn);
   const [openCallback, callbackModal] = useCallbackModal();
 
   return (
     <StepCard
       title={t('review.title')}
-      text={t('review.text')}
+      text={t('review.text', { context })}
       actions={<Button onClick={openCallback}>{t('header.callMe')}</Button>}
     >
       <ProgressRows
@@ -27,7 +29,7 @@ export function ReviewStep({ session }: { session: RegistrationSession }) {
           { key: 'req', label: t('wait.requisites'), state: t('progress.received'), tone: 'success' },
           {
             key: 'review',
-            label: t('review.operator', { inn: formatInn(session.inn) }),
+            label: t('review.operator', { context, inn: formatInn(session.inn) }),
             state: t('progress.requesting'),
             tone: 'warning',
             busy: true,
@@ -65,6 +67,7 @@ export function ClosedStep({ session }: { session: RegistrationSession }) {
 }
 export function ResumeStep({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common', 'ui']);
+  const context = taxIdTypeOf(session.taxIdType, session.inn);
   const { resume } = usePause();
   const [openCallback, callbackModal] = useCallbackModal();
 
@@ -72,7 +75,7 @@ export function ResumeStep({ session }: { session: RegistrationSession }) {
     <StepCard
       caption={t('resume.caption')}
       title={t('resume.title')}
-      text={t('resume.text', { org: session.legalName, inn: formatInn(session.inn) })}
+      text={t('resume.text', { context, org: session.legalName, inn: formatInn(session.inn) })}
       actions={
         <>
           <Button type="primary" onClick={resume}>
@@ -85,7 +88,12 @@ export function ResumeStep({ session }: { session: RegistrationSession }) {
       <ProgressRows
         rows={[
           { key: 'eds', label: t('resume.eds'), state: t('progress.done'), tone: 'success' },
-          { key: 'req', label: t('resume.requisites'), state: t('progress.received'), tone: 'success' },
+          {
+            key: 'req',
+            label: t('resume.requisites', { context }),
+            state: t('progress.received'),
+            tone: 'success',
+          },
           { key: 'data', label: t('resume.data'), state: t('progress.left'), tone: 'warning' },
         ]}
       />
@@ -94,16 +102,17 @@ export function ResumeStep({ session }: { session: RegistrationSession }) {
   );
 }
 
-/** The INN of the key already has a cabinet (onboarding.MERCHANT_EXISTS at start). */
-export function ExistsStep({ org, inn }: { org: string; inn: string }) {
+/** The STIR or PINFL of the key already has a cabinet (onboarding.MERCHANT_EXISTS at start). */
+export function ExistsStep({ org, taxId }: { org: string; taxId: string }) {
   const { t } = useTranslation(['registration', 'common']);
+  const context = taxIdTypeOf(null, taxId);
   const navigate = useNavigate();
   const [openCallback, callbackModal] = useCallbackModal();
 
   return (
     <StepCard
       title={t('exists.title', { org })}
-      text={t('exists.text')}
+      text={t('exists.text', { context })}
       actions={
         <>
           <Button type="primary" onClick={() => void navigate('/login')}>
@@ -117,8 +126,8 @@ export function ExistsStep({ org, inn }: { org: string; inn: string }) {
       }
     >
       <div className={styles.row}>
-        <span className="muted">{t('exists.innFromKey')}</span>
-        <span className={styles.rowValue}>{formatInn(inn)}</span>
+        <span className="muted">{t('exists.innFromKey', { context })}</span>
+        <span className={styles.rowValue}>{formatInn(taxId)}</span>
       </div>
       {callbackModal}
     </StepCard>
@@ -183,7 +192,11 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
     <StepCard
       icon={<CheckCircleFilled className={styles.ok} style={{ fontSize: 40 }} />}
       title={t('success.title')}
-      text={noTerminals ? t('success.textNoTerminals') : t('success.text', { date })}
+      text={
+        noTerminals
+          ? t('success.textNoTerminals', { context: taxIdTypeOf(session.taxIdType, session.inn) })
+          : t('success.text', { date })
+      }
       actions={
         <Button type="primary" size="large" icon={<ShopOutlined />} onClick={goToCabinet}>
           {token ? t('success.toCabinet') : t('exists.login')}

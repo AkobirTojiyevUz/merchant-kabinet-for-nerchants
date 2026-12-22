@@ -7,6 +7,7 @@
     "text": "Bo‘lim ishga tushirishga tayyorlanmoqda — ochilganda bildirishnoma orqali xabar beramiz."
   },
   "inn": "STIR {{inn}}",
+  "inn_PINFL": "JSHSHIR {{inn}}",
   "currency": "so‘m",
   "months_one": "{{count}} oy",
   "months_other": "{{count}} oy",
@@ -19,22 +20,27 @@
     "terminalsScoped": "Filial terminallari",
     "products": "Mahsulotlar",
     "branches": "Filiallar",
+    "merchandising": "Merchandayzing",
     "staff": "Xodimlar",
-    "documents": "Hujjatlar",
+    "roles": "Rollar",
+    "staffLog": "Xodimlar jurnali",
+    "owner": "Egasini almashtirish",
+    "offers": "Ofertalar",
+    "signLog": "ERI tasdiqlari jurnali",
     "profile": "Profil",
     "account": "Profilim va xavfsizlik",
     "guide": "Kassir uchun yo‘riqnoma",
-    "analytics": "Tahlil",
-    "merchandising": "Merchandayzing"
+    "analytics": "Tahlil"
   },
   "navGroup": {
     "sales": "Savdo",
     "connection": "Ulanish",
     "company": "Kompaniya",
-    "documents": "Hujjatlar va profil",
+    "documents": "Hujjatlar",
     "myBranch": "Mening filialim",
-    "account": "Hisob",
-    "loyalty": "Sodiqlik"
+    "account": "Profil va hisob",
+    "loyalty": "Sodiqlik",
+    "team": "Xodimlar va rollar"
   },
   "role": {
     "owner": "Egasi",
@@ -153,7 +159,7 @@
     "key": "ERI kaliti",
     "kind": {
       "director": "rahbar",
-      "individual": "jismoniy shaxs"
+      "individual": "jismoniy shaxs yoki YaTT"
     },
     "validTo": "{{date}} gacha",
     "passwordInEimzo": "Kalit parolini E-IMZO o‘z oynasida so‘raydi — sayt uni ko‘rmaydi. Keyingi imzolar parolsiz o‘tishi uchun u yerda «Запомнить на 6 час.» belgisini qo‘ying.",
@@ -172,10 +178,15 @@
     "searchingKeysHint": "E-IMZO shu sayt uchun ruxsat so‘rasa — ruxsat bering.",
     "retry": "Qayta urinish",
     "noKey": "Tashkilot ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
+    "noKey_PINFL": "Tadbirkorning ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
     "onlyOwner": "Faqat egasi o‘z ERI kaliti bilan imzolaydi."
   },
   "categoryPicker": {
     "placeholder": "Kategoriya va subkategoriyani tanlang",
     "forbidden": "qabul taqiqlangan"
+  },
+  "taxId": {
+    "INN": "STIR",
+    "PINFL": "JSHSHIR"
   }
 }

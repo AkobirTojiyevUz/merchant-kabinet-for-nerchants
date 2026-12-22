@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { http, lastMerchant, merchantPath, restoreSession, tokens } from '@/shared/api';
+import { taxIdTypeOf } from '@/shared/taxId';
 import type { Me, MerchantContext } from '@/shared/types/domain';
 import { accessFor } from './access';
 import { SessionContext, sessionKeys, type SessionValue } from './useSession';
@@ -85,6 +86,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       membership,
       merchantId,
       merchant: contextQuery.data ?? null,
+      taxIdType: taxIdTypeOf(contextQuery.data?.taxIdType ?? membership?.taxIdType, membership?.inn),
       access: accessFor(membership),
       signIn(token) {
         tokens.set(token);

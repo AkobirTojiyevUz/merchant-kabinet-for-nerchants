@@ -1,5 +1,6 @@
 import { createContext, use } from 'react';
 import type { Me, Membership, MerchantContext } from '@/shared/types/domain';
+import type { TaxIdType } from '@/shared/taxId';
 import type { Access } from './access';
 
 export interface SessionValue {
@@ -8,6 +9,8 @@ export interface SessionValue {
   /** Role of the user in the selected legal entity. */
   membership: Membership | null;
   merchantId: string | null;
+  /** Organisation or sole proprietor: context of the texts that name the tax number. */
+  taxIdType: TaxIdType;
   /** Live state of the selected legal entity (banners, counters, setup). */
   merchant: MerchantContext | null;
   access: Access;

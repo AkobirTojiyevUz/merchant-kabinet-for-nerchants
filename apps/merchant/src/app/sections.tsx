@@ -4,20 +4,24 @@ import {
   BellOutlined,
   BookOutlined,
   EnvironmentOutlined,
-  FileTextOutlined,
+  FileProtectOutlined,
+  HistoryOutlined,
   HomeOutlined,
   IdcardOutlined,
+  KeyOutlined,
   MobileOutlined,
   PrinterOutlined,
   SafetyCertificateOutlined,
+  SwapOutlined,
   TeamOutlined,
   UnorderedListOutlined,
+  UserSwitchOutlined,
 } from '@ant-design/icons';
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { routes as accountRoutes } from '@/features/account/routes';
 import { routes as branchRoutes } from '@/features/branches/routes';
-import { routes as documentRoutes } from '@/features/documents/routes';
+import { offerRoutes, signLogRoutes } from '@/features/documents/routes';
 import { routes as guideRoutes } from '@/features/guide/routes';
 import { routes as homeRoutes } from '@/features/home/routes';
 import { analyticsRoutes } from '@/features/loyalty/routes';
@@ -26,7 +30,7 @@ import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { routes as operationRoutes } from '@/features/operations/routes';
 import { routes as productRoutes } from '@/features/products/routes';
 import { routes as profileRoutes } from '@/features/profile/routes';
-import { routes as staffRoutes } from '@/features/staff/routes';
+import { ownerRoutes, roleRoutes, staffLogRoutes, staffRoutes } from '@/features/staff/routes';
 import { routes as terminalRoutes } from '@/features/terminals/routes';
 import type { Access } from '@/shared/session/access';
 
@@ -39,14 +43,18 @@ export type SectionKey =
   | 'products'
   | 'branches'
   | 'staff'
+  | 'roles'
+  | 'staffLog'
+  | 'owner'
   | 'merchandising'
-  | 'documents'
+  | 'offers'
+  | 'signLog'
   | 'profile'
   | 'account'
   | 'guide';
 
 export type NavGroupKey =
-  'main' | 'sales' | 'loyalty' | 'connection' | 'company' | 'documents' | 'myBranch' | 'account';
+  'main' | 'sales' | 'loyalty' | 'connection' | 'company' | 'team' | 'documents' | 'myBranch' | 'account';
 
 export interface Section {
   key: SectionKey;
@@ -128,14 +136,6 @@ export const SECTIONS: Section[] = [
     routes: branchRoutes,
   },
   {
-    key: 'staff',
-    path: 'staff',
-    icon: <TeamOutlined />,
-    visible: (a) => a.isOwner,
-    group: { full: 'company' },
-    routes: staffRoutes,
-  },
-  {
     key: 'merchandising',
     path: 'merchandising',
     icon: <PrinterOutlined />,
@@ -144,19 +144,59 @@ export const SECTIONS: Section[] = [
     routes: merchandisingRoutes,
   },
   {
-    key: 'documents',
-    path: 'documents',
-    icon: <FileTextOutlined />,
+    key: 'staff',
+    path: 'staff',
+    icon: <TeamOutlined />,
+    visible: (a) => a.isOwner,
+    group: { full: 'team' },
+    routes: staffRoutes,
+  },
+  {
+    key: 'roles',
+    path: 'roles',
+    icon: <UserSwitchOutlined />,
+    visible: (a) => a.isOwner,
+    group: { full: 'team' },
+    routes: roleRoutes,
+  },
+  {
+    key: 'staffLog',
+    path: 'staff-log',
+    icon: <HistoryOutlined />,
+    visible: (a) => a.isOwner,
+    group: { full: 'team' },
+    routes: staffLogRoutes,
+  },
+  {
+    key: 'owner',
+    path: 'owner',
+    icon: <SwapOutlined />,
+    visible: (a) => a.isOwner,
+    group: { full: 'team' },
+    routes: ownerRoutes,
+  },
+  {
+    key: 'offers',
+    path: 'offers',
+    icon: <FileProtectOutlined />,
     visible: (a) => !a.scoped && (a.isOwner || a.has('export')),
     group: { full: 'documents' },
-    routes: documentRoutes,
+    routes: offerRoutes,
+  },
+  {
+    key: 'signLog',
+    path: 'sign-log',
+    icon: <KeyOutlined />,
+    visible: (a) => !a.scoped && (a.isOwner || a.has('export')),
+    group: { full: 'documents' },
+    routes: signLogRoutes,
   },
   {
     key: 'profile',
     path: 'profile',
     icon: <IdcardOutlined />,
     visible: (a) => a.has('profile'),
-    group: { full: 'documents' },
+    group: { full: 'account' },
     routes: profileRoutes,
   },
   {
@@ -172,7 +212,7 @@ export const SECTIONS: Section[] = [
     path: 'account',
     icon: <SafetyCertificateOutlined />,
     visible: () => true,
-    group: { full: 'documents', scoped: 'account' },
+    group: { full: 'account' },
     routes: accountRoutes,
   },
 ];
@@ -183,10 +223,16 @@ export const NAV_GROUP_ORDER: NavGroupKey[] = [
   'loyalty',
   'connection',
   'company',
+  'team',
   'myBranch',
   'documents',
   'account',
 ];
+
+/** Sections that used to be tabs of one page: old links and notifications lead to the new pages. The first is the default. */
+export const MOVED_TABS: Record<string, Record<string, SectionKey>> = {
+  documents: { offers: 'offers', log: 'signLog' },
+};
 
 export const cabinetPath = (section: SectionKey) =>
   `/cabinet/${SECTIONS.find((s) => s.key === section)!.path}`;

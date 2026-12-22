@@ -21,7 +21,7 @@ interface StepConfig {
 const STEPS: Record<ChecklistStep, StepConfig> = {
   // the date is when it was signed: an unsigned step may still carry the previous signature's date
   offers: {
-    cta: { section: 'documents', label: (t) => t('checklist.open') },
+    cta: { section: 'offers', label: (t) => t('checklist.open') },
     sub: (t, { done, params }) =>
       done && params.date ? formatDate(params.date) : t('checklist.offers.pending'),
   },

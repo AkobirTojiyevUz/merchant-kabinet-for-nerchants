@@ -147,6 +147,7 @@ function toCertificate(entry: PfxEntry, index: number): Certificate | null {
     kind: f.INN ? 'director' : 'individual',
     orgName: f.O ? f.O.toUpperCase() : null,
     inn: f.INN ?? null,
+    pinfl: f.PINFL ?? null,
     pinflMasked: f.PINFL ? `${f.PINFL.slice(0, 4)}*****` : null,
     validTo,
     expired: !validTo || dayjs(validTo).endOf('day').isBefore(dayjs()),

@@ -81,6 +81,11 @@
 }
 
 @media (max-width: 600px) {
+  /* two classes: the base rule comes later in the file */
+  .pitch .highlights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .highlights .highlight {
     flex-direction: row;
     align-items: center;

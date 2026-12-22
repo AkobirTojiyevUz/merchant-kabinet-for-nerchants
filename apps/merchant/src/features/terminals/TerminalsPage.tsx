@@ -123,7 +123,7 @@ function TerminalBlock({ row }: { row: TerminalRow }) {
 export function TerminalsPage() {
   const { t } = useTranslation(['terminals', 'common']);
   const merchantId = useMerchantId();
-  const { membership, access } = useSession();
+  const { membership, access, taxIdType } = useSession();
   const rights = useTerminalRights();
   const refresh = useRefreshTerminals();
   const [filters, setFilters] = useUrlFilters(FILTERS);
@@ -201,7 +201,7 @@ export function TerminalsPage() {
         description={
           access.scoped
             ? t('subtitleScoped', { branch: membership?.scopeLabel ?? '' })
-            : t('subtitle', { inn: formatInn(membership?.inn ?? '') })
+            : t('subtitle', { context: taxIdType, inn: formatInn(membership?.inn ?? '') })
         }
         extra={
           rights.manage && (
@@ -230,7 +230,7 @@ export function TerminalsPage() {
       />
 
       {statesUnknown && <StatesUnknown />}
-      {!!fresh.data?.items.length && (
+      {rights.manage && !!fresh.data?.items.length && (
         <NewTerminalsCard count={fresh.data.items.length} onOpen={() => setFilters({ new: '1' })} />
       )}
 
@@ -284,7 +284,7 @@ export function TerminalsPage() {
 
       <TerminalDrawer tid={filters.tid || null} branches={branches} onClose={() => setFilters({ tid: '' })} />
       <NewTerminalsModal
-        open={filters.new === '1'}
+        open={rights.manage && filters.new === '1'}
         branches={branches}
         onClose={() => setFilters({ new: '' })}
       />

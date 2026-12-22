@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { PageHeader, QueryState, useAction } from '@uzcard/ui';
+import { formatInn, KeyValue, PageHeader, QueryState, useAction } from '@uzcard/ui';
 import { Button, Card, Col, Flex, Form, Input, Row, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -82,6 +82,28 @@ function CardForm({ profile }: { profile: MerchantProfile }) {
   );
 }
 
+/** What the registration took from the key; it is not edited in the cabinet. */
+function RequisitesCard({ profile }: { profile: MerchantProfile }) {
+  const { t } = useTranslation(['profile', 'common']);
+  const { membership, taxIdType } = useSession();
+
+  return (
+    <Card title={t('requisites.title')}>
+      <KeyValue
+        items={[
+          { key: 'name', label: t('requisites.name'), value: profile.legalName },
+          { key: 'form', label: t('requisites.form'), value: t(`requisites.kind.${taxIdType}`) },
+          {
+            key: 'taxId',
+            label: t(`common:taxId.${taxIdType}`),
+            value: <span className="mono">{formatInn(membership?.inn ?? '')}</span>,
+          },
+        ]}
+      />
+    </Card>
+  );
+}
+
 function ProfileView({ profile }: { profile: MerchantProfile }) {
   const { t } = useTranslation('profile');
   const navigate = useNavigate();
@@ -91,6 +113,7 @@ function ProfileView({ profile }: { profile: MerchantProfile }) {
     <Row gutter={[16, 16]} align="top">
       <Col xs={24} xl={15}>
         <Flex vertical gap={16}>
+          <RequisitesCard profile={profile} />
           <CardForm profile={profile} />
           <Card
             title={t('logo.title')}

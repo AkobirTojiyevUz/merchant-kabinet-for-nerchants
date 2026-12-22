@@ -4,7 +4,8 @@ import { Caption, describeError, formatDate, formatInn } from '@uzcard/ui';
 import { Alert, Button, Flex, Modal, Radio, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { eds, EdsError, type Certificate } from './client';
+import { taxIdTypeOf } from '@/shared/taxId';
+import { eds, EdsError, taxIdOfKey, type Certificate } from './client';
 import { edsErrorKey, SignatureContext, type SignRequest, type SignResult } from './useSignature';
 
 interface Pending {
@@ -21,7 +22,9 @@ function CertificateLabel({ cert }: { cert: Certificate }) {
       <Caption>
         {[
           cert.orgName,
-          cert.inn && t('inn', { inn: formatInn(cert.inn) }),
+          cert.inn
+            ? t('inn', { inn: formatInn(cert.inn) })
+            : cert.pinflMasked && t('inn', { context: 'PINFL', inn: cert.pinflMasked }),
           t('eds.validTo', { date: formatDate(cert.validTo) }),
         ]
           .filter(Boolean)
@@ -40,8 +43,8 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
 
   const certs = useQuery({ queryKey: ['eds', 'certificates'], queryFn: eds.certificates, retry: false });
   const usable = useMemo(
-    () => (certs.data ?? []).filter((c) => !c.expired && (!request.inn || c.inn === request.inn)),
-    [certs.data, request.inn],
+    () => (certs.data ?? []).filter((c) => !c.expired && (!request.taxId || taxIdOfKey(c) === request.taxId)),
+    [certs.data, request.taxId],
   );
   const certificateId = picked ?? usable[0]?.id;
 
@@ -115,7 +118,11 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
             <Alert
               type="warning"
               showIcon
-              title={certs.isError ? t(edsErrorKey(certs.error)) : t('eds.noKey')}
+              title={
+                certs.isError
+                  ? t(edsErrorKey(certs.error))
+                  : t('eds.noKey', { context: taxIdTypeOf(null, request.taxId) })
+              }
               action={
                 <Button size="small" loading={certs.isFetching} onClick={() => void certs.refetch()}>
                   {t('eds.retry')}

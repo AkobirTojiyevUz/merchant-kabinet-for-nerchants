@@ -2,6 +2,7 @@ import { Caption, joinMeta } from '@uzcard/ui';
 import { Checkbox, Empty, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { ProductPills, type ProductPill } from '@/features/terminals/components/ProductStatus';
+import { useSession } from '@/shared/session/useSession';
 import { PRODUCTS } from '@/shared/types/domain';
 import { Pill } from '@/shared/ui/StatusBadge';
 import type { TerminalOption } from '../types';
@@ -26,8 +27,14 @@ interface Props {
 
 export function TerminalsField({ value = [], onChange, options, branchId, disabled }: Props) {
   const { t } = useTranslation('branches');
+  const { taxIdType } = useSession();
   if (!options.length)
-    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('form.noTerminals')} />;
+    return (
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description={t('form.noTerminals', { context: taxIdType })}
+      />
+    );
 
   const toggle = (tid: string, checked: boolean) =>
     onChange?.(checked ? [...value, tid] : value.filter((v) => v !== tid));

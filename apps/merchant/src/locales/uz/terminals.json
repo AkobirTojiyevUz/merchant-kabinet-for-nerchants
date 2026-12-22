@@ -2,6 +2,7 @@
   "title": "Terminallar",
   "titleScoped": "Filial terminallari",
   "subtitle": "Tashkilotning protsessingdagi terminallari, STIR {{inn}} bo‘yicha. Holat har bir mahsulot uchun alohida",
+  "subtitle_PINFL": "Tadbirkorning protsessingdagi terminallari, JSHSHIR {{inn}} bo‘yicha. Holat har bir mahsulot uchun alohida",
   "subtitleScoped": "{{branch}} · siz faqat o‘z filialingizni ko‘rasiz",
   "sync": "Protsessingdan yangilash",
   "syncFound": "Yangi terminallar topildi: {{count}}",
@@ -43,7 +44,7 @@
   "reason": {
     "processing_timeout": "Protsessing 3 urinishdan keyin javob bermadi. Xaridorlar hozircha muddatli to‘lovsiz to‘lamoqda.",
     "mcc_not_allowed": "Terminalning faoliyat turi (MCC {{mcc}}) muddatli to‘lov uchun ruxsat etilmagan. Faoliyat turini ekvayer-bank orqali o‘zgartiring.",
-    "merchant_blocked": "Merchant ekvayer-bank arizasiga ko‘ra bloklangan.",
+    "merchant_blocked": "Tashkilot yoki terminal bloklangan",
     "offer_expired": "Oferta muddatida imzolanmagan. Imzolang — mahsulot darhol tiklanadi.",
     "processing_rejected": "Protsessing ulanishni rad etdi. Sababini ekvayer-bankdan yoki Uzcard yordam xizmatidan bilib oling.",
     "approval_rejected": "Uzcard mahsulot ulanishini ma’qullamadi. Savollar bo‘lsa — Uzcard yordam xizmatiga."
@@ -51,7 +52,7 @@
   "reasonShort": {
     "processing_timeout": "protsessing javob bermadi",
     "mcc_not_allowed": "faoliyat turiga ruxsat yo‘q",
-    "merchant_blocked": "merchant bloklangan",
+    "merchant_blocked": "tashkilot yoki terminal bloklangan",
     "offer_expired": "oferta imzolanmagan",
     "processing_rejected": "protsessing rad etdi",
     "approval_rejected": "Uzcard rad etdi"
@@ -67,6 +68,7 @@
   "fresh": {
     "title": "Yangi terminallar topildi: {{count}}",
     "body": "Bank ularni STIRingizga ro‘yxatdan o‘tkazdi. Mahsulot va filialni belgilang — ERI bilan tasdiqlang, yangi oferta kerak emas.",
+    "body_PINFL": "Bank ularni JSHSHIRingizga ro‘yxatdan o‘tkazdi. Mahsulot va filialni belgilang — ERI bilan tasdiqlang, yangi oferta kerak emas.",
     "open": "Ulash",
     "modalTitle": "Yangi terminallar",
     "products": "Mahsulotlar",
@@ -144,7 +146,7 @@
     "removed": "Shart o‘chirildi · {{tid}}"
   },
   "history": {
-    "synced": "STIR bo‘yicha protsessingdan olindi",
+    "synced": "STIR yoki JSHSHIR bo‘yicha protsessingdan olindi",
     "bound": "«{{branch}}» filialiga biriktirildi",
     "moved": "«{{from}}»dan «{{branch}}»ga ko‘chirildi",
     "connect": "«{{product}}»ni ulash (ERI)",

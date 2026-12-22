@@ -30,7 +30,7 @@ export function useSignedAction<TVars, TResult>({ signing, items, run, onSuccess
       const action = signing(vars);
       const { signature, documentId } = await sign({
         items: items(vars),
-        inn: membership?.inn,
+        taxId: membership?.inn,
         document: () => edsApi.actionDocument(merchantId, action),
       });
       return run(vars, { signingDocumentId: documentId!, signature });

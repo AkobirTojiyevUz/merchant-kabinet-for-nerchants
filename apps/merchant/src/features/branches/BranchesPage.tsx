@@ -9,6 +9,7 @@ import {
   PageHeader,
   useAction,
   useDebounced,
+  useListState,
   useUrlFilters,
   ViewTabs,
 } from '@uzcard/ui';
@@ -31,6 +32,7 @@ export function BranchesPage() {
   const { t } = useTranslation('branches');
   const merchantId = useMerchantId();
   const navigate = useNavigate();
+  const listState = useListState();
   const { refreshContext } = useSession();
   const labels = useBranchLabels();
   const [filters, setFilters] = useUrlFilters(DEFAULTS);
@@ -51,7 +53,7 @@ export function BranchesPage() {
   });
 
   const openRow = (b: Branch) => {
-    if (!b.archived) void navigate(b.id);
+    if (!b.archived) void navigate(b.id, { state: listState });
   };
 
   const actions = (b: Branch) =>
@@ -88,7 +90,12 @@ export function BranchesPage() {
             b.archived ? (
               <strong>{b.name}</strong>
             ) : (
-              <Link to={b.id} style={{ fontWeight: 600 }} onClick={(e) => e.stopPropagation()}>
+              <Link
+                to={b.id}
+                state={listState}
+                style={{ fontWeight: 600 }}
+                onClick={(e) => e.stopPropagation()}
+              >
                 {b.name}
               </Link>
             )
@@ -159,7 +166,11 @@ export function BranchesPage() {
             <Button icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>
               {t('import.open')}
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => void navigate('new')}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => void navigate('new', { state: listState })}
+            >
               {t('create')}
             </Button>
           </>
@@ -202,7 +213,11 @@ export function BranchesPage() {
             action={
               filter === 'all' &&
               !search && (
-                <Button type="primary" icon={<PlusOutlined />} onClick={() => void navigate('new')}>
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => void navigate('new', { state: listState })}
+                >
                   {t('create')}
                 </Button>
               )

@@ -20,7 +20,7 @@ export function HomePage() {
   const { t } = useTranslation('home');
   const navigate = useNavigate();
   const merchantId = useMerchantId();
-  const { me, membership, access } = useSession();
+  const { me, membership, merchant, access, taxIdType } = useSession();
   const overview = useQuery(homeQueries.overview(merchantId));
   const firstName = me?.fullName.split(/\s+/)[1] ?? me?.shortName ?? '';
 
@@ -41,12 +41,12 @@ export function HomePage() {
       <QueryState query={overview} skeletonRows={4}>
         {(data) => (
           <Flex vertical gap={16}>
-            {access.isOwner && data.newTerminals > 0 && (
+            {access.isOwner && merchant?.status !== 'blocked' && data.newTerminals > 0 && (
               <Alert
                 type="info"
                 showIcon
                 title={t('newTerminals.title', { count: data.newTerminals })}
-                description={t('newTerminals.body')}
+                description={t('newTerminals.body', { context: taxIdType })}
                 action={
                   <Button size="small" onClick={() => void navigate('/cabinet/terminals?new=1')}>
                     {t('newTerminals.cta')}

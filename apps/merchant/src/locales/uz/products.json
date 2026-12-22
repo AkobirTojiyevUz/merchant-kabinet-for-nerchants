@@ -19,7 +19,8 @@
     "noErrors": "Xatosiz",
     "rejected": "{{count}} ta rad: faoliyat turi",
     "offerSigned": "v{{version}} imzolangan",
-    "offerOnConnect": "Ulanishda"
+    "offerOnConnect": "Ulanishda",
+    "suspended": "{{count}} ta to‘xtatilgan"
   },
   "open": "Ochish",
   "connect": "Ulash",
@@ -49,7 +50,7 @@
     "issuers": "Emitent banklar limitlari",
     "offer": "Mahsulot ofertasi",
     "offerValue": "{{version}}-versiya",
-    "legal": "Shartlarning to‘liq matni — mahsulot ofertasida, «Hujjatlar» bo‘limida."
+    "legal": "Shartlarning to‘liq matni — mahsulot ofertasida, «Ofertalar» bo‘limida."
   },
   "table": {
     "title": "Mahsulot ulangan terminallar",
@@ -57,7 +58,8 @@
     "footer": "Ulash va o‘chirish egasining ERI imzosi bilan tasdiqlanadi, yangi shartnoma kerak emas.",
     "conditionsCol": "Terminaldagi shartlar",
     "conditionsOpen": "Shartlar",
-    "connectOthers": "Boshqa terminallarni ulash"
+    "connectOthers": "Boshqa terminallarni ulash",
+    "suspended": "{{count}} to‘xtatilgan"
   },
   "wizard": {
     "titleFirst": "Ulash",

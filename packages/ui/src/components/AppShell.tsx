@@ -1,6 +1,6 @@
 import { MenuOutlined } from '@ant-design/icons';
 import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -89,16 +89,24 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
 
   const selected = activePath(groups, pathname);
 
+  // a long menu scrolls: the current section is brought into sight when a page is opened by a link
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    root.current?.querySelector('.ant-menu-item-selected')?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
+
   return (
-    <Menu
-      mode="inline"
-      items={items}
-      selectedKeys={selected ? [selected] : []}
-      onClick={({ key }) => {
-        void navigate(key);
-        onNavigate?.();
-      }}
-    />
+    <div ref={root}>
+      <Menu
+        mode="inline"
+        items={items}
+        selectedKeys={selected ? [selected] : []}
+        onClick={({ key }) => {
+          void navigate(key);
+          onNavigate?.();
+        }}
+      />
+    </div>
   );
 }
 

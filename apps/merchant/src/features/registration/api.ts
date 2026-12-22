@@ -20,6 +20,7 @@ const agentBody = (agent: AgentContext | null) =>
 
 export const registrationApi = {
   tariff: () => unwrap(http.get<Tariff>('/tariffs/public')),
+  /** Keyed by the number of the key: STIR of an organisation, PINFL of a sole proprietor. */
   keyTags: (agentToken?: string) =>
     unwrap(http.get<Record<string, KeyTag>>('/registration/key-tags', { params: { agentToken } })),
   /** Public: who sent the link (404 not found, 422 expired). */

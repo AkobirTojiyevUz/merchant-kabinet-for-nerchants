@@ -14,10 +14,12 @@ import { previewColumns } from './previewColumns';
 interface Props {
   request: ChangeRequest | null;
   onClose: () => void;
+  /** The change was signed and sent. */
+  onDone?: () => void;
 }
 
 /** «Подтвердите изменения»: what will change, what is skipped and why, then one signature. */
-export function ReviewModal({ request, onClose }: Props) {
+export function ReviewModal({ request, onClose, onDone }: Props) {
   const { t } = useTranslation(['terminals', 'common', 'ui']);
   const merchantId = useMerchantId();
   const productName = useProductName();
@@ -57,7 +59,15 @@ export function ReviewModal({ request, onClose }: Props) {
         });
 
   const submit = () =>
-    change.mutate({ ...request, tids: eligible.map((r) => r.tid) }, { onSuccess: onClose });
+    change.mutate(
+      { ...request, tids: eligible.map((r) => r.tid) },
+      {
+        onSuccess: () => {
+          onClose();
+          onDone?.();
+        },
+      },
+    );
 
   return (
     <Modal

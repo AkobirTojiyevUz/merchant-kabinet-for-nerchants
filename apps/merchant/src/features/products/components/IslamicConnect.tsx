@@ -59,16 +59,16 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
   const selected = picked ?? eligible;
   const termsText = [...terms].sort((a, b) => a - b).join(', ');
 
+  // a promise, not `mutate` callbacks: the first connection replaces this form before they would run
   const submit = () =>
-    change.mutate(
-      {
+    change
+      .mutateAsync({
         action: 'connect',
         product: 'islamic',
         tids: selected,
         terms: terms.filter((x) => x !== defaultTerm),
-      },
-      { onSuccess: onDone },
-    );
+      })
+      .then(onDone, () => undefined);
 
   const limits = info.issuerLimits
     .map((l) => t('wizard.issuerLimit', { bank: l.bank, term: l.maxTerm }))
@@ -168,7 +168,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
               block
               disabled={!selected.length}
               loading={change.isPending}
-              onClick={submit}
+              onClick={() => void submit()}
             >
               {t('wizard.submit')}
             </Button>

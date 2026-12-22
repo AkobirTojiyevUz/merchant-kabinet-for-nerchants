@@ -28,5 +28,8 @@ export function useOfferSigning() {
     },
   });
 
-  return { start: (offer: OfferRecord) => signing.mutate(offer), pending: signing.isPending };
+  return {
+    start: (offer: OfferRecord, onSigned?: () => void) => signing.mutate(offer, { onSuccess: onSigned }),
+    pending: signing.isPending,
+  };
 }

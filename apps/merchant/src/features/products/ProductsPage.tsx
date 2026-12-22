@@ -19,7 +19,11 @@ function useFacts() {
     const state = {
       key: 'state',
       label: t('fact.state'),
-      value: totals.error ? t('fact.errors', { count: totals.error }) : t('fact.noErrors'),
+      value: totals.error
+        ? t('fact.errors', { count: totals.error })
+        : totals.suspended
+          ? t('fact.suspended', { count: totals.suspended })
+          : t('fact.noErrors'),
     };
     // Products without a separate offer step: just how many terminals work.
     if (!hasOfferStep(code)) {

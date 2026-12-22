@@ -6,8 +6,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { edsApi } from '@/shared/eds/api';
-import { eds, type Certificate } from '@/shared/eds/client';
+import { eds, taxIdOfKey, type Certificate } from '@/shared/eds/client';
 import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
+import { taxIdTypeOf } from '@/shared/taxId';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
 import { AgentBanner } from '../components/AgentBanner';
@@ -27,7 +28,7 @@ function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | und
     cert.orgName,
     cert.inn
       ? t('common:inn', { inn: formatInn(cert.inn) })
-      : cert.pinflMasked && t('key.pinfl', { pinfl: cert.pinflMasked }),
+      : cert.pinflMasked && t('common:inn', { context: 'PINFL', inn: cert.pinflMasked }),
     t('common:eds.validTo', { date: formatDate(cert.validTo) }),
   ]
     .filter(Boolean)
@@ -48,7 +49,7 @@ function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | und
   );
 }
 
-type Organisation = { org: string; inn: string };
+type Organisation = { org: string; taxId: string };
 
 interface ChooserProps {
   agent: AgentContext | null;
@@ -72,16 +73,20 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
   const [busy, setBusy] = useState(false);
 
   const list = certs.data ?? [];
-  const chosen = list.find((c) => c.id === (selected ?? list.find((x) => !x.expired)?.id));
+  const tagOf = (cert: Certificate) => tags.data?.[taxIdOfKey(cert) ?? ''];
+  const usable = list.filter((c) => !c.expired);
+  // the key a manager prepared the application for comes first
+  const chosen = selected ? list.find((c) => c.id === selected) : (usable.find(tagOf) ?? usable[0]);
   const hasExpired = list.some((c) => c.expired);
 
   const proceed = async () => {
     if (!chosen) return;
+    const taxId = taxIdOfKey(chosen) ?? '';
     setBusy(true);
     try {
       const { signature } = await sign({
-        items: [t('signItems.login'), t('signItems.consent')],
-        inn: chosen.inn ?? undefined,
+        items: [t('signItems.login'), t('signItems.consent', { context: taxIdTypeOf(null, taxId) })],
+        taxId,
         // a new challenge on every attempt: a refused agent link has used the previous one up
         document: edsApi.challenge,
       });
@@ -90,7 +95,7 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
       void navigate(`/register/${session.id}`);
     } catch (error) {
       if (error instanceof ApiError && error.is('MERCHANT_EXISTS'))
-        onExists({ org: chosen.orgName ?? chosen.holder, inn: chosen.inn ?? '' });
+        onExists({ org: chosen.orgName ?? chosen.holder, taxId });
       else if (!isSignCancelled(error)) feedback.error(describeError(error));
     } finally {
       setBusy(false);
@@ -130,10 +135,24 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
             style={{ opacity: cert.expired ? 0.55 : 1 }}
           >
             <Radio value={cert.id} disabled={cert.expired} />
-            <CertificateOption cert={cert} tag={cert.inn ? tags.data?.[cert.inn] : undefined} />
+            <CertificateOption cert={cert} tag={tagOf(cert)} />
           </label>
         ))}
       </Radio.Group>
+
+      {!list.length && (
+        <Alert
+          type="warning"
+          showIcon
+          title={t('key.trouble.noKey.title')}
+          description={t('key.needKey')}
+          action={
+            <Button size="small" loading={certs.isFetching} onClick={() => void certs.refetch()}>
+              {t('common:eds.retry')}
+            </Button>
+          }
+        />
+      )}
 
       {hasExpired && (
         <Alert
@@ -149,16 +168,9 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
         />
       )}
 
-      <Button
-        type="primary"
-        size="large"
-        disabled={!chosen || !chosen.inn}
-        loading={busy}
-        onClick={() => void proceed()}
-      >
+      <Button type="primary" size="large" disabled={!chosen} loading={busy} onClick={() => void proceed()}>
         {t('key.signAndContinue')}
       </Button>
-      {chosen && !chosen.inn && <span className={styles.hint}>{t('key.needOrganisation')}</span>}
 
       <Alert
         type="info"

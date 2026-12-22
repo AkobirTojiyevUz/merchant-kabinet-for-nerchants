@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
 import { useRetry, useTerminalRights } from '../hooks';
-import { isMccRejected, productOf, statesKnown } from '../status';
+import { canConnect, isBlocked, isMccRejected, productOf, statesKnown } from '../status';
 import type { ChangeRequest } from '../types';
 
 interface Props {
@@ -11,22 +11,26 @@ interface Props {
   product: ProductCode;
   onReview: (request: ChangeRequest) => void;
   size?: 'small' | 'middle';
+  /** The connection was sent again. */
+  onDone?: () => void;
 }
 
 /**
  * The single place that decides which product action a terminal offers:
- * retry on error, connect when absent, disable when connected.
+ * retry on error, connect when absent, disable when connected. A blocked terminal can only be disabled.
  */
-export function ProductActions({ terminal, product, onReview, size = 'small' }: Props) {
+export function ProductActions({ terminal, product, onReview, size = 'small', onDone }: Props) {
   const { t } = useTranslation('terminals');
   const rights = useTerminalRights();
   const state = productOf(terminal, product);
   const request = (action: ChangeRequest['action']) => onReview({ action, product, tids: [terminal.tid] });
 
   if (!statesKnown(terminal)) return null;
-  if (state?.status === 'error') return <RetryButton terminal={terminal} product={product} size={size} />;
+  if (state?.status === 'error' && !isBlocked(terminal))
+    return <RetryButton terminal={terminal} product={product} size={size} onDone={onDone} />;
   if (!rights.change || isMccRejected(terminal)) return null;
   if (!state) {
+    if (!canConnect(terminal, product)) return null;
     return (
       <Button size={size} onClick={() => request('connect')}>
         {t('drawer.connect')}
@@ -45,10 +49,12 @@ function RetryButton({
   terminal,
   product,
   size,
+  onDone,
 }: {
   terminal: Terminal;
   product: ProductCode;
   size: 'small' | 'middle';
+  onDone?: () => void;
 }) {
   const { t } = useTranslation('terminals');
   const rights = useTerminalRights();
@@ -59,7 +65,7 @@ function RetryButton({
       type="primary"
       size={size}
       loading={retry.isPending}
-      onClick={() => retry.mutate({ tid: terminal.tid, product })}
+      onClick={() => retry.mutate({ tid: terminal.tid, product }, { onSuccess: onDone })}
     >
       {t('retry')}
     </Button>
@@ -68,6 +74,7 @@ function RetryButton({
 
 /** Retry buttons for every product in error — all a list row needs. Clicks stay here and don't open the row. */
 export function RetryActions({ terminal }: { terminal: Terminal }) {
+  if (isBlocked(terminal)) return null;
   const failing = PRODUCTS.filter((p) => productOf(terminal, p)?.status === 'error');
   if (!failing.length) return null;
   return (

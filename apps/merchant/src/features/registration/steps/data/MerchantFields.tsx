@@ -3,6 +3,7 @@ import { feedback, initials } from '@uzcard/ui';
 import { Button, Divider, Flex, Form, Input, Typography, Upload } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { taxIdTypeOf, type TaxIdType } from '@/shared/taxId';
 import { CategorySelect } from '@/shared/categories/CategorySelect';
 import { EMAIL_PATTERN } from '../../lib/names';
 import type { RegistrationForm, RegistrationSession } from '../../types';
@@ -25,10 +26,10 @@ interface Props {
   onLogo: (file: File | undefined) => void;
 }
 
-function useNameFeedback(value: string, check: Props['name']): Feedback {
+function useNameFeedback(value: string, check: Props['name'], context: TaxIdType): Feedback {
   const { t } = useTranslation('registration');
   const name = value.trim();
-  if (!name) return { help: t('data.name.empty') };
+  if (!name) return { help: t('data.name.empty', { context }) };
   if (name.length < 2) return { status: 'error', help: t('data.name.short') };
   if (check.checking) return { status: 'validating', help: t('data.checking') };
   if (check.available === false) return { status: 'error', help: t('data.name.taken', { name }) };
@@ -36,10 +37,10 @@ function useNameFeedback(value: string, check: Props['name']): Feedback {
 }
 
 /** The brand starts as the company name; the hint nudges to change it only when buyers know another name. */
-function useBrandFeedback(brand: string, name: string): Feedback {
+function useBrandFeedback(brand: string, name: string, context: TaxIdType): Feedback {
   const { t } = useTranslation('registration');
   if (!brand.trim()) return { status: 'error', help: t('data.brand.empty') };
-  return { help: brand.trim() === name.trim() ? t('data.brand.same') : t('data.brand.own') };
+  return { help: brand.trim() === name.trim() ? t('data.brand.same', { context }) : t('data.brand.own') };
 }
 
 interface LogoProps {
@@ -112,14 +113,15 @@ export function MerchantFields({
   const { t } = useTranslation(['registration', 'ui']);
   const form = Form.useFormInstance<RegistrationForm>();
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
-  const nameFeedback = useNameFeedback(values.name ?? '', name);
-  const brandFeedback = useBrandFeedback(values.brand ?? '', values.name ?? '');
+  const context = taxIdTypeOf(session.taxIdType, session.inn);
+  const nameFeedback = useNameFeedback(values.name ?? '', name, context);
+  const brandFeedback = useBrandFeedback(values.brand ?? '', values.name ?? '', context);
 
   return (
     <>
       <Form.Item
         name="name"
-        label={t('data.name.label')}
+        label={t('data.name.label', { context })}
         validateStatus={nameFeedback.status}
         help={nameFeedback.help}
         hasFeedback={!!nameFeedback.status}
@@ -153,11 +155,16 @@ export function MerchantFields({
         />
       </Form.Item>
 
-      <PhoneVerification sessionId={session.id} verified={phoneVerified} onVerified={onPhoneVerified} />
+      <PhoneVerification
+        sessionId={session.id}
+        context={context}
+        verified={phoneVerified}
+        onVerified={onPhoneVerified}
+      />
 
       <Form.Item
         name="email"
-        label={t('data.email')}
+        label={t('data.email', { context })}
         extra={t('data.emailHint')}
         rules={[{ pattern: EMAIL_PATTERN, message: t('ui:form.emailInvalid') }]}
         validateTrigger="onBlur"
@@ -166,7 +173,7 @@ export function MerchantFields({
       </Form.Item>
 
       <Divider style={{ margin: '8px 0 16px' }} />
-      <Typography.Paragraph type="secondary">{t('data.credentialsIntro')}</Typography.Paragraph>
+      <Typography.Paragraph type="secondary">{t('data.credentialsIntro', { context })}</Typography.Paragraph>
 
       <CredentialsFields login={login} />
 

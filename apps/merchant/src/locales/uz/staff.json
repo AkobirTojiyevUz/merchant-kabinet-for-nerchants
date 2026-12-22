@@ -1,13 +1,21 @@
 {
   "title": "Xodimlar",
   "subtitle": "Huquqlar o‘zgartirilgandan so‘ng darhol amal qiladi. ERI imzosi — faqat egasida.",
-  "invite": "Xodimni taklif qilish",
-  "tabs": {
-    "members": "Xodimlar",
-    "roles": "O‘z rollarim",
-    "log": "Amallar jurnali",
-    "owner": "Egasini almashtirish"
+  "pages": {
+    "roles": {
+      "title": "Rollar",
+      "description": "Tayyor va o‘zingiz yaratgan rollar: har biri kabinetda nima qila oladi."
+    },
+    "log": {
+      "title": "Xodimlar jurnali",
+      "description": "Kim kimni taklif qilgan, bloklagan yoki rolini o‘zgartirgan."
+    },
+    "owner": {
+      "title": "Egasini almashtirish",
+      "description": "Kabinetni yangi rahbarga uning ERI kaliti bilan topshirish."
+    }
   },
+  "invite": "Xodimni taklif qilish",
   "columns": {
     "member": "Xodim",
     "role": "Rol",
@@ -111,6 +119,8 @@
     "sign": "Yangi rahbarning ERI bilan imzolash",
     "signItem": "Egasini almashtirish: {{name}} (STIR {{inn}})",
     "rulesTitle": "Qoidalar",
-    "rules": "Egasi har doim bitta. Oxirgi egani o‘chirib yoki pasaytirib bo‘lmaydi. Almashtirish jurnalga yoziladi va ikkalasiga SMS keladi."
+    "rules": "Egasi har doim bitta. Oxirgi egani o‘chirib yoki pasaytirib bo‘lmaydi. Almashtirish jurnalga yoziladi va ikkalasiga SMS keladi.",
+    "soleTitle": "Kabinet egasi — tadbirkorning o‘zi",
+    "soleText": "Yakka tartibdagi tadbirkor o‘z nomidan shaxsan imzolaydi, shuning uchun egani almashtirib bo‘lmaydi. Xodimlarga rol va ruxsatni «Xodimlar» bo‘limida bering."
   }
 }

@@ -1,7 +1,7 @@
 import { FilePdfOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Caption, CellText, DataTable, formatDate, PageHeader } from '@uzcard/ui';
-import { Button, Flex, Tabs, Typography, type TableProps } from 'antd';
+import { Button, Flex, Typography, type TableProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { downloadFile } from '@/shared/api';
@@ -160,28 +160,31 @@ function SignLogTable() {
   );
 }
 
-export function DocumentsPage() {
+export function OffersPage() {
   const { t } = useTranslation('documents');
   const [params] = useSearchParams();
   const offerId = params.get('offer');
 
-  if (offerId) {
-    return (
-      <div className="page">
-        <OfferView offerId={offerId} />
-      </div>
-    );
-  }
-
   return (
     <div className="page">
-      <PageHeader title={t('title')} description={t('subtitle')} />
-      <Tabs
-        items={[
-          { key: 'offers', label: t('tabs.offers'), children: <OffersTable /> },
-          { key: 'log', label: t('tabs.log'), children: <SignLogTable /> },
-        ]}
-      />
+      {offerId ? (
+        <OfferView offerId={offerId} />
+      ) : (
+        <>
+          <PageHeader title={t('pages.offers.title')} description={t('pages.offers.description')} />
+          <OffersTable />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function SignLogPage() {
+  const { t } = useTranslation('documents');
+  return (
+    <div className="page">
+      <PageHeader title={t('pages.log.title')} description={t('pages.log.description')} />
+      <SignLogTable />
     </div>
   );
 }
