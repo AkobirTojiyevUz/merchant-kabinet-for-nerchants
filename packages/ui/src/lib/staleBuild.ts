@@ -16,19 +16,47 @@ export function isStaleBuildError(error: unknown): boolean {
   return STALE_BUILD.test(message);
 }
 
+/** Pause between checks while the server is restarting. */
+const SERVER_POLL_MS = 1_500;
+
+/**
+ * Resolves once the server gives out the page again. While a deploy swaps the container the proxy
+ * answers 502 for a few seconds: a reload at that moment would leave the user on its bare error page.
+ */
+async function serverReady(): Promise<void> {
+  for (;;) {
+    try {
+      const page = await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
+      if (page.ok) return;
+    } catch {
+      // offline or the connection was refused: ask again
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, SERVER_POLL_MS));
+  }
+}
+
 let reloading = false;
 
-/** Loads the current build; false when the page already did so moments ago (a broken deploy). */
+/**
+ * Loads the current build as soon as the server is up; false when the page already did so moments
+ * ago (a broken deploy).
+ */
 export function reloadForNewBuild(): boolean {
   if (reloading) return true;
   try {
     if (Date.now() - Number(sessionStorage.getItem(RELOADED_AT) ?? 0) < LOOP_WINDOW_MS) return false;
-    sessionStorage.setItem(RELOADED_AT, String(Date.now()));
   } catch {
     // storage blocked: one reload per page life is still safe
   }
   reloading = true;
-  window.location.reload();
+  void serverReady().then(() => {
+    try {
+      sessionStorage.setItem(RELOADED_AT, String(Date.now()));
+    } catch {
+      // see above
+    }
+    window.location.reload();
+  });
   return true;
 }
 
