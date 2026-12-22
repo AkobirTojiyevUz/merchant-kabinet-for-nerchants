@@ -67,7 +67,7 @@ function CredentialsStep({
         label={t('login.password')}
         rules={[{ required: true, message: t('login.passwordRequired') }]}
       >
-        <Input.Password placeholder="••••••••••" autoComplete="current-password" />
+        <Input.Password placeholder={t('login.passwordPlaceholder')} autoComplete="current-password" />
       </Form.Item>
       {/* Always enabled: Chrome hides an autofilled password from the page until the first click. */}
       <Button type="primary" htmlType="submit" block loading={login.isPending}>
