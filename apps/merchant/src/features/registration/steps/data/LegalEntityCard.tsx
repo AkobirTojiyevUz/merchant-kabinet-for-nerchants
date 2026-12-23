@@ -13,7 +13,7 @@ export function LegalEntityCard({ session, badge }: { session: RegistrationSessi
 
   return (
     <Card>
-      <Flex justify="space-between" align="start" gap={8}>
+      <Flex justify="space-between" align="center" gap={12}>
         <div>
           <span className={styles.hint}>{t('data.orgCaption', { context })}</span>
           <Typography.Title level={4} style={{ margin: '2px 0' }}>

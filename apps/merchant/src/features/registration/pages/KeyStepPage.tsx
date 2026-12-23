@@ -1,4 +1,4 @@
-import { CheckCircleFilled, CopyOutlined, WarningFilled } from '@ant-design/icons';
+import { CopyOutlined, WarningFilled } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, Caption, describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
 import { Alert, Button, Card, Flex, Radio, Skeleton, Typography } from 'antd';
@@ -13,6 +13,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
 import { AgentBanner } from '../components/AgentBanner';
 import { RegistrationSteps } from '../components/RegistrationSteps';
+import { StepIntro } from '../components/StepIntro';
 import { TariffFacts } from '../components/TariffFacts';
 import { isValidAgentContext, useAgentContext } from '../lib/agentContext';
 import { ExistsStep } from '../steps/StatusSteps';
@@ -113,15 +114,10 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
 
   return (
     <Flex vertical gap={16}>
-      <Flex justify="space-between" align="center" className={styles.tile}>
-        <Flex gap={8} align="center">
-          <CheckCircleFilled className={styles.ok} />
-          {t('key.eimzoReady')}
-        </Flex>
-        <Pill tone="success">{t('key.ready')}</Pill>
+      <Flex justify="space-between" align="center" gap={8} wrap>
+        <Typography.Text strong>{t('key.choose')}</Typography.Text>
+        <Pill tone="success">{t('key.eimzoReady')}</Pill>
       </Flex>
-
-      <Typography.Text strong>{t('key.choose')}</Typography.Text>
       <Radio.Group
         value={chosen?.id}
         onChange={(e) => setSelected(e.target.value as string)}
@@ -172,24 +168,22 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
         {t('key.signAndContinue')}
       </Button>
 
-      <Alert
-        type="info"
-        title={t('key.notListedTitle')}
-        description={t('key.notListedText')}
-        action={
-          <Button
-            size="small"
-            icon={<CopyOutlined />}
-            onClick={() =>
-              void navigator.clipboard
-                .writeText(window.location.href)
-                .then(() => feedback.success(t('key.linkCopied')))
-            }
-          >
-            {t('key.copyLink')}
-          </Button>
-        }
-      />
+      <div className={styles.note}>
+        <div className={styles.noteText}>
+          <Typography.Text strong>{t('key.notListedTitle')}</Typography.Text>
+          <div className={styles.hint}>{t('key.notListedText')}</div>
+        </div>
+        <Button
+          icon={<CopyOutlined />}
+          onClick={() =>
+            void navigator.clipboard
+              .writeText(window.location.href)
+              .then(() => feedback.success(t('key.linkCopied')))
+          }
+        >
+          {t('key.copyLink')}
+        </Button>
+      </div>
     </Flex>
   );
 }
@@ -239,7 +233,7 @@ export function KeyStepPage() {
 
   if (exists) {
     return (
-      <div className={styles.stack}>
+      <div className={styles.flow}>
         <RegistrationSteps current={0} />
         <ExistsStep {...exists} />
       </div>
@@ -247,17 +241,12 @@ export function KeyStepPage() {
   }
 
   return (
-    <div className={styles.stack}>
+    <div className={styles.flow}>
       <RegistrationSteps current={0} />
-      <div className={styles.grid}>
+      <StepIntro title={t('key.title')} text={t('key.badge')} />
+      <div className={`${styles.grid} ${styles.even}`}>
         <Card>
           <Flex vertical gap={16}>
-            <div>
-              <Pill tone="info">{t('key.badge')}</Pill>
-              <Typography.Title level={2} style={{ margin: '12px 0 0' }}>
-                {t('key.title')}
-              </Typography.Title>
-            </div>
             {agent && (
               <AgentLinkState
                 agent={agent}
@@ -272,10 +261,8 @@ export function KeyStepPage() {
           </Flex>
         </Card>
 
-        <Card className={styles.sticky}>
-          <Typography.Title level={5} style={{ marginTop: 0 }}>
-            {t('key.needsTitle')}
-          </Typography.Title>
+        <Card>
+          <h3 className={styles.sideTitle}>{t('key.needsTitle')}</h3>
           <ol className={styles.numbered}>
             {NEEDS.map((key, i) => (
               <li key={key} style={{ display: 'contents' }}>
@@ -284,7 +271,7 @@ export function KeyStepPage() {
               </li>
             ))}
           </ol>
-          <Typography.Title level={5}>{t('key.troubleTitle')}</Typography.Title>
+          <h3 className={styles.sideTitle}>{t('key.troubleTitle')}</h3>
           <Flex vertical gap={12}>
             {TROUBLES.map((key) => (
               <div key={key}>

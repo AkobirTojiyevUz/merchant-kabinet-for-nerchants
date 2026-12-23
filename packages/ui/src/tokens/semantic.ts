@@ -33,6 +33,8 @@ const neutralLight = {
   borderHeader: palette.gray[250],
   /** Card outline against the canvas. */
   borderCard: palette.gray[300],
+  /** Outline of a secondary button. */
+  borderButton: palette.gray[350],
   /** Input, select and checkbox outline: 3:1 against white, so a field is visible without focus. */
   borderStrong: palette.gray[400],
   danger: palette.red[600],
@@ -61,6 +63,7 @@ const neutralDark: Neutral = {
   border: palette.night[700],
   borderHeader: palette.night[675],
   borderCard: palette.night[650],
+  borderButton: palette.night[600],
   borderStrong: palette.night[500],
   danger: palette.signal.danger,
   dangerText: palette.signal.dangerText,
@@ -119,8 +122,8 @@ export const calloutsFor = (mode: ThemeMode): Record<'warning' | 'danger', Callo
         danger: { bg: palette.red[100], border: palette.red[200] },
       };
 
-/** Controls 8, cards and popups 12, large panels 16; buttons, tags and chips are pills. */
-export const radii = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, pill: 999 } as const;
+/** Controls 8, tags 6, cards and popups 10, large panels 12; only counters are pills. */
+export const radii = { xs: 4, tag: 6, sm: 8, md: 10, lg: 12, xl: 16, pill: 999 } as const;
 
 /** Spacing steps (4px grid): every gap and padding in the apps comes from this scale. */
 export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32 } as const;
@@ -130,26 +133,28 @@ export const typography = {
     "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
   fontSize: 14,
   /** Page title, card title, table header and caption sizes. */
-  pageTitle: 28,
-  sectionTitle: 17,
+  pageTitle: 24,
+  sectionTitle: 16,
   tableHeader: 14,
   caption: 12,
 } as const;
 
-/** `sticky` sits under a sticky table header. */
-type Shadows = Record<'card' | 'raised' | 'overlay' | 'sticky', string>;
+/** `button` gives a secondary button its hairline bottom edge; `sticky` sits under a sticky table header. */
+type Shadows = Record<'card' | 'button' | 'raised' | 'overlay' | 'sticky', string>;
 
 /** Elevation: cards barely lift, popups and drawers float. On a dark canvas the shadow is deeper to still show. */
 export const shadowsFor = (mode: ThemeMode): Shadows =>
   mode === 'dark'
     ? {
         card: 'inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.4)',
+        button: '0 1px 2px rgba(0, 0, 0, 0.45)',
         raised: '0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4)',
         overlay: '0 12px 32px -4px rgba(0, 0, 0, 0.6), 0 4px 8px -4px rgba(0, 0, 0, 0.4)',
         sticky: '0 6px 10px -8px rgba(0, 0, 0, 0.7)',
       }
     : {
-        card: '0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -16px rgba(16, 24, 40, 0.14)',
+        card: '0 1px 2px rgba(16, 24, 40, 0.05)',
+        button: '0 1px 2px rgba(16, 24, 40, 0.08)',
         raised: '0 2px 4px -2px rgba(16, 24, 40, 0.06), 0 16px 32px -12px rgba(16, 24, 40, 0.16)',
         overlay: '0 12px 32px -4px rgba(16, 24, 40, 0.16), 0 4px 8px -4px rgba(16, 24, 40, 0.08)',
         sticky: '0 6px 10px -8px rgba(16, 24, 40, 0.25)',

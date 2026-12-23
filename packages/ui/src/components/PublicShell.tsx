@@ -54,7 +54,11 @@ export function AuthPanel({ title, subtitle, back, footer, aside, children }: Pa
         <Typography.Title level={3} className={styles.panelTitle}>
           {title}
         </Typography.Title>
-        {subtitle && <Typography.Paragraph type="secondary">{subtitle}</Typography.Paragraph>}
+        {subtitle && (
+          <Typography.Paragraph type="secondary" className={styles.panelSubtitle}>
+            {subtitle}
+          </Typography.Paragraph>
+        )}
         {children}
       </Card>
       {footer && <div className={styles.panelFooter}>{footer}</div>}

@@ -1,12 +1,47 @@
+/* a step takes the free height under the header and sits in the middle of it; a tall one just grows */
+.flow {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+}
+
+.intro {
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.introTitle {
+  margin: 0 !important;
+  font-size: clamp(22px, 2.4vw, 28px) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.introText {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
   gap: 20px;
   align-items: start;
 }
 
+/* two cards of one height */
+.even {
+  align-items: stretch;
+}
+
 .narrow {
-  max-width: 640px;
+  max-width: 560px;
   margin: 0 auto;
   width: 100%;
 }
@@ -21,6 +56,80 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* the one card of a status step: mark, title and text on one axis, buttons under them */
+.stepHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.stepIcon {
+  display: inline-flex;
+  margin-bottom: 4px;
+  font-size: 40px;
+}
+
+.stepTitle {
+  margin: 0 !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+
+.stepText {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+/* on a phone the buttons go one under another, equal in width */
+@media (max-width: 480px) {
+  .stepActions > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* the manager who prepared the application */
+.agent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* a quiet line under the main button */
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.noteText {
+  flex: 1 1 260px;
+}
+
+.sideTitle {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sideTitle:not(:first-child) {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
 }
 
 .sticky {
@@ -50,12 +159,10 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--tone-info-bg);
-  color: var(--tone-info-fg);
-  font-size: 17px;
+  width: 20px;
+  height: 22px;
+  color: var(--brand-accent);
+  font-size: 18px;
 }
 
 @media (max-width: 900px) {
@@ -79,18 +186,40 @@
 }
 
 .hero {
-  font-size: clamp(32px, 4.6vw, 52px) !important;
-  font-weight: 800 !important;
-  line-height: 1.1 !important;
-  letter-spacing: -0.03em;
+  font-size: clamp(28px, 3.6vw, 42px) !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.02em;
   margin: 16px 0 !important;
   text-wrap: balance;
+}
+
+.overline {
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
+}
+
+.tiles .tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.tile {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
 }
 
 /* on a phone each fact is one line: name on the left, value on the right */
@@ -101,6 +230,8 @@
 
   .tiles .tile {
     display: flex;
+    text-align: start;
+    flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
@@ -109,13 +240,6 @@
   .tiles .tileValue {
     text-align: end;
   }
-}
-
-.tile {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
 }
 
 .tileLabel {
@@ -131,7 +255,7 @@
 .row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--color-border);
@@ -149,8 +273,9 @@
 .option {
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  align-items: center;
   padding: 12px 14px;
+  cursor: pointer;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -214,10 +339,17 @@
   color: var(--color-danger);
 }
 
+.wait {
+  color: var(--color-warning);
+}
+
+.brand {
+  color: var(--brand-accent);
+}
+
 /* Landing: «Всё для роста — в одном кабинете» */
 .showcase {
   padding: clamp(20px, 3vw, 36px);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   background: var(--brand-hero);
-  box-shadow: var(--shadow-raised);
 }

@@ -4,7 +4,6 @@ import {
   SafetyCertificateOutlined,
   ShopOutlined,
 } from '@ant-design/icons';
-import { Pill } from '@uzcard/ui';
 import { Button, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -26,7 +25,7 @@ export function LandingPage() {
   return (
     <div className={`${styles.grid} ${styles.landing}`}>
       <div>
-        <Pill tone="info">{t('landing.badge')}</Pill>
+        <span className={styles.overline}>{t('landing.badge')}</span>
         <Typography.Title level={1} className={styles.hero}>
           {t('landing.title')}
         </Typography.Title>

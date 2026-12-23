@@ -87,10 +87,11 @@ function OffersTable() {
         />
       ),
     },
-    { title: t('columns.version'), dataIndex: 'version', responsive: ['lg'], width: 110 },
-    { title: t('columns.status'), key: 'status', width: 210, render: (_, o) => status(o) },
+    { title: t('columns.version'), align: 'center', dataIndex: 'version', responsive: ['lg'], width: 110 },
+    { title: t('columns.status'), align: 'center', key: 'status', width: 210, render: (_, o) => status(o) },
     {
       title: t('columns.number'),
+      align: 'center' as const,
       dataIndex: 'docNumber',
       responsive: ['lg'],
       width: 170,
@@ -99,7 +100,7 @@ function OffersTable() {
     {
       title: t('columns.download'),
       key: 'download',
-      align: 'right',
+      align: 'center',
       width: 250,
       render: (_, o) => actions(o),
     },
@@ -134,10 +135,16 @@ function SignLogTable() {
   );
 
   const columns: TableProps<SignLogEntry>['columns'] = [
-    { title: t('log.date'), dataIndex: 'at', render: (at: string) => formatDate(at, 'dateTime'), width: 170 },
+    {
+      title: t('log.date'),
+      align: 'center',
+      dataIndex: 'at',
+      render: (at: string) => formatDate(at, 'dateTime'),
+      width: 170,
+    },
     { title: t('log.what'), dataIndex: 'items', render: (items: string[]) => items.join('; ') },
     { title: t('log.signer'), dataIndex: 'signer', width: 200 },
-    { title: 'PDF', key: 'pdf', align: 'right', width: 100, render: (_, e) => pdf(e) },
+    { title: 'PDF', key: 'pdf', align: 'center', width: 100, render: (_, e) => pdf(e) },
   ];
 
   return (

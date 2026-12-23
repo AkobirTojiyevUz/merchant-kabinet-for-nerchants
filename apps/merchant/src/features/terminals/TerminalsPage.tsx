@@ -171,7 +171,7 @@ export function TerminalsPage() {
     },
     {
       key: 'open',
-      align: 'right',
+      align: 'center',
       width: 64,
       className: 'uz-cell--actions',
       render: (_, row) => (

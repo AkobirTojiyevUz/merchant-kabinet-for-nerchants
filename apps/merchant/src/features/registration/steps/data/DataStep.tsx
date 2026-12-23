@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf } from '@/shared/taxId';
 import { AgentBanner } from '../../components/AgentBanner';
+import { StepIntro } from '../../components/StepIntro';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
@@ -103,19 +104,14 @@ export function DataStep({ session, onRegistered }: Props) {
         });
       }}
     >
-      <div className={styles.grid}>
+      <StepIntro
+        title={
+          noTerminals ? t('noTerminals.title', { context, inn: formatInn(session.inn) }) : t('data.title')
+        }
+        text={noTerminals ? t('noTerminals.text', { context }) : t('data.text')}
+      />
+      <div className={styles.grid} style={{ marginTop: 24 }}>
         <div className={styles.stack}>
-          <div>
-            <Typography.Title level={2} style={{ margin: 0 }}>
-              {noTerminals
-                ? t('noTerminals.title', { context, inn: formatInn(session.inn) })
-                : t('data.title')}
-            </Typography.Title>
-            <Typography.Paragraph type="secondary" style={{ margin: '6px 0 0' }}>
-              {noTerminals ? t('noTerminals.text', { context }) : t('data.text')}
-            </Typography.Paragraph>
-          </div>
-
           {session.agent && <AgentBanner agent={session.agent} />}
           {noTerminals && (
             <div className={styles.row}>

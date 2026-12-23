@@ -1,6 +1,7 @@
 import { Alert, Card, Form, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf } from '@/shared/taxId';
+import { StepIntro } from '../../components/StepIntro';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
 import { readiness } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
@@ -46,17 +47,12 @@ export function FinishStep({ session, onRegistered }: Props) {
         complete.mutate(form.getFieldsValue(true) as RegistrationForm, { onSuccess: onRegistered });
       }}
     >
-      <div className={styles.grid}>
+      <StepIntro
+        title={t(approved ? 'finish.approvedTitle' : 'finish.signedTitle')}
+        text={t('finish.text')}
+      />
+      <div className={styles.grid} style={{ marginTop: 24 }}>
         <div className={styles.stack}>
-          <div>
-            <Typography.Title level={2} style={{ margin: 0 }}>
-              {t(approved ? 'finish.approvedTitle' : 'finish.signedTitle')}
-            </Typography.Title>
-            <Typography.Paragraph type="secondary" style={{ margin: '6px 0 0' }}>
-              {t('finish.text')}
-            </Typography.Paragraph>
-          </div>
-
           {approved && <Alert type="success" showIcon title={t('finish.approvedNote')} />}
 
           <LegalEntityCard

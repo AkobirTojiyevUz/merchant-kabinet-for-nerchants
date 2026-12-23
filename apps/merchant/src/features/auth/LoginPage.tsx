@@ -44,29 +44,22 @@ function CredentialsStep({
     onError: (e) => setError(describeError(e)),
   });
 
+  // An empty form is not an error: the cursor goes to the first empty field, without red text.
+  const submit = (values: Partial<Credentials>) => {
+    const { identifier = '', password = '' } = values;
+    if (!identifier.trim()) return form.focusField('identifier');
+    if (!password) return form.focusField('password');
+    setError(null);
+    login.mutate({ identifier, password });
+  };
+
   return (
-    <Form<Credentials>
-      form={form}
-      layout="vertical"
-      requiredMark={false}
-      onFinish={(values) => {
-        setError(null);
-        login.mutate(values);
-      }}
-    >
+    <Form<Credentials> form={form} layout="vertical" requiredMark={false} onFinish={submit}>
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
-      <Form.Item
-        name="identifier"
-        label={t('login.identifier')}
-        rules={[{ required: true, whitespace: true, message: t('login.identifierRequired') }]}
-      >
+      <Form.Item name="identifier" label={t('login.identifier')}>
         <Input placeholder={t('login.identifierPlaceholder')} autoComplete="username" autoFocus />
       </Form.Item>
-      <Form.Item
-        name="password"
-        label={t('login.password')}
-        rules={[{ required: true, message: t('login.passwordRequired') }]}
-      >
+      <Form.Item name="password" label={t('login.password')}>
         <Input.Password placeholder={t('login.passwordPlaceholder')} autoComplete="current-password" />
       </Form.Item>
       {/* Always enabled: Chrome hides an autofilled password from the page until the first click. */}

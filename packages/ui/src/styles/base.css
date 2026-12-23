@@ -46,20 +46,6 @@ body {
   box-sizing: border-box;
   /* bottom space keeps the floating help button off the last row */
   padding: var(--space-xl) var(--space-xl) 96px;
-  animation: page-in 0.24s ease-out;
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page {
-    animation: none;
-  }
 }
 
 .page--narrow {
@@ -74,10 +60,10 @@ body {
   }
 }
 
-/* Outlined icons get the Hissa admin weight, so they hold up next to semibold text. */
+/* Outlined icons get a touch more weight so they hold up next to semibold text. */
 .anticon svg {
   stroke: currentColor;
-  stroke-width: 18;
+  stroke-width: 12;
   stroke-linejoin: round;
   overflow: visible;
 }
@@ -130,45 +116,34 @@ h4.ant-typography {
   }
 }
 
-/* Primary buttons carry the brand gradient and a soft glow; the flat colour stays underneath as a fallback. */
-.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled) {
-  background-image: var(--brand-gradient);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 14%),
-    0 6px 16px -8px color-mix(in srgb, var(--brand-primary) 70%, transparent);
-  transition:
-    filter 0.15s,
-    box-shadow 0.15s;
-}
-
-.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled):hover {
-  filter: brightness(1.07);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 14%),
-    0 10px 22px -8px color-mix(in srgb, var(--brand-primary) 75%, transparent);
-}
-
-.ant-btn.ant-btn-color-primary.ant-btn-variant-solid:not(:disabled, .ant-btn-disabled):active {
-  filter: brightness(0.95);
-}
-
-/* Tables: column grid lines, a brand-tinted bold header that never wraps mid-word. */
+/* Tables: column grid lines, a sentence-case semibold header that wraps between words, never inside one. */
 .ant-table-thead > tr > th.ant-table-cell {
-  border-bottom-color: var(--brand-tint-strong) !important;
-  color: var(--brand-ink);
+  border-bottom-color: var(--color-border-header) !important;
+  color: var(--color-text-strong);
   font-size: 14px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: normal;
+  white-space: normal;
 }
 
 .uz-cell + .uz-cell {
   border-inline-start: 1px solid var(--color-border);
 }
 
-/* the selection checkbox and trailing action columns need no divider */
-.ant-table-selection-column + .uz-cell,
-.uz-cell + .uz-cell.uz-cell--actions {
+/* the selection checkbox needs no divider */
+.ant-table-selection-column + .uz-cell {
   border-inline-start-color: transparent !important;
+}
+
+/*
+ * Short values — statuses, dates, counts, buttons — sit in the middle of their column, under a centred
+ * heading; names and sentences stay on the left. What a centred cell stacks or wraps is centred too.
+ */
+.ant-table-cell[style*='text-align: center'] > :is(div, span),
+.ant-table-cell[style*='text-align: center'] > :is(div, span) > .ant-flex {
+  align-items: center;
+  justify-content: center;
 }
 
 .ant-table-tbody > tr.ant-table-row:last-child > td {
@@ -188,42 +163,6 @@ h4.ant-typography {
   border-top: 1px solid var(--color-border);
 }
 
-/*
- * Sub-page tabs are outlined pills, as the Hissa admin's quick chips: a tab that is not open
- * still reads as a button, the open one is filled with the brand tint.
- */
-.ant-tabs-top > .ant-tabs-nav::before {
-  border-bottom: 0;
-}
-
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar {
-  display: none;
-}
-
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab {
-  border: 1.5px solid var(--color-border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
-}
-
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:hover {
-  border-color: var(--brand-accent);
-  background: var(--brand-primary-soft);
-}
-
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active,
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active:hover {
-  border-color: var(--brand-ink);
-  background: var(--brand-tint);
-}
-
-.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-disabled {
-  opacity: 0.55;
-}
-
 /* tabs that do not fit fade out, and the «more» button is as easy to tap as a tab */
 .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-wrap-ping-right {
   mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
@@ -231,9 +170,6 @@ h4.ant-typography {
 
 .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-more {
   min-width: 40px;
-  border: 1.5px solid var(--color-border-card);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
 }
 
 /* a two-month range calendar is wider than a phone: the months go one under the other */
@@ -291,54 +227,53 @@ h4.ant-typography {
   }
 }
 
-/*
- * Link buttons wear a tinted outline, as the Hissa admin's «Reset» button: they read as buttons,
- * not as a word in the text. The selectors outrank antd's own variant rules without !important.
- */
-.ant-btn.ant-btn.ant-btn-variant-link {
-  --link-tone: var(--brand-accent);
-  border: 1px solid color-mix(in srgb, var(--link-tone) 32%, transparent);
-  background: color-mix(in srgb, var(--link-tone) 5%, transparent);
-  color: var(--link-tone);
+/* Page tabs are buttons: outlined, the open one tinted — no underline to look for. */
+.ant-tabs-top > .ant-tabs-nav::before,
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
 }
 
-.ant-btn.ant-btn.ant-btn-variant-link.ant-btn-dangerous {
-  --link-tone: var(--color-danger-text);
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-list {
+  gap: var(--space-xs);
 }
 
-.ant-btn.ant-btn.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):hover {
-  border-color: var(--link-tone);
-  background: color-mix(in srgb, var(--link-tone) 12%, transparent);
-  color: var(--link-tone);
+/* with a mouse every tab stays in sight: those that do not fit go to a second line, not into a «more» menu */
+@media (min-width: 768px) {
+  .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-wrap {
+    overflow: visible;
+    mask-image: none;
+  }
+
+  .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-list {
+    flex-wrap: wrap;
+    transform: none !important;
+  }
+
+  .ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-operations {
+    display: none;
+  }
 }
 
-.ant-btn.ant-btn.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):active {
-  background: color-mix(in srgb, var(--link-tone) 18%, transparent);
-}
-
-.ant-btn.ant-btn.ant-btn-variant-link:disabled,
-.ant-btn.ant-btn.ant-btn-variant-link.ant-btn-disabled {
-  border-color: var(--color-border);
-  background: transparent;
-  color: var(--color-text-subtle);
-}
-
-/* Segmented: the options that are not chosen sit on white with an outline, so they read as buttons too. */
-.ant-segmented .ant-segmented-group {
-  gap: 3px;
-}
-
-.ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected, .ant-segmented-item-disabled) {
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab {
+  border: 1px solid var(--color-border-button);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border-card);
+  font-weight: 600;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
 }
 
-.ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected, .ant-segmented-item-disabled):hover {
-  color: var(--brand-ink);
-  box-shadow: inset 0 0 0 1px var(--brand-accent);
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-alt);
 }
 
-.ant-tabs-tab-active .ant-tabs-tab-btn,
+.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+  border-color: var(--brand-accent);
+  background: var(--brand-tint);
+}
+
 .ant-segmented-item-selected .ant-segmented-item-label {
   font-weight: 600;
 }
@@ -534,16 +469,14 @@ a:focus-visible,
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
+  padding: 0 8px;
+  border-radius: var(--radius-tag);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   background: var(--tone-bg);
   color: var(--tone-fg);
-  /* a hairline in the tone's own colour keeps a pale pill visible on a white row */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-fg) 22%, transparent);
 }
 
 .status::before {
@@ -552,6 +485,21 @@ a:focus-visible,
   height: 6px;
   border-radius: 50%;
   background: currentColor;
+}
+
+/* in a table a long status wraps inside its column instead of running over the next one */
+.ant-table-cell .status {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  padding-block: 4px;
+  box-sizing: border-box;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.ant-table-cell .status::before {
+  flex: none;
 }
 
 /* on phones a long status or button goes to a second line instead of widening the page */

@@ -54,7 +54,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra, 
     columns.product(product, product === 'islamic' ? t('table.conditionsCol') : undefined),
     {
       key: 'action',
-      align: 'right',
+      align: 'center',
       width: 240,
       className: 'uz-cell--actions',
       render: (_, row) => <div onClick={(e) => e.stopPropagation()}>{rowAction(row)}</div>,

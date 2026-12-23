@@ -94,7 +94,7 @@ export function ProductPitch({ info }: { info: ProductInfo & { code: Installment
   ];
 
   return (
-    <Card className={styles.pitch} styles={{ body: { padding: 20 } }}>
+    <Card styles={{ body: { padding: 20 } }}>
       <Flex vertical gap={16}>
         <Flex vertical gap={4}>
           <Typography.Title level={4} style={{ margin: 0 }}>

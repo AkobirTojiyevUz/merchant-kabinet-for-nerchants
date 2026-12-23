@@ -108,13 +108,14 @@ export function MembersTab({
     { title: t('columns.scope'), key: 'scope', width: 220, render: (_, m) => scope(m) },
     {
       title: t('columns.status'),
+      align: 'center' as const,
       key: 'status',
       width: 160,
       render: (_, m) => <StatusBadge group="employee" value={m.status} />,
     },
     {
       key: 'actions',
-      align: 'right',
+      align: 'center',
       width: 320,
       className: 'uz-cell--actions',
       render: (_, m) => rowActions(m),

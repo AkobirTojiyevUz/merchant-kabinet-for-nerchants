@@ -130,11 +130,10 @@
 }
 
 /* ---------- ViewTabs ---------- */
-/* List views as chips: the views that are not open keep an outline and read as buttons. */
 .tabs {
   display: flex;
   gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-md);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -151,6 +150,13 @@
   }
 }
 
+/* with a mouse there is nothing to swipe: views that do not fit go to a second line */
+@media (min-width: 768px) {
+  .tabs {
+    flex-wrap: wrap;
+  }
+}
+
 .tabs::-webkit-scrollbar {
   display: none;
 }
@@ -159,13 +165,13 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: var(--space-xs);
-  height: 36px;
-  padding: 0 var(--space-md);
-  border: 1.5px solid var(--color-border-card);
-  border-radius: var(--radius-pill);
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-button);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  color: var(--color-text-strong);
+  color: var(--color-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -178,9 +184,8 @@
 }
 
 .tab:hover {
-  border-color: var(--brand-accent);
-  background: var(--brand-primary-soft);
-  color: var(--brand-ink);
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-alt);
 }
 
 .tab:focus-visible {
@@ -190,10 +195,9 @@
 
 .tabActive,
 .tabActive:hover {
-  border-color: var(--brand-ink);
+  border-color: var(--brand-accent);
   background: var(--brand-tint);
   color: var(--brand-ink);
-  font-weight: 700;
 }
 
 .tabCount {
@@ -217,7 +221,7 @@
 .panel {
   overflow: clip;
   border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
@@ -236,7 +240,7 @@
 
 .panelHeadText {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 110px;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -248,7 +252,7 @@
   gap: var(--space-xs);
   margin: 0;
   color: var(--color-text);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -347,21 +351,26 @@
 .stat {
   /* the figure is sized from the card, not the screen */
   container-type: inline-size;
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-xxs);
   min-width: 0;
   padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+  text-align: center;
 }
 
+/* the icon stands above the label, so both stay on the card's axis when the label wraps */
 .statLabel {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   color: var(--color-text-muted);
   font-size: 14px;
   font-weight: 600;
@@ -371,9 +380,9 @@
   color: var(--color-text);
   /* a billion with its currency fits one line; a number never breaks between its digits */
   font-size: clamp(16px, 10.5cqi, 28px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
 }
@@ -389,25 +398,22 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--tone-info-bg);
-  color: var(--tone-info-fg);
-  font-size: 17px;
+  color: var(--color-text-subtle);
+  font-size: 16px;
 }
 
 .statLabelText {
-  flex: 1;
   min-width: 0;
+  text-wrap: balance;
 }
 
 .statArrow {
+  position: absolute;
+  inset-block-start: var(--space-lg);
+  inset-inline-end: var(--space-md);
   color: var(--color-text-subtle);
   font-size: 12px;
-  transition:
-    color 0.12s,
-    transform 0.12s;
+  transition: color 0.12s;
 }
 
 .stat_danger {
@@ -422,32 +428,27 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
   margin-top: var(--space-xxs);
   font-size: 13px;
 }
 
 .statClickable {
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+  transition: border-color 0.15s;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .statClickable:hover {
-    transform: translateY(-2px);
-  }
+/* room for the arrow in the corner, equal on both sides so the label stays centred */
+.statClickable .statLabel {
+  padding-inline: var(--space-md);
 }
 
 .statClickable:hover {
   border-color: var(--brand-accent);
-  box-shadow: var(--shadow-raised);
 }
 
 .statClickable:hover .statArrow {
   color: var(--brand-accent);
-  transform: translateX(2px);
 }
 
 .statClickable:focus-visible {
@@ -459,7 +460,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  align-self: flex-start;
   color: var(--color-text-muted);
   font-size: 12px;
   font-weight: 600;
@@ -505,6 +505,11 @@
   .statGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-xs);
+  }
+
+  /* the odd last figure takes the whole row instead of leaving a hole */
+  .statGrid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   /* cards with lists inside need the full width */

@@ -30,7 +30,7 @@ export function RecentSales({ operations }: { operations: Operation[] }) {
         dataSource={operations}
         locale={{ emptyText: t('sales.empty') }}
         columns={[
-          { title: t('recent.time'), key: 'at', render: (_, op) => f.when(op) },
+          { title: t('recent.time'), align: 'center', key: 'at', render: (_, op) => f.when(op) },
           { title: t('recent.place'), key: 'place', render: (_, op) => f.place(op) },
           {
             title: t('recent.amount'),
@@ -38,9 +38,10 @@ export function RecentSales({ operations }: { operations: Operation[] }) {
             align: 'right',
             render: (_, op) => <b className="mono">{f.amount(op)}</b>,
           },
-          { title: t('recent.term'), key: 'term', render: (_, op) => f.term(op) },
+          { title: t('recent.term'), align: 'center', key: 'term', render: (_, op) => f.term(op) },
           {
             title: t('recent.status'),
+            align: 'center' as const,
             key: 'status',
             render: (_, op) => <StatusBadge group="operation" value={op.status} />,
           },

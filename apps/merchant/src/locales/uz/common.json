@@ -67,11 +67,11 @@
     "telegram": "Telegram · {{handle}}"
   },
   "banner": {
-    "deadlineTitle": "«{{document}}» ofertasining yangi {{version}} versiyasi — {{date}} gacha imzolang",
+    "deadlineTitle": "{{document}}: yangi {{version}} versiyani {{date}} gacha imzolang",
     "deadlineBody": "{{days}} kun qoldi. Shu sanagacha imzolanmasa, muddatli to‘lov qabul qilish to‘xtatiladi, terminallar «To‘xtatilgan» holatiga o‘tadi.",
     "ownerSigns": "Egasi imzolaydi.",
     "deadlineCta": "Ko‘rish va imzolash",
-    "expiredTitle": "«{{document}}» to‘xtatildi — {{version}} ofertasini imzolash muddati {{date}} da tugadi",
+    "expiredTitle": "{{document}}: {{version}} versiyani imzolash muddati {{date}} da tugadi, mahsulot to‘xtatildi",
     "expiredBody": "Faqat shu mahsulot to‘xtatilgan. Imzolang — terminallar darhol «Faol» holatiga qaytadi.",
     "expiredCta": "Ofertani imzolash",
     "blockedTitle": "Muddatli to‘lov qabul qilish to‘xtatildi — merchant bloklangan",

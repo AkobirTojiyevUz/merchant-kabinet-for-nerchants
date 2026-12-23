@@ -91,7 +91,7 @@ export function SessionPage() {
         } satisfies Record<View, ReactNode>;
 
         return (
-          <div className={styles.stack}>
+          <div className={styles.flow}>
             <RegistrationSteps current={STEP_INDEX[view]} />
             {steps[view]}
           </div>

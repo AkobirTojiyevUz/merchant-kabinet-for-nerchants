@@ -15,7 +15,7 @@ export function RegistrationSteps({ current }: { current: 0 | 1 | 2 }) {
       size="small"
       current={current}
       responsive={false}
-      style={{ maxWidth: 520 }}
+      style={{ width: '100%', maxWidth: 520, marginInline: 'auto' }}
       items={STEPS.map((key) => ({ title: t(`steps.${key}`) }))}
     />
   );

@@ -13,8 +13,6 @@ export interface Brand {
   tint: string;
   tintStrong: string;
   ink: string;
-  /** Primary buttons and the current nav item. */
-  gradient: string;
   /** Large brand surfaces under white text. */
   hero: string;
   /** Focus ring around an active input. */
@@ -47,7 +45,6 @@ export const brands = {
       tint: palette.blue[175],
       tintStrong: palette.blue[150],
       ink: palette.blue[700],
-      gradient: palette.blue.gradient,
       hero: palette.blue.hero,
       ring: palette.blue.ring,
       link: palette.blue[700],
@@ -63,7 +60,6 @@ export const brands = {
       tint: palette.blue.night.tint,
       tintStrong: palette.blue.night.tintStrong,
       ink: palette.blue.night.ink,
-      gradient: palette.blue.night.gradient,
       hero: palette.blue.night.hero,
       ring: palette.blue.night.ring,
       link: palette.blue.night.link,

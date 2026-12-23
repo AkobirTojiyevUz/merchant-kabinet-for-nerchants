@@ -14,27 +14,23 @@
   gap: 6px;
   height: 30px;
   padding: 0 var(--space-sm);
-  border: 1.5px solid color-mix(in srgb, var(--tile) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tile) 28%, transparent);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--tile) 6%, transparent);
   color: var(--tile);
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
   transition:
     border-color 0.12s,
-    background-color 0.12s,
-    box-shadow 0.12s,
-    transform 0.12s;
+    background-color 0.12s;
 }
 
 .tile:hover:not(:disabled) {
   border-color: var(--tile);
   background: color-mix(in srgb, var(--tile) 13%, transparent);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--tile) 18%, transparent);
-  transform: translateY(-1px);
 }
 
 .tile:disabled {
@@ -76,11 +72,5 @@
   .tile {
     height: 40px;
     padding-inline: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tile:hover:not(:disabled) {
-    transform: none;
   }
 }

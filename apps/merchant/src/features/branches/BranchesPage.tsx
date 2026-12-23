@@ -114,6 +114,7 @@ export function BranchesPage() {
     },
     {
       title: t('columns.hours'),
+      align: 'center' as const,
       key: 'hours',
       width: 170,
       render: (_, b) => {
@@ -135,21 +136,22 @@ export function BranchesPage() {
       title: t('columns.terminals'),
       responsive: ['lg'],
       key: 'terminals',
-      align: 'right',
+      align: 'center',
       width: 120,
       render: (_, b) => b.terminalIds.length,
     },
     {
       title: t('columns.photos'),
+      align: 'center' as const,
       responsive: ['lg'],
       key: 'photos',
       width: 100,
       render: (_, b) => (b.photos.length ? t('photosCount', { count: b.photos.length }) : '—'),
     },
-    { title: t('columns.status'), key: 'status', width: 200, render: (_, b) => status(b) },
+    { title: t('columns.status'), align: 'center', key: 'status', width: 200, render: (_, b) => status(b) },
     {
       key: 'actions',
-      align: 'right',
+      align: 'center',
       width: 170,
       className: 'uz-cell--actions',
       render: (_, b) => <div onClick={(e) => e.stopPropagation()}>{actions(b)}</div>,

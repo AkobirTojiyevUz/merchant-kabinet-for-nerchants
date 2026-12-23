@@ -21,7 +21,7 @@ function useColumns(): TableProps<Operation>['columns'] {
   const f = useOperationFormat();
   // the sticky header fixes the table layout: every column but «place» has a planned width
   return [
-    { title: t('columns.date'), key: 'at', render: (_, op) => f.when(op), width: 140 },
+    { title: t('columns.date'), align: 'center', key: 'at', render: (_, op) => f.when(op), width: 140 },
     {
       title: t('columns.place'),
       key: 'place',
@@ -29,7 +29,7 @@ function useColumns(): TableProps<Operation>['columns'] {
         <CellText primary={op.branchLabel ?? '—'} secondary={<span className="mono">{op.tid}</span>} />
       ),
     },
-    { title: 'RRN', dataIndex: 'rrn', className: 'mono', responsive: ['lg'], width: 140 },
+    { title: 'RRN', align: 'center', dataIndex: 'rrn', className: 'mono', responsive: ['lg'], width: 140 },
     {
       title: t('columns.amount'),
       key: 'amount',
@@ -45,11 +45,19 @@ function useColumns(): TableProps<Operation>['columns'] {
     },
     {
       title: t('columns.status'),
+      align: 'center' as const,
       dataIndex: 'status',
       width: 150,
       render: (status: Operation['status']) => <StatusBadge group="operation" value={status} />,
     },
-    { title: t('columns.card'), dataIndex: 'card', className: 'mono', responsive: ['lg'], width: 170 },
+    {
+      title: t('columns.card'),
+      align: 'center',
+      dataIndex: 'card',
+      className: 'mono',
+      responsive: ['lg'],
+      width: 170,
+    },
   ];
 }
 

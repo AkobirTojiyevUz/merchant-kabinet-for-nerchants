@@ -82,7 +82,7 @@
 
 @media (max-width: 600px) {
   /* two classes: the base rule comes later in the file */
-  .pitch .highlights {
+  .highlights.highlights {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -150,11 +150,6 @@
   font-size: 12px;
 }
 
-.pitch {
-  border-color: var(--tone-info-bg);
-  background: linear-gradient(135deg, var(--tone-info-bg) 0%, var(--color-surface) 60%);
-}
-
 .highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -164,19 +159,21 @@
 .highlight {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 4px;
   padding: 14px 16px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  text-align: center;
 }
 
 .highlightValue {
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.5px;
-  color: var(--tone-info-fg);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--color-text);
 }
 
 .highlightLabel {

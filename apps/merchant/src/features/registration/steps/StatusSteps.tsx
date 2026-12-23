@@ -1,4 +1,12 @@
-import { CheckCircleFilled, CheckOutlined, ShopOutlined } from '@ant-design/icons';
+import {
+  CheckCircleFilled,
+  CheckOutlined,
+  ClockCircleOutlined,
+  CloseCircleOutlined,
+  FormOutlined,
+  MinusCircleOutlined,
+  ShopOutlined,
+} from '@ant-design/icons';
 import { formatDate, formatInn } from '@uzcard/ui';
 import { Button, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +27,7 @@ export function ReviewStep({ session }: { session: RegistrationSession }) {
 
   return (
     <StepCard
+      icon={<ClockCircleOutlined className={styles.wait} />}
       title={t('review.title')}
       text={t('review.text', { context })}
       actions={<Button onClick={openCallback}>{t('header.callMe')}</Button>}
@@ -50,6 +59,9 @@ export function ClosedStep({ session }: { session: RegistrationSession }) {
 
   return (
     <StepCard
+      icon={
+        rejected ? <CloseCircleOutlined className={styles.bad} /> : <ClockCircleOutlined className="subtle" />
+      }
       title={t(rejected ? 'closed.rejectedTitle' : 'closed.expiredTitle')}
       text={rejected ? (session.rejectReason ?? t('closed.rejectedText')) : t('closed.expiredText')}
       actions={
@@ -65,6 +77,7 @@ export function ClosedStep({ session }: { session: RegistrationSession }) {
     </StepCard>
   );
 }
+
 export function ResumeStep({ session }: { session: RegistrationSession }) {
   const { t } = useTranslation(['registration', 'common', 'ui']);
   const context = taxIdTypeOf(session.taxIdType, session.inn);
@@ -73,6 +86,7 @@ export function ResumeStep({ session }: { session: RegistrationSession }) {
 
   return (
     <StepCard
+      icon={<FormOutlined className={styles.brand} />}
       caption={t('resume.caption')}
       title={t('resume.title')}
       text={t('resume.text', { context, org: session.legalName, inn: formatInn(session.inn) })}
@@ -111,6 +125,7 @@ export function ExistsStep({ org, taxId }: { org: string; taxId: string }) {
 
   return (
     <StepCard
+      icon={<ShopOutlined className={styles.brand} />}
       title={t('exists.title', { org })}
       text={t('exists.text', { context })}
       actions={
@@ -139,6 +154,7 @@ export function DeclinedStep() {
   const navigate = useNavigate();
   return (
     <StepCard
+      icon={<MinusCircleOutlined className="subtle" />}
       title={t('decline.doneTitle')}
       text={t('decline.done')}
       actions={<Button onClick={() => void navigate('/')}>{t('decline.toLanding')}</Button>}
@@ -190,7 +206,7 @@ export function SuccessStep({ session, token }: { session: RegistrationSession; 
 
   return (
     <StepCard
-      icon={<CheckCircleFilled className={styles.ok} style={{ fontSize: 40 }} />}
+      icon={<CheckCircleFilled className={styles.ok} />}
       title={t('success.title')}
       text={
         noTerminals
