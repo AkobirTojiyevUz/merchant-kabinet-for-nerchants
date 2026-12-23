@@ -12,6 +12,8 @@ export interface Brand {
   /** Brand-tinted surfaces: selected nav item, active tab, selected row; `ink` is text on them. */
   tint: string;
   tintStrong: string;
+  /** The current item of the side menu: deeper than `tint`, so it is seen at a glance. */
+  nav: string;
   ink: string;
   /** Large brand surfaces under white text. */
   hero: string;
@@ -46,6 +48,7 @@ export const brands = {
       accent: palette.violet[500],
       tint: palette.violet[175],
       tintStrong: palette.violet[150],
+      nav: palette.violet[200],
       ink: palette.violet[700],
       hero: palette.violet.hero,
       ring: palette.violet.ring,
@@ -62,6 +65,7 @@ export const brands = {
       accent: palette.violet.night.link,
       tint: palette.violet.night.tint,
       tintStrong: palette.violet.night.tintStrong,
+      nav: palette.violet.night.nav,
       ink: palette.violet.night.ink,
       hero: palette.violet.night.hero,
       ring: palette.violet.night.ring,

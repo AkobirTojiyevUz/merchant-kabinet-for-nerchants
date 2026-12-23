@@ -35,11 +35,9 @@
   "navGroup": {
     "sales": "Savdo",
     "connection": "Ulanish",
-    "company": "Tashkilot",
-    "documents": "Hujjatlar",
     "myBranch": "Mening filialim",
-    "account": "Sozlamalar",
-    "team": "Xodimlar va rollar"
+    "documents": "Hujjatlar va jurnallar",
+    "settings": "Sozlamalar"
   },
   "role": {
     "owner": "Egasi",

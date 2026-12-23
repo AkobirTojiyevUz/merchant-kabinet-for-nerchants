@@ -55,6 +55,8 @@ export const palette = {
   violet: {
     50: '#F7F3FF',
     150: '#E7DDFB',
+    /** The current item of the side menu: a step deeper than the tints; 700 on it is 7.9:1. */
+    200: '#D9C8FA',
     175: '#EEE7FD',
     500: '#6D28D9',
     600: '#5B21B6',
@@ -70,6 +72,7 @@ export const palette = {
       soft: '#1F1633',
       tint: '#2A1D47',
       tintStrong: '#35245A',
+      nav: '#442D78',
       ink: '#D4C2FF',
       link: '#C4A8FF',
       linkHover: '#DCCBFF',

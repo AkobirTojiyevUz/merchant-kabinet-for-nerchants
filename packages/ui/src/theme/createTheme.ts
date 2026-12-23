@@ -89,7 +89,7 @@ export function createTheme(brand: Brand, mode: ThemeMode, touch = false): Theme
         itemHoverColor: neutral.text,
         itemHoverBg: neutral.surfaceAlt,
         itemActiveBg: neutral.surfacePressed,
-        itemSelectedBg: brand.tint,
+        itemSelectedBg: brand.nav,
         itemSelectedColor: brand.ink,
         groupTitleColor: neutral.textSubtle,
         groupTitleFontSize: typography.caption,

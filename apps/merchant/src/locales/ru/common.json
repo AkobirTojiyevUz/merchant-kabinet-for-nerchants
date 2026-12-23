@@ -35,11 +35,9 @@
   "navGroup": {
     "sales": "Продажи",
     "connection": "Подключение",
-    "company": "Организация",
-    "documents": "Документы",
     "myBranch": "Мой филиал",
-    "account": "Настройки",
-    "team": "Сотрудники и роли"
+    "documents": "Документы и журналы",
+    "settings": "Настройки"
   },
   "role": {
     "owner": "Владелец",
