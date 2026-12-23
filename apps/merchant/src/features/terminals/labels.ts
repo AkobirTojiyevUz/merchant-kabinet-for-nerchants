@@ -10,6 +10,7 @@ const REASONS: readonly string[] = [
   'approval_rejected',
   'mcc_not_allowed',
   'merchant_blocked',
+  'terminal_suspended',
   'offer_expired',
 ] satisfies TerminalReason[];
 

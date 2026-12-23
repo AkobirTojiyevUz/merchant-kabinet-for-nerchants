@@ -1,9 +1,10 @@
 import { CellText, feedback, joinMeta, MODAL_TABLE_SCROLL, PHONE_QUERY, useMediaQuery } from '@uzcard/ui';
-import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Table, Typography } from 'antd';
+import { Alert, Button, Checkbox, Flex, Form, Modal, Select, Skeleton, Table, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { numericId } from '@/shared/api';
+import { useCanConnectProduct, useSummaries } from '@/features/products/api';
 import { useSession } from '@/shared/session/useSession';
 import type { ProductCode } from '@/shared/types/domain';
 import { useConnectNewTerminals, useNewTerminals } from '../hooks';
@@ -42,15 +43,19 @@ type ModalValues = Pick<NewTerminalsConnect, 'products'> & { branchId: string };
 
 /** Connect freshly found terminals: products, branch and one signature. */
 export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
-  const { t } = useTranslation(['terminals', 'ui']);
+  const { t } = useTranslation(['terminals', 'products', 'ui']);
   const navigate = useNavigate();
   const productName = useProductName();
   const fresh = useNewTerminals(open);
+  // what is ticked at the start depends on what the business allows
+  const { isLoading: checking } = useSummaries();
+  const canConnectProduct = useCanConnectProduct();
   const [selected, setSelected] = useState<string[] | null>(null);
   const [form] = Form.useForm<ModalValues>();
   const branchId = Form.useWatch('branchId', form);
 
   const items = fresh.data?.items ?? [];
+  const products = fresh.data?.products ?? [];
   const tids = selected ?? items.map((n) => n.tid);
 
   const connect = useConnectNewTerminals();
@@ -78,7 +83,7 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
       title={t('fresh.modalTitle')}
       okText={t('fresh.submit')}
       cancelText={t('ui:actions.cancel')}
-      okButtonProps={{ disabled: !tids.length, loading: connect.isPending }}
+      okButtonProps={{ disabled: !tids.length || checking, loading: connect.isPending }}
       onOk={() => form.submit()}
       onCancel={onClose}
       afterClose={() => setSelected(null)}
@@ -120,38 +125,47 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
                 ]
           }
         />
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-          initialValues={{
-            products: ['bnpl'] satisfies ProductCode[],
-            branchId: branches[0]?.id ?? NEW_BRANCH,
-          }}
-          onFinish={submit}
-        >
-          <Form.Item
-            name="products"
-            label={t('fresh.products')}
-            rules={[{ required: true, message: t('ui:form.required') }]}
+        {checking ? (
+          <Skeleton active />
+        ) : (
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            initialValues={{
+              products: (['bnpl'] satisfies ProductCode[]).filter(canConnectProduct),
+              branchId: branches[0]?.id ?? NEW_BRANCH,
+            }}
+            onFinish={submit}
           >
-            <Checkbox.Group
-              options={(fresh.data?.products ?? []).map((p) => ({ value: p, label: productName(p) }))}
-            />
-          </Form.Item>
-          <Form.Item
-            name="branchId"
-            label={t('fresh.branch')}
-            extra={branchId === NEW_BRANCH ? t('fresh.newBranchNote') : undefined}
-          >
-            <Select
-              options={[
-                ...branches.map((b) => ({ value: b.id, label: b.name })),
-                { value: NEW_BRANCH, label: t('fresh.newBranch') },
-              ]}
-            />
-          </Form.Item>
-        </Form>
+            <Form.Item
+              name="products"
+              label={t('fresh.products')}
+              extra={products.every(canConnectProduct) ? undefined : t('products:unavailable.category')}
+              rules={[{ required: true, message: t('ui:form.required') }]}
+            >
+              <Checkbox.Group
+                options={products.map((p) => ({
+                  value: p,
+                  label: productName(p),
+                  disabled: !canConnectProduct(p),
+                }))}
+              />
+            </Form.Item>
+            <Form.Item
+              name="branchId"
+              label={t('fresh.branch')}
+              extra={branchId === NEW_BRANCH ? t('fresh.newBranchNote') : undefined}
+            >
+              <Select
+                options={[
+                  ...branches.map((b) => ({ value: b.id, label: b.name })),
+                  { value: NEW_BRANCH, label: t('fresh.newBranch') },
+                ]}
+              />
+            </Form.Item>
+          </Form>
+        )}
         <Typography.Text type="secondary" style={{ fontSize: 13 }}>
           {t('review.noteConnect')}
         </Typography.Text>

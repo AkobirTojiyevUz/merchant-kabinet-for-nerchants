@@ -35,7 +35,7 @@
     "active": "mahsulot ishlayapti",
     "error": "«Qayta urinish»ni bosing",
     "rejected": "protsessing yoki Uzcard rad etdi",
-    "suspended": "oferta imzolanmagan yoki bloklangan",
+    "suspended": "oferta imzolanmagan, tashkilot bloklangan yoki terminal to‘xtatilgan",
     "pending": "protsessing javobi kutilmoqda"
   },
   "retry": "Qayta urinish",
@@ -44,18 +44,20 @@
   "reason": {
     "processing_timeout": "Protsessing 3 urinishdan keyin javob bermadi. Xaridorlar hozircha muddatli to‘lovsiz to‘lamoqda.",
     "mcc_not_allowed": "Terminalning faoliyat turi (MCC {{mcc}}) muddatli to‘lov uchun ruxsat etilmagan. Faoliyat turini ekvayer-bank orqali o‘zgartiring.",
-    "merchant_blocked": "Tashkilot yoki terminal bloklangan",
+    "merchant_blocked": "Tashkilot bloklangan",
     "offer_expired": "Oferta muddatida imzolanmagan. Imzolang — mahsulot darhol tiklanadi.",
     "processing_rejected": "Protsessing ulanishni rad etdi. Sababini ekvayer-bankdan yoki Uzcard yordam xizmatidan bilib oling.",
-    "approval_rejected": "Uzcard mahsulot ulanishini ma’qullamadi. Savollar bo‘lsa — Uzcard yordam xizmatiga."
+    "approval_rejected": "Uzcard mahsulot ulanishini ma’qullamadi. Savollar bo‘lsa — Uzcard yordam xizmatiga.",
+    "terminal_suspended": "Uzcard bu terminalni to‘xtatgan. Mahsulotlar terminal qayta yoqilganda o‘zi tiklanadi."
   },
   "reasonShort": {
     "processing_timeout": "protsessing javob bermadi",
     "mcc_not_allowed": "faoliyat turiga ruxsat yo‘q",
-    "merchant_blocked": "tashkilot yoki terminal bloklangan",
+    "merchant_blocked": "tashkilot bloklangan",
     "offer_expired": "oferta imzolanmagan",
     "processing_rejected": "protsessing rad etdi",
-    "approval_rejected": "Uzcard rad etdi"
+    "approval_rejected": "Uzcard rad etdi",
+    "terminal_suspended": "terminal to‘xtatilgan"
   },
   "conditionsShort": "{{terms}} oy",
   "bulk": {
@@ -91,7 +93,9 @@
       "mcc": "faoliyat turiga mos emas",
       "already": "allaqachon ulangan",
       "uzcard_error": "o‘tkazib yuborildi: avval qayta ulang",
-      "not_connected": "mahsulot ulanmagan"
+      "not_connected": "mahsulot ulanmagan",
+      "category": "faoliyat turida muddatli to‘lov yo‘q",
+      "terminal_suspended": "terminal to‘xtatilgan"
     },
     "conditions": "Shartlar",
     "conditionsUzcard": "kassada {{pos}} oy · QR orqali {{qr}} oy · {{rate}}%",

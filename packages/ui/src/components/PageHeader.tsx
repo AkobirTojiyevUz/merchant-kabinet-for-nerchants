@@ -1,7 +1,8 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
-import type { ReactNode } from 'react';
+import { use, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { hueStyle, SectionMark } from '../lib/hue';
 import styles from './PageHeader.module.css';
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 /** Page title block: optional back link, title with status, description, actions on the right. */
 export function PageHeader({ title, description, meta, extra, back }: Props) {
+  const mark = use(SectionMark);
   return (
     <header className={styles.root}>
       {back && (
@@ -25,14 +27,21 @@ export function PageHeader({ title, description, meta, extra, back }: Props) {
         </Link>
       )}
       <div className={styles.row}>
-        <div className={styles.text}>
-          <div className={styles.titleLine}>
-            <Typography.Title level={1} className={styles.title}>
-              {title}
-            </Typography.Title>
-            {meta}
+        <div className={styles.lead}>
+          {mark && !back && (
+            <span className={styles.mark} style={hueStyle(mark.hue)} aria-hidden>
+              {mark.icon}
+            </span>
+          )}
+          <div className={styles.text}>
+            <div className={styles.titleLine}>
+              <Typography.Title level={1} className={styles.title}>
+                {title}
+              </Typography.Title>
+              {meta}
+            </div>
+            {description && <p className={styles.description}>{description}</p>}
           </div>
-          {description && <p className={styles.description}>{description}</p>}
         </div>
         {extra && <div className={styles.extra}>{extra}</div>}
       </div>

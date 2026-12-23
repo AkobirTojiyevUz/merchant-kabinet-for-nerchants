@@ -37,6 +37,7 @@ function useNav(): NavGroup[] {
           return {
             path: `/cabinet/${s.path}`,
             icon: s.icon,
+            hue: s.hue,
             label: t(`nav.${access.scoped && s.scopedLabel ? s.scopedLabel : s.key}`),
             badge,
             badgeTitle: badge && s.badge ? t(`badgeTitle.${s.badge}`, { count: badge }) : undefined,

@@ -24,22 +24,21 @@
     "staff": "Xodimlar",
     "roles": "Rollar",
     "staffLog": "Xodimlar jurnali",
-    "owner": "Egasini almashtirish",
+    "owner": "Kabinet egasi",
     "offers": "Ofertalar",
     "signLog": "ERI tasdiqlari jurnali",
-    "profile": "Profil",
-    "account": "Profilim va xavfsizlik",
+    "profile": "Tashkilot profili",
+    "account": "Hisob va xavfsizlik",
     "guide": "Kassir uchun yo‘riqnoma",
     "analytics": "Tahlil"
   },
   "navGroup": {
     "sales": "Savdo",
     "connection": "Ulanish",
-    "company": "Kompaniya",
+    "company": "Tashkilot",
     "documents": "Hujjatlar",
     "myBranch": "Mening filialim",
-    "account": "Profil va hisob",
-    "loyalty": "Sodiqlik",
+    "account": "Sozlamalar",
     "team": "Xodimlar va rollar"
   },
   "role": {
@@ -146,7 +145,8 @@
     },
     "condition": {
       "pending": "Protsessing kutilmoqda",
-      "active": "Faol"
+      "active": "Faol",
+      "suspended": "To‘xtatilgan"
     },
     "certificate": {
       "valid": "Amalda",

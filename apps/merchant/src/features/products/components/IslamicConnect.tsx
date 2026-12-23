@@ -34,10 +34,11 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
   const offerLabel = useOfferItem();
   const rights = useTerminalRights();
   const phone = useMediaQuery(PHONE_QUERY);
-  // The catalogue's default term is always on and cannot be removed.
-  const defaultTerm = info.defaultTerm as InstallmentTerm;
+  // `info` carries only the terms open to this merchant; the default one, when it is
+  // among them, is always on and cannot be removed.
+  const always: InstallmentTerm[] = info.defaultTerm ? [info.defaultTerm] : [];
   const [terms, setTerms] = useState<InstallmentTerm[]>(() => [
-    ...new Set([defaultTerm, ...info.terms.filter((x) => x <= 6)]),
+    ...new Set([...always, ...info.terms.filter((x) => x <= 6)]),
   ]);
   const [picked, setPicked] = useState<string[] | null>(null);
 
@@ -66,7 +67,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
         action: 'connect',
         product: 'islamic',
         tids: selected,
-        terms: terms.filter((x) => x !== defaultTerm),
+        terms: terms.filter((x) => x !== info.defaultTerm),
       })
       .then(onDone, () => undefined);
 
@@ -84,17 +85,17 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
             <Typography.Text strong>{t('wizard.stepTerms')}</Typography.Text>
             <Checkbox.Group<InstallmentTerm>
               value={terms}
-              onChange={(next) => setTerms([...new Set([defaultTerm, ...next])])}
+              onChange={(next) => setTerms([...new Set([...always, ...next])])}
               style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
               options={info.terms.map((term) => ({
                 value: term,
-                disabled: term === defaultTerm,
+                disabled: term === info.defaultTerm,
                 label: (
                   <span>
                     {termLabel(term)}
                     <span className="muted">
                       {' · '}
-                      {term === defaultTerm ? t('wizard.default') : t('wizard.rate')}
+                      {term === info.defaultTerm ? t('wizard.default') : t('wizard.rate')}
                     </span>
                   </span>
                 ),
@@ -166,7 +167,7 @@ export function IslamicConnect({ info, terminals, more, onDone }: Props) {
             <Button
               type="primary"
               block
-              disabled={!selected.length}
+              disabled={!selected.length || !terms.length}
               loading={change.isPending}
               onClick={() => void submit()}
             >

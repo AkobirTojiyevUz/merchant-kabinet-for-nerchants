@@ -5,10 +5,10 @@ import { ComingSoon } from '@/shared/ui/ComingSoon';
 
 /** «Аналитика»: the installment sales dashboard, on its own page; not launched yet. */
 export function AnalyticsPage() {
-  const { t } = useTranslation('loyalty');
+  const { t } = useTranslation('analytics');
   return (
     <div className="page">
-      <PageHeader title={t('analytics.title')} description={t('analytics.subtitle')} />
+      <PageHeader title={t('title')} description={t('subtitle')} />
       <ComingSoon>
         <SalesDashboard />
       </ComingSoon>

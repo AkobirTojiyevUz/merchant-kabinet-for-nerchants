@@ -1,5 +1,5 @@
 import { ErrorScreen, feedback, PageHeader } from '@uzcard/ui';
-import { Button, Flex, Skeleton } from 'antd';
+import { Alert, Button, Flex, Skeleton } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -23,7 +23,8 @@ const COMING_SOON: readonly ProductCode[] = ['islamic'];
 function ProductView({ code }: { code: ProductCode }) {
   const { t } = useTranslation(['products', 'common']);
   const rights = useTerminalRights();
-  const { info, summary, aggregate, terminals, branches, totals, loading } = useProductData(code);
+  const { info, summary, aggregate, terminals, branches, totals, unavailable, loading } =
+    useProductData(code);
   const navigate = useNavigate();
   /** A signed change ends the work on this page: back to the products. */
   const leave = () => void navigate('/cabinet/products');
@@ -44,25 +45,41 @@ function ProductView({ code }: { code: ProductCode }) {
 
   const tableAction =
     rights.change &&
+    !unavailable &&
     (hasOfferStep(code) ? (
       <Button onClick={() => setWizard(true)}>{t('table.connectOthers')}</Button>
     ) : (
       <Button onClick={addTerminals}>{t('addTerminals')}</Button>
     ));
 
-  const body = showWizard ? (
+  const table = (
+    <ProductTerminals
+      product={code}
+      terminals={terminals}
+      branches={branches}
+      totals={totals}
+      unavailable={unavailable}
+      extra={tableAction}
+      onDone={leave}
+    />
+  );
+
+  const body = unavailable ? (
+    <>
+      <Alert
+        type="warning"
+        showIcon
+        title={t('unavailable.category')}
+        description={totals.connected > 0 && t('unavailable.kept')}
+      />
+      {connected && table}
+    </>
+  ) : showWizard ? (
     <IslamicConnect info={info} terminals={terminals} more={connected} onDone={leave} />
   ) : (
     <>
       {isInstallment(info.code) && <ProductPitch info={{ ...info, code: info.code }} />}
-      <ProductTerminals
-        product={code}
-        terminals={terminals}
-        branches={branches}
-        totals={totals}
-        extra={tableAction}
-        onDone={leave}
-      />
+      {table}
     </>
   );
 

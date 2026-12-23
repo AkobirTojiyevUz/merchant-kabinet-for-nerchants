@@ -1,3 +1,4 @@
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { useMutation } from '@tanstack/react-query';
 import { ApiError, describeError, feedback } from '@uzcard/ui';
 import { Alert, Button, Divider, Flex, Form, Input, Typography } from 'antd';
@@ -10,6 +11,7 @@ import { AuthCard } from './components/AuthCard';
 import { DevAccounts } from './components/DevAccounts';
 import { EdsLoginButton } from './components/EdsLoginButton';
 import { OtpField } from './components/OtpField';
+import styles from './Login.module.css';
 import { useCompleteSignIn } from './useCompleteSignIn';
 
 type Step = { kind: 'credentials' } | { kind: 'otp'; challengeId: string; maskedPhone: string };
@@ -57,10 +59,19 @@ function CredentialsStep({
     <Form<Credentials> form={form} layout="vertical" requiredMark={false} onFinish={submit}>
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
       <Form.Item name="identifier" label={t('login.identifier')}>
-        <Input placeholder={t('login.identifierPlaceholder')} autoComplete="username" autoFocus />
+        <Input
+          prefix={<UserOutlined className={styles.fieldIcon} />}
+          placeholder={t('login.identifierPlaceholder')}
+          autoComplete="username"
+          autoFocus
+        />
       </Form.Item>
       <Form.Item name="password" label={t('login.password')}>
-        <Input.Password placeholder={t('login.passwordPlaceholder')} autoComplete="current-password" />
+        <Input.Password
+          prefix={<LockOutlined className={styles.fieldIcon} />}
+          placeholder={t('login.passwordPlaceholder')}
+          autoComplete="current-password"
+        />
       </Form.Item>
       {/* Always enabled: Chrome hides an autofilled password from the page until the first click. */}
       <Button type="primary" htmlType="submit" block loading={login.isPending}>

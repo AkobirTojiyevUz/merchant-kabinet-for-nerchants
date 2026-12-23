@@ -32,7 +32,7 @@ export const StatusBadge = createStatusBadge(
       archived: 'neutral',
       notConnected: 'neutral',
     },
-    condition: { pending: 'warning', active: 'success' },
+    condition: { pending: 'warning', active: 'success', suspended: 'neutral' },
     certificate: { valid: 'success', expired: 'danger' },
   },
   'common',

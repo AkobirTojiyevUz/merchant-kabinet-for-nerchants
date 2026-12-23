@@ -32,18 +32,27 @@ export function overallStatus(t: Terminal): OverallStatus {
   return OVERALL_ORDER.find((s) => statuses.includes(s)) ?? 'none';
 }
 
+/**
+ * The terminal belongs to a status tab: any of its products is in that state. The home page counts the same way,
+ * so its figures and the filtered list always match.
+ */
+export const inStatus = (t: Terminal, status: OverallStatus) =>
+  overallStatus(t) === status || PRODUCTS.some((p) => productOf(t, p)?.status === status);
+
 /** Processing turned the MCC down: no installment product fits this terminal. */
 export const isMccRejected = (t: Terminal) =>
   t.products?.bnpl?.status === 'rejected' && t.products.bnpl.reason === 'mcc_not_allowed';
 
 export const isPending = (t: Terminal) => PRODUCTS.some((p) => productOf(t, p)?.status === 'pending');
 
+const BLOCKED_REASONS: readonly (string | null | undefined)[] = ['merchant_blocked', 'terminal_suspended'];
+
 /**
- * The organisation or the terminal is blocked: every product waits for the unblocking and comes back
+ * The organisation is blocked or the terminal is suspended: every product waits for the unblocking and comes back
  * by itself, so connecting, retrying and changing terms make no sense.
  */
 export const isBlocked = (t: Terminal) =>
-  PRODUCTS.some((p) => productOf(t, p)?.reason === 'merchant_blocked');
+  PRODUCTS.some((p) => BLOCKED_REASONS.includes(productOf(t, p)?.reason));
 
 /** The product can be switched on: states are known, it is absent, the MCC fits and nothing is blocked. */
 export const canConnect = (t: Terminal, product: ProductCode) =>

@@ -114,6 +114,29 @@ export const palette = {
     red: { bg: '#2E1513', border: '#6B2A24' },
   },
 
+  /**
+   * Section colours: `bg` a tint, `fg` text on it (6.5:1 or more), `icon` a full colour for a glyph on
+   * a card (4.5:1 or more on it).
+   */
+  hue: {
+    violet: { bg: '#E7DDFB', fg: '#4C1D95', icon: '#6D28D9' },
+    blue: { bg: '#DCE6FF', fg: '#1340B8', icon: '#1652F0' },
+    green: { bg: '#D1F0DD', fg: '#0A6634', icon: '#0F7F47' },
+    amber: { bg: '#FFE7AD', fg: '#6B4500', icon: '#B45309' },
+    rose: { bg: '#FDD9E6', fg: '#8E1549', icon: '#CF1F68' },
+    teal: { bg: '#CDEFEC', fg: '#0B5450', icon: '#0E7C76' },
+    orange: { bg: '#FFDDC7', fg: '#8A2F04', icon: '#C2410C' },
+  },
+  hueNight: {
+    violet: { bg: '#35245A', fg: '#D4C2FF', icon: '#B69AFF' },
+    blue: { bg: '#21366A', fg: '#B9CCFF', icon: '#8FB0FF' },
+    green: { bg: '#123A26', fg: '#7EE2A8', icon: '#4CCB88' },
+    amber: { bg: '#3D2E0A', fg: '#F5CF6B', icon: '#E8B23F' },
+    rose: { bg: '#4A1730', fg: '#FFA9C7', icon: '#F67FAE' },
+    teal: { bg: '#0E3B38', fg: '#7FE0D8', icon: '#3FC6BC' },
+    orange: { bg: '#45230F', fg: '#FFB088', icon: '#FB9A5B' },
+  },
+
   green: { 50: '#E3F4EA', 100: '#D1F0DD', 700: '#0B6B3A', 800: '#0A6634' },
   amber: {
     50: '#FFF3D6',

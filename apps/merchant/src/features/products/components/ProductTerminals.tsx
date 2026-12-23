@@ -25,13 +25,23 @@ interface Props {
   terminals: TerminalRow[];
   branches: BranchOption[];
   totals: ProductTotals;
+  /** New terminals cannot be connected; disabling still works. */
+  unavailable: boolean;
   extra?: ReactNode;
   /** A product change was signed and sent. */
   onDone: () => void;
 }
 
 /** «Терминалы с продуктом»: per-terminal status, row actions and bulk connect / disable of the selection. */
-export function ProductTerminals({ product, terminals, branches, totals, extra, onDone }: Props) {
+export function ProductTerminals({
+  product,
+  terminals,
+  branches,
+  totals,
+  unavailable,
+  extra,
+  onDone,
+}: Props) {
   const { t } = useTranslation(['products', 'terminals']);
   const rights = useTerminalRights();
   const [tid, setTid] = useState<string | null>(null);
@@ -40,7 +50,7 @@ export function ProductTerminals({ product, terminals, branches, totals, extra, 
   const columns = useTerminalColumns(open);
   const [selected, setSelected] = useState<string[]>([]);
   const picked = terminals.filter((x) => selected.includes(x.tid));
-  const connectable = picked.filter((x) => canConnect(x, product)).length;
+  const connectable = unavailable ? 0 : picked.filter((x) => canConnect(x, product)).length;
   const canDisable = picked.filter((x) => {
     const status = productOf(x, product)?.status;
     return !!status && status !== 'rejected';

@@ -27,9 +27,35 @@
   gap: var(--space-sm) var(--space-md);
 }
 
-.text {
+.lead {
   display: flex;
   flex: 1 1 360px;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+/* the section's menu icon on its own colour, level with the title */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--hue-bg);
+  color: var(--hue-fg);
+  font-size: 23px;
+}
+
+.mark svg {
+  stroke-width: 30;
+}
+
+.text {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-xxs);
   min-width: 0;

@@ -7,6 +7,32 @@
   gap: 24px;
 }
 
+/* the numbers are heavier than the names, and the steps ahead stay readable */
+.steps {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.steps :global(.ant-steps-item-icon) {
+  font-weight: 800;
+}
+
+.steps :global(.ant-steps-item-title) {
+  color: var(--color-text) !important;
+  font-weight: 700;
+}
+
+.steps :global(.ant-steps-item-wait .ant-steps-item-icon) {
+  background: var(--brand-tint-strong) !important;
+  color: var(--brand-ink) !important;
+}
+
+.steps :global(.ant-steps-item-finish .ant-steps-item-icon) {
+  background: var(--tone-success-bg) !important;
+  color: var(--tone-success-fg) !important;
+}
+
 .intro {
   max-width: 680px;
   margin-inline: auto;
@@ -16,7 +42,7 @@
 .introTitle {
   margin: 0 !important;
   font-size: clamp(22px, 2.4vw, 28px) !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   line-height: 1.25 !important;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -76,7 +102,7 @@
 .stepTitle {
   margin: 0 !important;
   font-size: 22px !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   letter-spacing: -0.015em;
 }
 
@@ -122,8 +148,8 @@
 
 .sideTitle {
   margin: 0 0 12px;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .sideTitle:not(:first-child) {
@@ -159,10 +185,16 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 22px;
-  color: var(--brand-accent);
-  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--hue-bg);
+  color: var(--hue-fg);
+  font-size: 21px;
+}
+
+.benefitIcon svg {
+  stroke-width: 34;
 }
 
 @media (max-width: 900px) {
@@ -187,7 +219,7 @@
 
 .hero {
   font-size: clamp(28px, 3.6vw, 42px) !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   line-height: 1.15 !important;
   letter-spacing: -0.02em;
   margin: 16px 0 !important;
@@ -218,8 +250,19 @@
 .tile {
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
-  border: 1px solid var(--color-border);
+  background: var(--hue-violet-bg);
+  color: var(--hue-violet-fg);
+}
+
+/* the same colours as the three figures of the product page */
+.tile:nth-child(2) {
+  background: var(--hue-blue-bg);
+  color: var(--hue-blue-fg);
+}
+
+.tile:nth-child(3) {
+  background: var(--hue-green-bg);
+  color: var(--hue-green-fg);
 }
 
 /* on a phone each fact is one line: name on the left, value on the right */
@@ -245,11 +288,11 @@
 .tileLabel {
   display: block;
   font-size: 12px;
-  color: var(--color-text-muted);
+  font-weight: 600;
 }
 
 .tileValue {
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .row {
@@ -301,14 +344,23 @@
 .numbered {
   display: grid;
   grid-template-columns: 28px 1fr;
-  gap: 4px 10px;
+  gap: 10px 12px;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .num {
-  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  color: var(--color-on-primary);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -373,19 +425,23 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--color-border);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  color: var(--color-text-strong);
-  font-weight: 600;
+  background: var(--brand-primary);
+  color: var(--color-on-primary);
+  font-size: 17px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .sectionDone {
-  border-color: transparent;
   background: var(--tone-success-bg);
   color: var(--tone-success-fg);
+}
+
+.sectionDone svg {
+  stroke-width: 60;
 }
 
 .sectionTitle {
@@ -395,8 +451,8 @@
 
 .sectionTitle h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .sectionTitle p {

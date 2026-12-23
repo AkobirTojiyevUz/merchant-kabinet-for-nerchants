@@ -21,6 +21,8 @@ export interface Brand {
   linkHover: string;
   /** Toasts, selected chips, dark segmented */
   inverse: string;
+  /** Seed of informational notices. */
+  infoBase: string;
   info: ToneColors;
 }
 
@@ -38,33 +40,35 @@ export const brands = {
   merchant: {
     name: 'merchant',
     light: {
-      primary: palette.blue[500],
-      primaryHover: palette.blue[600],
-      primarySoft: palette.blue[50],
-      accent: palette.blue[500],
-      tint: palette.blue[175],
-      tintStrong: palette.blue[150],
-      ink: palette.blue[700],
-      hero: palette.blue.hero,
-      ring: palette.blue.ring,
-      link: palette.blue[700],
-      linkHover: palette.blue[800],
+      primary: palette.violet[500],
+      primaryHover: palette.violet[600],
+      primarySoft: palette.violet[50],
+      accent: palette.violet[500],
+      tint: palette.violet[175],
+      tintStrong: palette.violet[150],
+      ink: palette.violet[700],
+      hero: palette.violet.hero,
+      ring: palette.violet.ring,
+      link: palette.violet[600],
+      linkHover: palette.violet[800],
       inverse: palette.ink[900],
+      infoBase: palette.blue[500],
       info: { bg: palette.blue[150], fg: palette.blue[700] },
     },
     dark: {
-      primary: palette.blue.night[500],
-      primaryHover: palette.blue.night[400],
-      primarySoft: palette.blue.night.soft,
-      accent: palette.blue.night.link,
-      tint: palette.blue.night.tint,
-      tintStrong: palette.blue.night.tintStrong,
-      ink: palette.blue.night.ink,
-      hero: palette.blue.night.hero,
-      ring: palette.blue.night.ring,
-      link: palette.blue.night.link,
-      linkHover: palette.blue.night.linkHover,
+      primary: palette.violet.night[500],
+      primaryHover: palette.violet.night[400],
+      primarySoft: palette.violet.night.soft,
+      accent: palette.violet.night.link,
+      tint: palette.violet.night.tint,
+      tintStrong: palette.violet.night.tintStrong,
+      ink: palette.violet.night.ink,
+      hero: palette.violet.night.hero,
+      ring: palette.violet.night.ring,
+      link: palette.violet.night.link,
+      linkHover: palette.violet.night.linkHover,
       inverse: palette.night[800],
+      infoBase: palette.blue.night[500],
       info: { bg: palette.blue.night.tintStrong, fg: palette.blue.night.ink },
     },
   },

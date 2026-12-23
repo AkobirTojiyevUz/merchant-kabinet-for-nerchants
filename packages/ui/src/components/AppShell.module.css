@@ -61,8 +61,17 @@
   font-weight: 700;
 }
 
+/* large, heavy icons in the colour of their section: a section is found by its icon first */
+.nav :global(.ant-menu-item .ant-menu-item-icon) {
+  color: var(--hue-icon, currentcolor);
+}
+
+.nav :global(.ant-menu-item .ant-menu-item-icon svg) {
+  stroke-width: 34;
+}
+
 .nav :global(.ant-menu-item-selected .ant-menu-item-icon) {
-  color: var(--brand-accent);
+  color: var(--hue-icon, var(--brand-accent));
 }
 
 .nav :global(.ant-menu-item-group-title) {
@@ -156,9 +165,13 @@
   width: 52px;
   height: 28px;
   border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
-  font-size: 19px;
+  color: var(--hue-icon, var(--color-text-muted));
+  font-size: 21px;
   transition: background-color 0.18s;
+}
+
+.bottomIcon svg {
+  stroke-width: 30;
 }
 
 .bottomLabel {
@@ -176,8 +189,8 @@
 }
 
 .bottomTab:is([aria-current], [data-current]) .bottomIcon {
-  background: var(--brand-tint);
-  color: var(--brand-ink);
+  background: var(--hue-bg, var(--brand-tint));
+  color: var(--hue-fg, var(--brand-ink));
 }
 
 .bottomTab:is([aria-current], [data-current]) .bottomLabel {

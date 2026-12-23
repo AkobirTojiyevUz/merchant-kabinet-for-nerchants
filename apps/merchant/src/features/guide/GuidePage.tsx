@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { materialUrl } from '@/features/merchandising/api';
 import { downloadFile } from '@/shared/api';
 import { useSession } from '@/shared/session/useSession';
+import styles from './Guide.module.css';
 
 const STEPS = ['card', 'islamic', 'qr', 'refund'] as const;
 
@@ -37,7 +38,7 @@ export function GuidePage() {
           <Col xs={24} md={12} key={step}>
             <Card style={{ height: '100%' }}>
               <Flex gap={12} align="start">
-                <span className="status status--info status--plain">{i + 1}</span>
+                <span className={styles.number}>{i + 1}</span>
                 <Flex vertical gap={4}>
                   <Typography.Text strong>{t(`steps.${step}.title`)}</Typography.Text>
                   <Typography.Text type="secondary">{t(`steps.${step}.text`)}</Typography.Text>

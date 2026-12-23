@@ -1,6 +1,9 @@
-import { ArrowDownOutlined, ArrowUpOutlined, RightOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import type { CSSProperties, ReactNode } from 'react';
+import type { Hue } from '../../tokens/semantic';
+import { hueStyle } from '../../lib/hue';
 import styles from './data.module.css';
+import { GoArrow, goArrowMotion } from './GoArrow';
 
 interface PanelProps {
   title?: ReactNode;
@@ -71,8 +74,10 @@ export function KeyValue({ items }: { items: { key: string; label: ReactNode; va
 interface StatCardProps {
   label: ReactNode;
   value?: ReactNode;
-  /** Colours the figure when it needs attention. */
-  tone?: 'default' | 'danger' | 'success';
+  /** Colours the heading and the figure when it needs attention. */
+  tone?: 'default' | 'warning' | 'danger' | 'success';
+  /** Colour of the heading while there is no tone: the section the figure belongs to, or just its own. */
+  hue?: Hue;
   /** Change against the previous period, see `StatDelta`. */
   delta?: ReactNode;
   /** One muted line under the figure: period, unit, explanation. */
@@ -80,15 +85,16 @@ interface StatCardProps {
   icon?: ReactNode;
   /** Extra lines or a list instead of / under the figure. */
   children?: ReactNode;
-  /** Makes the whole card a link to the section behind the figure. */
+  /** Makes the whole card a link to the section behind the figure; links inside it keep their own destination. */
   onClick?: () => void;
 }
 
-/** A key figure: label, big number, change, hint; clickable when it leads somewhere. */
+/** A key figure: tinted heading with the label, big number, change, hint; clickable when it leads somewhere. */
 export function StatCard({
   label,
   value,
   tone = 'default',
+  hue,
   delta,
   hint,
   icon,
@@ -104,30 +110,39 @@ export function StatCard({
           </span>
         )}
         <span className={styles.statLabelText}>{label}</span>
-        {onClick && <RightOutlined className={styles.statArrow} aria-hidden />}
+        {onClick && <GoArrow />}
       </div>
-      {value !== undefined && (
-        <div
-          className={tone === 'default' ? styles.statValue : `${styles.statValue} ${styles[`stat_${tone}`]}`}
-        >
-          {value}
-        </div>
-      )}
-      {delta}
-      {hint && <div className={styles.statHint}>{hint}</div>}
-      {children && <div className={styles.statBody}>{children}</div>}
+      <div className={styles.statMain}>
+        {value !== undefined && <div className={styles.statValue}>{value}</div>}
+        {delta}
+        {hint && <div className={styles.statHint}>{hint}</div>}
+        {children && <div className={styles.statBody}>{children}</div>}
+      </div>
     </>
   );
 
-  if (!onClick) return <div className={styles.stat}>{body}</div>;
+  const colored = tone === 'default' ? hue : undefined;
+  const variant = colored ? 'hue' : tone;
+  const className = variant === 'default' ? styles.stat : `${styles.stat} ${styles[`stat_${variant}`]}`;
+  const style = colored && hueStyle(colored);
+  if (!onClick)
+    return (
+      <div className={className} style={style}>
+        {body}
+      </div>
+    );
   return (
     <div
       role="link"
       tabIndex={0}
-      className={`${styles.stat} ${styles.statClickable}`}
-      onClick={onClick}
+      className={`${className} ${styles.statClickable}`}
+      style={style}
+      {...goArrowMotion}
+      onClick={(e) => {
+        if (!(e.target as Element).closest('a, button')) onClick();
+      }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') onClick();
+        if (e.key === 'Enter' && e.target === e.currentTarget) onClick();
       }}
     >
       {body}

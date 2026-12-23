@@ -13,7 +13,7 @@ import ruProfile from '@/locales/ru/profile.json';
 import ruAccount from '@/locales/ru/account.json';
 import ruGuide from '@/locales/ru/guide.json';
 import ruSupport from '@/locales/ru/support.json';
-import ruLoyalty from '@/locales/ru/loyalty.json';
+import ruAnalytics from '@/locales/ru/analytics.json';
 import ruMerchandising from '@/locales/ru/merchandising.json';
 import ruErrors from '@/locales/ru/errors.json';
 import uzCommon from '@/locales/uz/common.json';
@@ -31,7 +31,7 @@ import uzProfile from '@/locales/uz/profile.json';
 import uzAccount from '@/locales/uz/account.json';
 import uzGuide from '@/locales/uz/guide.json';
 import uzSupport from '@/locales/uz/support.json';
-import uzLoyalty from '@/locales/uz/loyalty.json';
+import uzAnalytics from '@/locales/uz/analytics.json';
 import uzMerchandising from '@/locales/uz/merchandising.json';
 import uzErrors from '@/locales/uz/errors.json';
 
@@ -52,7 +52,7 @@ export const resources = {
     account: ruAccount,
     guide: ruGuide,
     support: ruSupport,
-    loyalty: ruLoyalty,
+    analytics: ruAnalytics,
     merchandising: ruMerchandising,
     /** Texts for backend error codes (the tag without `<service>.`), see `describeError`. */
     errors: ruErrors,
@@ -73,7 +73,7 @@ export const resources = {
     account: uzAccount,
     guide: uzGuide,
     support: uzSupport,
-    loyalty: uzLoyalty,
+    analytics: uzAnalytics,
     merchandising: uzMerchandising,
     errors: uzErrors,
   },

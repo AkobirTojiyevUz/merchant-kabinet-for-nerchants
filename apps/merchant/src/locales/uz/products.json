@@ -74,7 +74,9 @@
     "skip": {
       "already": "allaqachon ulangan",
       "mcc": "faoliyat turiga mos emas",
-      "uzcard_error": "avval UZCARD’ni qayta ulang"
+      "uzcard_error": "avval UZCARD’ni qayta ulang",
+      "category": "faoliyat turida muddatli to‘lov yo‘q",
+      "terminal_suspended": "terminal to‘xtatilgan"
     },
     "summary": "Tasdiqlash",
     "summaryTerminals": "Terminallar",
@@ -112,5 +114,9 @@
     "term": "xaridor uchun muddat",
     "footnote": "Shartlar barcha terminallar uchun bir xil. Pulni ekvayer bank o‘tkazadi.",
     "more": "Batafsil"
+  },
+  "unavailable": {
+    "category": "Faoliyatingiz turi bo‘yicha muddatli to‘lov mavjud emas",
+    "kept": "Oldin ulangan terminallar ishlashda davom etadi, ularni o‘chirish mumkin."
   }
 }

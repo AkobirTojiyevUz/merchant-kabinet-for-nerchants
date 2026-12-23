@@ -16,6 +16,7 @@ import {
 import { Button, Flex, Select, type TableProps } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCanConnectProduct } from '@/features/products/api';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
@@ -29,7 +30,7 @@ import { StatesUnknown } from './components/StatesUnknown';
 import { TerminalDrawer } from './components/TerminalDrawer';
 import { useNewTerminals, useRefreshTerminals, useTerminalRights } from './hooks';
 import { useProductName } from './labels';
-import { overallStatus, type OverallStatus } from './status';
+import { inStatus, type OverallStatus } from './status';
 import type { ChangeAction, ChangeRequest, TerminalRow } from './types';
 
 const FILTERS = { q: '', branch: '', status: '', tid: '', new: '' };
@@ -65,8 +66,9 @@ function BulkBar({
   onAction: (action: ChangeAction, product: ProductCode) => void;
   onClear: () => void;
 }) {
-  const { t } = useTranslation('terminals');
+  const { t } = useTranslation(['terminals', 'products']);
   const productName = useProductName();
+  const canConnectProduct = useCanConnectProduct();
   const branches = [...new Set(selected.map((r) => r.branch?.shortName ?? t('noBranch')))].join(' · ');
   const actions = PRODUCTS.flatMap((product) =>
     (['connect', 'disable'] as const).map((action) => ({ product, action })),
@@ -88,13 +90,14 @@ function BulkBar({
             key={`${action}-${product}`}
             danger={action === 'disable'}
             type={action === 'connect' && product === 'islamic' ? 'primary' : 'default'}
-            disabled={!selected.length}
+            disabled={!selected.length || (action === 'connect' && !canConnectProduct(product))}
             onClick={() => onAction(action, product)}
           >
             {t(`bulk.${action}`, { product: productName(product) })}
           </Button>
         ))}
       </Flex>
+      {!PRODUCTS.every(canConnectProduct) && <Caption>{t('products:unavailable.category')}</Caption>}
     </Panel>
   );
 }
@@ -142,12 +145,16 @@ export function TerminalsPage() {
     () => all.filter((r) => matches(r, filters.q) && (!filters.branch || r.branch?.id === filters.branch)),
     [all, filters.q, filters.branch],
   );
-  const counts = useMemo(() => {
-    const map = new Map<string, number>([['all', searched.length]]);
-    searched.forEach((r) => map.set(overallStatus(r), (map.get(overallStatus(r)) ?? 0) + 1));
-    return map;
-  }, [searched]);
-  const rows = filters.status ? searched.filter((r) => overallStatus(r) === filters.status) : searched;
+  const counts = useMemo(
+    () =>
+      new Map(
+        CHIPS.map((c) => [c, c === 'all' ? searched.length : searched.filter((r) => inStatus(r, c)).length]),
+      ),
+    [searched],
+  );
+  const rows = filters.status
+    ? searched.filter((r) => inStatus(r, filters.status as OverallStatus))
+    : searched;
 
   const sync = useAction(() => terminalsApi.sync(merchantId), {
     success: ({ found }) => (found ? t('syncFound', { count: found }) : t('syncNone')),
@@ -176,7 +183,7 @@ export function TerminalsPage() {
       className: 'uz-cell--actions',
       render: (_, row) => (
         <Button
-          type="text"
+          size="small"
           icon={<RightOutlined />}
           aria-label={t('openCard')}
           onClick={(e) => {

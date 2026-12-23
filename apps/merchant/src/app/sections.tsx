@@ -17,14 +17,15 @@ import {
   UnorderedListOutlined,
   UserSwitchOutlined,
 } from '@ant-design/icons';
+import type { Hue } from '@uzcard/ui';
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { routes as accountRoutes } from '@/features/account/routes';
+import { routes as analyticsRoutes } from '@/features/analytics/routes';
 import { routes as branchRoutes } from '@/features/branches/routes';
 import { offerRoutes, signLogRoutes } from '@/features/documents/routes';
 import { routes as guideRoutes } from '@/features/guide/routes';
 import { routes as homeRoutes } from '@/features/home/routes';
-import { analyticsRoutes } from '@/features/loyalty/routes';
 import { routes as merchandisingRoutes } from '@/features/merchandising/routes';
 import { routes as notificationRoutes } from '@/features/notifications/routes';
 import { routes as operationRoutes } from '@/features/operations/routes';
@@ -54,13 +55,15 @@ export type SectionKey =
   | 'guide';
 
 export type NavGroupKey =
-  'main' | 'sales' | 'loyalty' | 'connection' | 'company' | 'team' | 'documents' | 'myBranch' | 'account';
+  'main' | 'sales' | 'connection' | 'company' | 'team' | 'documents' | 'myBranch' | 'account';
 
 export interface Section {
   key: SectionKey;
   /** Path under /cabinet */
   path: string;
   icon: ReactNode;
+  /** Colour of the menu icon and of the mark by the page title. */
+  hue: Hue;
   /** Who sees the section; the backend enforces the same rule. */
   visible: (access: Access) => boolean;
   /** Menu group for full-access and for branch-scoped users. */
@@ -79,6 +82,7 @@ export const SECTIONS: Section[] = [
     key: 'home',
     path: 'home',
     icon: <HomeOutlined />,
+    hue: 'violet',
     visible: fullOnly,
     group: { full: 'main' },
     routes: homeRoutes,
@@ -87,6 +91,7 @@ export const SECTIONS: Section[] = [
     key: 'notifications',
     path: 'notifications',
     icon: <BellOutlined />,
+    hue: 'amber',
     visible: fullOnly,
     group: { full: 'main' },
     badge: 'notifications',
@@ -96,6 +101,7 @@ export const SECTIONS: Section[] = [
     key: 'operations',
     path: 'operations',
     icon: <UnorderedListOutlined />,
+    hue: 'green',
     visible: (a) => a.has('ops'),
     group: { full: 'sales', scoped: 'myBranch' },
     scopedLabel: 'operationsScoped',
@@ -103,16 +109,18 @@ export const SECTIONS: Section[] = [
   },
   {
     key: 'analytics',
-    path: 'loyalty/analytics',
+    path: 'analytics',
     icon: <BarChartOutlined />,
+    hue: 'blue',
     visible: (a) => !a.scoped && a.has('ops'),
-    group: { full: 'loyalty' },
+    group: { full: 'sales' },
     routes: analyticsRoutes,
   },
   {
     key: 'terminals',
     path: 'terminals',
     icon: <MobileOutlined />,
+    hue: 'teal',
     visible: (a) => a.has('termView'),
     group: { full: 'connection', scoped: 'myBranch' },
     scopedLabel: 'terminalsScoped',
@@ -123,14 +131,25 @@ export const SECTIONS: Section[] = [
     key: 'products',
     path: 'products',
     icon: <AppstoreOutlined />,
+    hue: 'violet',
     visible: (a) => a.isOwner,
     group: { full: 'connection' },
     routes: productRoutes,
   },
   {
+    key: 'profile',
+    path: 'organization',
+    icon: <IdcardOutlined />,
+    hue: 'orange',
+    visible: (a) => a.has('profile'),
+    group: { full: 'company' },
+    routes: profileRoutes,
+  },
+  {
     key: 'branches',
     path: 'branches',
     icon: <EnvironmentOutlined />,
+    hue: 'rose',
     visible: (a) => a.has('branches'),
     group: { full: 'company' },
     routes: branchRoutes,
@@ -139,6 +158,7 @@ export const SECTIONS: Section[] = [
     key: 'merchandising',
     path: 'merchandising',
     icon: <PrinterOutlined />,
+    hue: 'amber',
     visible: (a) => a.has('profile'),
     group: { full: 'company' },
     routes: merchandisingRoutes,
@@ -147,6 +167,7 @@ export const SECTIONS: Section[] = [
     key: 'staff',
     path: 'staff',
     icon: <TeamOutlined />,
+    hue: 'blue',
     visible: (a) => a.isOwner,
     group: { full: 'team' },
     routes: staffRoutes,
@@ -155,6 +176,7 @@ export const SECTIONS: Section[] = [
     key: 'roles',
     path: 'roles',
     icon: <UserSwitchOutlined />,
+    hue: 'violet',
     visible: (a) => a.isOwner,
     group: { full: 'team' },
     routes: roleRoutes,
@@ -163,6 +185,7 @@ export const SECTIONS: Section[] = [
     key: 'staffLog',
     path: 'staff-log',
     icon: <HistoryOutlined />,
+    hue: 'teal',
     visible: (a) => a.isOwner,
     group: { full: 'team' },
     routes: staffLogRoutes,
@@ -171,6 +194,7 @@ export const SECTIONS: Section[] = [
     key: 'owner',
     path: 'owner',
     icon: <SwapOutlined />,
+    hue: 'orange',
     visible: (a) => a.isOwner,
     group: { full: 'team' },
     routes: ownerRoutes,
@@ -179,6 +203,7 @@ export const SECTIONS: Section[] = [
     key: 'offers',
     path: 'offers',
     icon: <FileProtectOutlined />,
+    hue: 'green',
     visible: (a) => !a.scoped && (a.isOwner || a.has('export')),
     group: { full: 'documents' },
     routes: offerRoutes,
@@ -187,22 +212,16 @@ export const SECTIONS: Section[] = [
     key: 'signLog',
     path: 'sign-log',
     icon: <KeyOutlined />,
+    hue: 'blue',
     visible: (a) => !a.scoped && (a.isOwner || a.has('export')),
     group: { full: 'documents' },
     routes: signLogRoutes,
   },
   {
-    key: 'profile',
-    path: 'profile',
-    icon: <IdcardOutlined />,
-    visible: (a) => a.has('profile'),
-    group: { full: 'account' },
-    routes: profileRoutes,
-  },
-  {
     key: 'guide',
     path: 'guide',
     icon: <BookOutlined />,
+    hue: 'teal',
     visible: (a) => a.scoped,
     group: { full: 'myBranch', scoped: 'myBranch' },
     routes: guideRoutes,
@@ -211,6 +230,7 @@ export const SECTIONS: Section[] = [
     key: 'account',
     path: 'account',
     icon: <SafetyCertificateOutlined />,
+    hue: 'violet',
     visible: () => true,
     group: { full: 'account' },
     routes: accountRoutes,
@@ -220,7 +240,6 @@ export const SECTIONS: Section[] = [
 export const NAV_GROUP_ORDER: NavGroupKey[] = [
   'main',
   'sales',
-  'loyalty',
   'connection',
   'company',
   'team',
@@ -229,10 +248,18 @@ export const NAV_GROUP_ORDER: NavGroupKey[] = [
   'account',
 ];
 
-/** Sections that used to be tabs of one page: old links and notifications lead to the new pages. The first is the default. */
+/** Old paths of renamed pages and of former tabs: links and notifications lead to the new pages. The first is the default. */
 export const MOVED_TABS: Record<string, Record<string, SectionKey>> = {
+  profile: { profile: 'profile' },
+  'loyalty/analytics': { analytics: 'analytics' },
   documents: { offers: 'offers', log: 'signLog' },
 };
 
-export const cabinetPath = (section: SectionKey) =>
-  `/cabinet/${SECTIONS.find((s) => s.key === section)!.path}`;
+const sectionOf = (key: SectionKey) => SECTIONS.find((s) => s.key === key)!;
+
+/** Path of a section, with the filter its list opens on. */
+export const cabinetPath = (section: SectionKey, filter?: Record<string, string>) =>
+  `/cabinet/${sectionOf(section).path}${filter ? `?${new URLSearchParams(filter)}` : ''}`;
+
+/** Whether the user may open the section: a link to a closed one is not offered. */
+export const canOpen = (section: SectionKey, access: Access) => sectionOf(section).visible(access);

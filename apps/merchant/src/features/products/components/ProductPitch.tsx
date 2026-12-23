@@ -41,7 +41,7 @@ function TermsDetails({ info }: { info: ProductInfo }) {
           {
             key: 'default',
             label: t('terms.defaultTerm'),
-            children: t('terms.buyerTermsValue', { terms: info.defaultTerm }),
+            children: t('terms.buyerTermsValue', { terms: info.defaultTerm || Math.min(...info.terms) }),
           },
           ...(info.issuerLimits.length
             ? [
@@ -116,7 +116,7 @@ export function ProductPitch({ info }: { info: ProductInfo & { code: Installment
           <Typography.Text type="secondary" style={{ flex: 1, minWidth: 220, fontSize: 13 }}>
             {t('pitch.footnote')}
           </Typography.Text>
-          <Button type="link" onClick={() => setOpen(true)}>
+          <Button onClick={() => setOpen(true)}>
             {t('pitch.more')} <RightOutlined />
           </Button>
         </Flex>

@@ -4,13 +4,14 @@ import { Alert, Button, Card, Drawer, Flex, Grid, Input, Select, Typography } fr
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useCanConnectProduct } from '@/features/products/api';
 import { useMerchantId } from '@/shared/session/useSession';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import { terminalQueries, terminalsApi } from '../api';
 import { useRefreshTerminals, useTerminalRights } from '../hooks';
 import { useHistoryText, useProductName } from '../labels';
 import type { BranchOption, ChangeRequest, TerminalDetails, TerminalRow } from '../types';
-import { isBlocked } from '../status';
+import { canConnect, isBlocked } from '../status';
 import { IslamicConditions } from './IslamicConditions';
 import { ProductActions } from './ProductActions';
 import { ProductStatus } from './ProductStatus';
@@ -27,8 +28,10 @@ function ProductBlock({
   onReview: (r: ChangeRequest) => void;
   onDone: () => void;
 }) {
+  const { t } = useTranslation('products');
   const productName = useProductName();
   const rights = useTerminalRights();
+  const canConnectProduct = useCanConnectProduct();
   const islamic = product === 'islamic' ? (terminal.products?.islamic ?? null) : null;
 
   return (
@@ -39,6 +42,9 @@ function ProductBlock({
     >
       <Flex vertical gap={16}>
         <ProductStatus terminal={terminal} product={product} />
+        {canConnect(terminal, product) && !canConnectProduct(product) && (
+          <Caption>{t('unavailable.category')}</Caption>
+        )}
         {islamic && islamic.status !== 'rejected' && (
           <IslamicConditions
             tid={terminal.tid}

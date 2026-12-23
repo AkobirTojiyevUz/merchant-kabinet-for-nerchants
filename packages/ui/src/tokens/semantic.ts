@@ -122,8 +122,14 @@ export const calloutsFor = (mode: ThemeMode): Record<'warning' | 'danger', Callo
         danger: { bg: palette.red[100], border: palette.red[200] },
       };
 
-/** Controls 8, tags 6, cards and popups 10, large panels 12; only counters are pills. */
-export const radii = { xs: 4, tag: 6, sm: 8, md: 10, lg: 12, xl: 16, pill: 999 } as const;
+/** Colour of a section or of a figure: tells places apart, never a state (states have tones). */
+export type Hue = keyof typeof palette.hue;
+
+export const huesFor = (mode: ThemeMode): Record<Hue, Record<'bg' | 'fg' | 'icon', string>> =>
+  mode === 'dark' ? palette.hueNight : palette.hue;
+
+/** Controls 10, tags 8, cards and popups 12, large panels 16; only counters are pills. */
+export const radii = { xs: 5, tag: 8, sm: 10, md: 12, lg: 16, xl: 20, pill: 999 } as const;
 
 /** Spacing steps (4px grid): every gap and padding in the apps comes from this scale. */
 export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32 } as const;

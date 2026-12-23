@@ -170,7 +170,7 @@
   },
   "anotherKey": "Boshqa kalitni tanlash",
   "data": {
-    "logoLater": "Kabinet ochildi, lekin logotip yuklanmadi — uni «Profil» bo‘limida qayta yuklang.",
+    "logoLater": "Kabinet ochildi, lekin logotip yuklanmadi — uni «Tashkilot profili» bo‘limida qayta yuklang.",
     "title": "Ma’lumotlarni to‘ldiring",
     "text": "ERI imzosi tekshirildi. Rekvizitlar va terminallarni kalit va protsessingdan oldik — ma’lumotlarni to‘ldiring va «Ro‘yxatdan o‘tish» tugmasini bosing.",
     "orgCaption": "Tashkilot · ERI sertifikatidan",
@@ -205,8 +205,8 @@
     "email": "Merchant va rahbar e-maili",
     "email_PINFL": "Tadbirkor e-maili",
     "emailHint": "Oferta nusxasi va parolni tiklash shu yerga keladi",
-    "credentialsIntro": "Rahbarning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
-    "credentialsIntro_PINFL": "Tadbirkorning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) profilda yoqish mumkin.",
+    "credentialsIntro": "Rahbarning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) «Hisob va xavfsizlik» bo‘limida yoqish mumkin.",
+    "credentialsIntro_PINFL": "Tadbirkorning login va paroli — kabinetga kirish uchun. Ikki bosqichli autentifikatsiyani (SMS-kod) «Hisob va xavfsizlik» bo‘limida yoqish mumkin.",
     "login": {
       "label": "Login",
       "rule": "Lotin harflari, raqamlar, nuqta yoki chiziqcha, 4–32 belgi",

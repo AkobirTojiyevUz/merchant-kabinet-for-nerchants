@@ -60,18 +60,22 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--tone-neutral-bg);
-  color: var(--tone-neutral-fg);
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--brand-primary);
+  color: var(--color-on-primary);
 }
 
 .stepDone {
   background: var(--tone-success-bg);
   color: var(--tone-success-fg);
+}
+
+.stepDone svg {
+  stroke-width: 60;
 }
 
 /* launch steps: two columns when there is room, so the list is not a mile-long row of white */
@@ -81,7 +85,7 @@
   gap: 18px 40px;
 }
 
-/* «Управляйте бизнесом онлайн» — the way into the loyalty module, on the brand surface */
+/* «Управляйте бизнесом онлайн» — analytics and print materials, on the brand surface */
 .teaser {
   height: 100%;
   padding: clamp(20px, 2.4vw, 32px);
@@ -122,6 +126,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+
+  --go-border: rgb(255 255 255 / 40%);
+  --go-bg: transparent;
+  --go-fg: #fff;
+
   transition:
     background-color 0.15s,
     border-color 0.15s;
@@ -130,6 +139,15 @@
 .teaserLink:hover {
   border-color: rgb(255 255 255 / 40%);
   background: rgb(255 255 255 / 16%);
+
+  --go-border: #fff;
+  --go-bg: #fff;
+  --go-fg: var(--brand-hero);
+}
+
+.teaserLinkBody {
+  flex: 1;
+  min-width: 0;
 }
 
 .teaserLink:focus-visible {
@@ -148,8 +166,16 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  font-size: 20px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--hue-bg);
+  color: var(--hue-fg);
+  font-size: 22px;
+}
+
+.teaserIcon svg {
+  stroke-width: 30;
 }
 
 /* the main action on a brand surface is white in both themes */
@@ -157,17 +183,30 @@
   align-self: flex-start;
   border-color: #fff;
   background: #fff;
-  color: #1340b8;
+  color: var(--brand-hero);
 }
 
 .teaserCta:global(.ant-btn):hover {
-  border-color: #e1e9ff !important;
-  background: #e1e9ff !important;
-  color: #0b2e8f !important;
+  border-color: #eee7fd !important;
+  background: #eee7fd !important;
+  color: var(--brand-hero) !important;
 }
 
 @media (max-width: 600px) {
   .teaserCta:global(.ant-btn) {
     align-self: stretch;
   }
+}
+
+/* a line of a summary card that opens its own filtered list */
+.cardLine {
+  align-self: center;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+
+.cardLine:hover {
+  text-decoration-color: currentcolor;
 }

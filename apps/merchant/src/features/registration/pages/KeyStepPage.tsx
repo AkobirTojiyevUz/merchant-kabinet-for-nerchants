@@ -232,7 +232,7 @@ export function KeyStepPage() {
           <ol className={styles.numbered}>
             {NEEDS.map((key, i) => (
               <li key={key} style={{ display: 'contents' }}>
-                <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
+                <span className={styles.num}>{i + 1}</span>
                 <span>{t(`key.needs.${key}`)}</span>
               </li>
             ))}

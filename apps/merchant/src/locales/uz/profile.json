@@ -1,5 +1,5 @@
 {
-  "title": "Profil",
+  "title": "Tashkilot profili",
   "subtitle": "Xaridorlar sizni UZCARD ilovasida va hamkor banklarda shunday ko‘radi",
   "toast": {
     "saved": "Saqlandi. Ilovada 15 daqiqa ichida yangilanadi"
@@ -42,6 +42,18 @@
     "kind": {
       "INN": "Tashkilot",
       "PINFL": "Yakka tartibdagi tadbirkor"
+    }
+  },
+  "conflict": {
+    "title": "Muddatli to‘lov cheklanadi",
+    "limited": {
+      "none": "Yangi faoliyat turida {{products}} uchun muddatli to‘lov mavjud emas.",
+      "short": "Yangi faoliyat turida {{products}} uchun muddatli to‘lov cheklangan."
+    },
+    "maxTerm": "{{product}}: {{term}} oydan uzun muddat yo‘q.",
+    "kept": {
+      "none": "Mavjud ulanishlar uzilmaydi, lekin yangi terminallar ulanmaydi.",
+      "short": "Mavjud ulanishlar uzilmaydi, lekin yangi uzun muddat ulanmaydi."
     }
   }
 }

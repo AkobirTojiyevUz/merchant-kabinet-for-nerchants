@@ -1,6 +1,7 @@
 import { tonesFor, type Brand } from '../tokens/brands';
 import {
   calloutsFor,
+  huesFor,
   neutralFor,
   radii,
   shadowsFor,
@@ -31,6 +32,8 @@ export function cssVariables(brand: Brand, mode: ThemeMode): string {
     vars[`--callout-${kind}-bg`] = bg;
     vars[`--callout-${kind}-border`] = border;
   }
+  for (const [hue, colors] of Object.entries(huesFor(mode)))
+    for (const [role, value] of Object.entries(colors)) vars[`--hue-${hue}-${role}`] = value;
   for (const [key, value] of Object.entries(radii)) vars[`--radius-${key}`] = `${value}px`;
   for (const [key, value] of Object.entries(shadowsFor(mode))) vars[`--shadow-${key}`] = value;
   for (const [key, value] of Object.entries(space)) vars[`--space-${key}`] = `${value}px`;

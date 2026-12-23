@@ -1,0 +1,10 @@
+/* darker and heavier than the text beside it */
+.fieldIcon {
+  margin-inline-end: 4px;
+  color: var(--brand-accent);
+  font-size: 18px;
+}
+
+.fieldIcon svg {
+  stroke-width: 34;
+}

@@ -10,6 +10,7 @@ import {
   StatDelta,
   StatGrid,
   tiyinToSum,
+  type Hue,
 } from '@uzcard/ui';
 import {
   Button,
@@ -155,9 +156,10 @@ export function SalesDashboard() {
 
   const money = (tiyin: number) => `${formatCompact(tiyinToSum(tiyin))} ${currency}`;
   const refunds = data.kpis.refundCount.value;
-  const kpis: { key: KpiKey; value: string; points?: boolean; note?: string }[] = [
+  const kpis: { key: KpiKey; hue: Hue; value: string; points?: boolean; note?: string }[] = [
     {
       key: 'turnover',
+      hue: 'green',
       value: money(data.kpis.turnover.value),
       note: refunds
         ? t('kpis.refundNote', {
@@ -167,9 +169,15 @@ export function SalesDashboard() {
           })
         : undefined,
     },
-    { key: 'count', value: formatNumber(data.kpis.count.value) },
-    { key: 'average', value: money(data.kpis.average.value) },
-    { key: 'qrShare', value: `${data.kpis.qrShare.value}%`, points: true, note: t('kpis.qrNote') },
+    { key: 'count', hue: 'blue', value: formatNumber(data.kpis.count.value) },
+    { key: 'average', hue: 'amber', value: money(data.kpis.average.value) },
+    {
+      key: 'qrShare',
+      hue: 'violet',
+      value: `${data.kpis.qrShare.value}%`,
+      points: true,
+      note: t('kpis.qrNote'),
+    },
   ];
   const topBranch = Math.max(...data.branches.map((b) => b.amount), 1);
   const showLegend = !product && data.series.some((p) => p.islamic > 0);
@@ -183,6 +191,7 @@ export function SalesDashboard() {
           <StatCard
             key={k.key}
             label={t(`kpis.${k.key}`)}
+            hue={k.hue}
             value={k.value}
             delta={<Delta metric={data.kpis[k.key]} points={k.points} />}
             hint={k.note}

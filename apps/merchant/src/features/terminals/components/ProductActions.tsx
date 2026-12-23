@@ -1,5 +1,6 @@
-import { Button, Flex } from 'antd';
+import { Button, Flex, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useCanConnectProduct } from '@/features/products/api';
 import { PRODUCTS, type ProductCode } from '@/shared/types/domain';
 import type { Terminal } from '@/shared/types/entities';
 import { useRetry, useTerminalRights } from '../hooks';
@@ -20,8 +21,9 @@ interface Props {
  * retry on error, connect when absent, disable when connected. A blocked terminal can only be disabled.
  */
 export function ProductActions({ terminal, product, onReview, size = 'small', onDone }: Props) {
-  const { t } = useTranslation('terminals');
+  const { t } = useTranslation(['terminals', 'products']);
   const rights = useTerminalRights();
+  const canConnectProduct = useCanConnectProduct();
   const state = productOf(terminal, product);
   const request = (action: ChangeRequest['action']) => onReview({ action, product, tids: [terminal.tid] });
 
@@ -31,6 +33,14 @@ export function ProductActions({ terminal, product, onReview, size = 'small', on
   if (!rights.change || isMccRejected(terminal)) return null;
   if (!state) {
     if (!canConnect(terminal, product)) return null;
+    if (!canConnectProduct(product))
+      return (
+        <Tooltip title={t('products:unavailable.category')}>
+          <Button size={size} disabled>
+            {t('drawer.connect')}
+          </Button>
+        </Tooltip>
+      );
     return (
       <Button size={size} onClick={() => request('connect')}>
         {t('drawer.connect')}

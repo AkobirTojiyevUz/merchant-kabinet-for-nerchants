@@ -49,14 +49,16 @@ export function ReviewModal({ request, onClose, onDone }: Props) {
   const conditions =
     request.product === 'bnpl'
       ? t('review.conditionsUzcard', {
-          pos: join(info?.posTerms ?? []),
+          pos: join(info?.posTerms ?? []) || '—',
           qr: join(info?.qrTerms ?? []),
           rate: preview.data?.ratePercent ?? info?.ratePercent ?? '',
         })
-      : t('review.conditionsIslamic', {
-          terms: join([info?.defaultTerm ?? 0, ...(request.terms ?? [])].filter(Boolean)),
-          default: info?.defaultTerm ?? '',
-        });
+      : info?.defaultTerm
+        ? t('review.conditionsIslamic', {
+            terms: join([info.defaultTerm, ...(request.terms ?? [])]),
+            default: info.defaultTerm,
+          })
+        : t('conditionsShort', { terms: join(request.terms ?? info?.terms ?? []) });
 
   const submit = () =>
     change.mutate(
@@ -106,7 +108,7 @@ export function ReviewModal({ request, onClose, onDone }: Props) {
             showHeader={false}
           />
 
-          {request.action === 'connect' && isInstallment(request.product) && (
+          {request.action === 'connect' && isInstallment(request.product) && eligible.length > 0 && (
             <Descriptions
               size="small"
               column={1}

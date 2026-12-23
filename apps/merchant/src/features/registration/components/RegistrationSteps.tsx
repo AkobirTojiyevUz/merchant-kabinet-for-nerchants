@@ -1,6 +1,7 @@
 import { PHONE_QUERY, useMediaQuery } from '@uzcard/ui';
 import { Steps } from 'antd';
 import { useTranslation } from 'react-i18next';
+import styles from '../registration.module.css';
 
 const STEPS = ['sign', 'data', 'done'] as const;
 
@@ -15,7 +16,7 @@ export function RegistrationSteps({ current }: { current: 0 | 1 | 2 }) {
       size="small"
       current={current}
       responsive={false}
-      style={{ width: '100%', maxWidth: 520, marginInline: 'auto' }}
+      className={styles.steps}
       items={STEPS.map((key) => ({ title: t(`steps.${key}`) }))}
     />
   );

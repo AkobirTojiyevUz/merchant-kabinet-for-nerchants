@@ -4,6 +4,7 @@ import {
   SafetyCertificateOutlined,
   ShopOutlined,
 } from '@ant-design/icons';
+import { hueStyle } from '@uzcard/ui';
 import { Button, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -12,9 +13,9 @@ import { Showcase } from '../components/Showcase';
 import styles from '../registration.module.css';
 
 const BENEFITS = [
-  { key: 'eds', icon: <SafetyCertificateOutlined /> },
-  { key: 'terminals', icon: <ShopOutlined /> },
-  { key: 'app', icon: <EnvironmentOutlined /> },
+  { key: 'eds', icon: <SafetyCertificateOutlined />, hue: 'violet' },
+  { key: 'terminals', icon: <ShopOutlined />, hue: 'teal' },
+  { key: 'app', icon: <EnvironmentOutlined />, hue: 'rose' },
 ] as const;
 
 export function LandingPage() {
@@ -41,9 +42,9 @@ export function LandingPage() {
           </Button>
         </Flex>
         <div className={styles.benefits}>
-          {BENEFITS.map(({ key, icon }) => (
+          {BENEFITS.map(({ key, icon, hue }) => (
             <Flex key={key} gap={12} align="flex-start">
-              <span className={styles.benefitIcon} aria-hidden>
+              <span className={styles.benefitIcon} style={hueStyle(hue)} aria-hidden>
                 {icon}
               </span>
               <div>

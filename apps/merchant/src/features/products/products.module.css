@@ -25,26 +25,26 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-lg);
-  font-size: 18px;
-  font-weight: 700;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  font-size: 20px;
+  font-weight: 800;
 }
 
 .bnpl {
-  background: var(--tone-info-bg);
-  color: var(--tone-info-fg);
+  background: var(--hue-violet-bg);
+  color: var(--hue-violet-fg);
 }
 
 .islamic {
-  background: var(--tone-success-bg);
-  color: var(--tone-success-fg);
+  background: var(--hue-green-bg);
+  color: var(--hue-green-fg);
 }
 
 .tezqr {
-  background: var(--tone-warning-bg);
-  color: var(--tone-warning-fg);
+  background: var(--hue-amber-bg);
+  color: var(--hue-amber-fg);
 }
 
 .facts {
@@ -162,23 +162,33 @@
   align-items: center;
   gap: 4px;
   padding: 14px 16px;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-alt);
+  background: var(--hue-violet-bg);
+  color: var(--hue-violet-fg);
   text-align: center;
 }
 
+/* three figures, three colours */
+.highlight:nth-child(2) {
+  background: var(--hue-green-bg);
+  color: var(--hue-green-fg);
+}
+
+.highlight:nth-child(3) {
+  background: var(--hue-blue-bg);
+  color: var(--hue-blue-fg);
+}
+
 .highlightValue {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.015em;
-  color: var(--color-text);
 }
 
 .highlightLabel {
   font-size: 13px;
-  color: var(--color-text-muted);
+  font-weight: 600;
 }
 
 @media (max-width: 1100px) {

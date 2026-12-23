@@ -11,7 +11,7 @@
       "description": "Kim kimni taklif qilgan, bloklagan yoki rolini o‘zgartirgan."
     },
     "owner": {
-      "title": "Egasini almashtirish",
+      "title": "Kabinet egasi",
       "description": "Kabinetni yangi rahbarga uning ERI kaliti bilan topshirish."
     }
   },
@@ -76,7 +76,7 @@
     "cloneName": "{{name}} (o‘ziniki)"
   },
   "permission": {
-    "profile": "Profil: kontaktlar, savdo nomi, logotip",
+    "profile": "Tashkilot profili: kontaktlar, savdo nomi, logotip",
     "branches": "Filiallar va terminallarni biriktirish",
     "termView": "Terminallar va holatlarni ko‘rish",
     "termManage": "Terminallarni tanlash va ulanishni qayta urinish",

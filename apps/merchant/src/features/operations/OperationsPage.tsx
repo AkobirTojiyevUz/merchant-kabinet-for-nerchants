@@ -212,23 +212,31 @@ export function OperationsPage() {
         <StatGrid>
           <StatCard
             icon={<UnorderedListOutlined />}
+            hue="blue"
             label={t('stats.operations')}
             value={formatNumber(data.total)}
             hint={t('stats.operationsHint', { date: asOf })}
           />
           <StatCard
             icon={<RiseOutlined />}
+            hue="green"
             label={t('stats.turnover')}
             value={sum(data.totals.amount)}
             hint={t('stats.salesHint', { count: data.totals.count })}
           />
           <StatCard
             icon={<RollbackOutlined />}
+            hue="rose"
             label={t('stats.refunds')}
             value={sum(data.totals.refundAmount)}
             hint={t('stats.refundsHint', { count: data.totals.refundCount })}
           />
-          <StatCard icon={<WalletOutlined />} label={t('stats.net')} value={sum(data.totals.netAmount)} />
+          <StatCard
+            icon={<WalletOutlined />}
+            hue="violet"
+            label={t('stats.net')}
+            value={sum(data.totals.netAmount)}
+          />
         </StatGrid>
       )}
 

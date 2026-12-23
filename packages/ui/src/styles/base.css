@@ -89,6 +89,15 @@ h4.ant-typography {
   font-weight: 700;
 }
 
+/* a card heading is a tinted strip, like the one of a figure card */
+.ant-card-bordered > .ant-card-head {
+  background: var(--brand-primary-soft);
+}
+
+.ant-card-bordered > .ant-card-head .ant-card-head-title {
+  color: var(--brand-ink);
+}
+
 /* a long card title wraps instead of ending in «…»; its actions drop below when they do not fit */
 .ant-card .ant-card-head-title {
   overflow: visible;
@@ -119,7 +128,7 @@ h4.ant-typography {
 /* Tables: column grid lines, a sentence-case semibold header that wraps between words, never inside one. */
 .ant-table-thead > tr > th.ant-table-cell {
   border-bottom-color: var(--color-border-header) !important;
-  color: var(--color-text-strong);
+  color: var(--brand-ink);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;

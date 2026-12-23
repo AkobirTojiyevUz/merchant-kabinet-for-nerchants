@@ -10,6 +10,7 @@ export interface ProductInfo {
   /** Terms the buyer picks when paying by QR in the UZCARD app. */
   qrTerms: InstallmentTerm[];
   /** 0 — no terms (TezQR). */
+  /** 0: none, or it is longer than this merchant's business allows. */
   defaultTerm: InstallmentTerm | 0;
   /** Maximum term per issuing bank (reference data). */
   issuerLimits: { bank: string; maxTerm: InstallmentTerm }[];
@@ -27,4 +28,10 @@ export interface ProductSummary {
   aggregate: ProductAggregate;
   offerVersion: string | null;
   offerSigned: boolean;
+  /** `false`: no new terminals can be connected, see `unavailableReason`; connected ones keep working. */
+  available?: boolean;
+  /** `category`: the merchant's business has no installments, or none short enough for the product. */
+  unavailableReason?: string | null;
+  /** Terms the merchant may connect and add, ascending; empty for TezQR and an unavailable product. */
+  availableTerms?: number[];
 }

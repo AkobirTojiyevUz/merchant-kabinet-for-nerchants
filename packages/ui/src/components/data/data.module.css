@@ -234,8 +234,14 @@
   padding: var(--space-md) var(--space-lg);
 }
 
+/* the same tinted strip as on a plain card */
 .panelHeadDivided {
   border-bottom: 1px solid var(--color-border);
+  background: var(--brand-primary-soft);
+}
+
+.panelHeadDivided .panelTitle {
+  color: var(--brand-ink);
 }
 
 .panelHeadText {
@@ -354,30 +360,49 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--space-xxs);
   min-width: 0;
-  padding: var(--space-md) var(--space-lg);
+  overflow: clip;
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
   text-align: center;
+
+  --stat-head-bg: var(--brand-tint);
+  --stat-head-fg: var(--brand-ink);
+  --stat-figure: var(--color-text);
+  --stat-accent: var(--brand-accent);
 }
 
-/* the icon stands above the label, so both stay on the card's axis when the label wraps */
+/* tinted heading: says what the card is before the figure is read */
 .statLabel {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-md);
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--color-border-card);
+  background: var(--stat-head-bg);
+  color: var(--stat-head-fg);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* the figure stays in the middle of whatever height the row gives the card */
+.statMain {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  gap: var(--space-xxs);
+  padding: var(--space-md) var(--space-lg);
 }
 
 .statValue {
-  color: var(--color-text);
+  color: var(--stat-figure);
   /* a billion with its currency fits one line; a number never breaks between its digits */
   font-size: clamp(16px, 10.5cqi, 28px);
   font-weight: 700;
@@ -398,8 +423,11 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  color: var(--color-text-subtle);
-  font-size: 16px;
+  font-size: 20px;
+}
+
+.statIcon svg {
+  stroke-width: 28;
 }
 
 .statLabelText {
@@ -407,21 +435,72 @@
   text-wrap: balance;
 }
 
-.statArrow {
-  position: absolute;
-  inset-block-start: var(--space-lg);
-  inset-inline-end: var(--space-md);
-  color: var(--color-text-subtle);
-  font-size: 12px;
-  transition: color 0.12s;
+.stat_hue {
+  --stat-head-bg: var(--hue-bg);
+  --stat-head-fg: var(--hue-fg);
+  --stat-accent: var(--hue-icon);
+}
+
+.stat_warning {
+  --stat-head-bg: var(--tone-warning-bg);
+  --stat-head-fg: var(--tone-warning-fg);
+  --stat-figure: var(--tone-warning-fg);
+  --stat-accent: var(--tone-warning-fg);
 }
 
 .stat_danger {
-  color: var(--color-danger-text);
+  --stat-head-bg: var(--tone-danger-bg);
+  --stat-head-fg: var(--tone-danger-fg);
+  --stat-figure: var(--color-danger-text);
+  --stat-accent: var(--tone-danger-fg);
 }
 
 .stat_success {
-  color: var(--color-success);
+  --stat-head-bg: var(--tone-success-bg);
+  --stat-head-fg: var(--tone-success-fg);
+  --stat-figure: var(--color-success);
+  --stat-accent: var(--tone-success-fg);
+}
+
+/* ---------- GoArrow ---------- */
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--go-border, var(--color-border-button));
+  border-radius: var(--radius-sm);
+  background: var(--go-bg, var(--color-surface));
+  color: var(--go-fg, var(--brand-ink));
+  font-size: 12px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.goGlyph {
+  animation: go-nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes go-nudge {
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goGlyph {
+    animation: none;
+  }
 }
 
 .statBody {
@@ -435,20 +514,33 @@
 
 .statClickable {
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  --go-fg: var(--stat-head-fg);
 }
 
-/* room for the arrow in the corner, equal on both sides so the label stays centred */
+/* room for the arrow, equal on both sides so the label stays centred */
 .statClickable .statLabel {
-  padding-inline: var(--space-md);
+  padding-inline: 52px;
+}
+
+.statClickable .go {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: var(--space-sm);
 }
 
 .statClickable:hover {
-  border-color: var(--brand-accent);
-}
+  border-color: var(--stat-accent);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 1px var(--stat-accent);
 
-.statClickable:hover .statArrow {
-  color: var(--brand-accent);
+  --go-border: var(--stat-accent);
+  --go-bg: var(--stat-accent);
+  --go-fg: var(--color-surface);
 }
 
 .statClickable:focus-visible {
@@ -517,8 +609,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .statGrid:not(.statGridWide) .stat {
+  .statGrid:not(.statGridWide) .statMain {
     padding: var(--space-sm);
+  }
+
+  .statGrid:not(.statGridWide) .statLabel {
+    min-height: 40px;
+    padding-inline: var(--space-xs);
+  }
+
+  /* two cards in a row leave no room in the heading for the arrow: it goes down to the figure */
+  .statGrid:not(.statGridWide) .go {
+    inset-block: auto var(--space-sm);
+    inset-inline-end: var(--space-xs);
+    width: 26px;
+    height: 26px;
   }
 
   /* two cards in a row leave no room for the icon next to the label */

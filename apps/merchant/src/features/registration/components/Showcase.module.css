@@ -10,7 +10,7 @@
 .title {
   margin: 0;
   font-size: clamp(20px, 2.2vw, 28px);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -36,13 +36,21 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 22px;
-  font-size: 20px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--hue-bg);
+  color: var(--hue-fg);
+  font-size: 22px;
+}
+
+.icon svg {
+  stroke-width: 34;
 }
 
 .name {
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .text {

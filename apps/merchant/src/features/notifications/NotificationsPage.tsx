@@ -23,6 +23,7 @@ import {
   notificationsApi,
   type NotificationFilter,
 } from './api';
+import { notificationPath } from './links';
 import styles from './Notifications.module.css';
 import { notificationTone, useNotificationText } from './useNotificationText';
 
@@ -92,7 +93,8 @@ export function NotificationsPage() {
 
   const open = (n: MerchantNotification, follow: boolean) => {
     if (!n.read) markRead.mutate(n.id);
-    if (follow && n.link) void navigate(n.link);
+    const path = notificationPath(n);
+    if (follow && path) void navigate(path);
   };
 
   const counts = query.data?.counts;

@@ -3,13 +3,17 @@ import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { hueStyle, SectionMark } from '../lib/hue';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { PHONE_QUERY, SIDER_WIDTH } from '../theme/createTheme';
+import type { Hue } from '../tokens/semantic';
 import styles from './AppShell.module.css';
 
 export interface NavItem {
   path: string;
   icon: ReactNode;
+  /** Colour of the section: its menu icon and the mark by its page title. */
+  hue?: Hue;
   label: ReactNode;
   badge?: number;
   /** What the badge counts, shown on hover (e.g. «needs an action», not «unread»). */
@@ -63,6 +67,7 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
     const toItem = (item: NavItem) => ({
       key: item.path,
       icon: item.icon,
+      style: item.hue && hueStyle(item.hue),
       label: (
         <span className={styles.itemLabel}>
           <span>{item.label}</span>
@@ -137,6 +142,7 @@ function BottomNav({
           to={tab.path}
           className={styles.bottomTab}
           aria-current={tab.path === active ? 'page' : undefined}
+          style={tab.hue && hueStyle(tab.hue)}
         >
           <Badge dot={!!tab.badge} title={tab.badgeTitle} offset={DOT_OFFSET}>
             <span className={styles.bottomIcon}>{tab.icon}</span>
@@ -200,6 +206,11 @@ export function AppShell({
   const { pathname } = useLocation();
   const bottomNav = phone && !!phoneTabs?.length;
   const tabPaths = new Set(phoneTabs?.map((tab) => tab.path));
+  const active = activePath(nav, pathname);
+  const mark = useMemo(() => {
+    const item = nav.flatMap((g) => g.items).find((i) => i.path === active);
+    return item?.hue ? { icon: item.icon, hue: item.hue } : null;
+  }, [nav, active]);
 
   const sider = (onNavigate?: () => void) => (
     <div className={styles.siderInner}>
@@ -246,14 +257,14 @@ export function AppShell({
         </Layout.Header>
         <Layout.Content>
           {banner && <div className={styles.banner}>{banner}</div>}
-          {children}
+          <SectionMark value={mark}>{children}</SectionMark>
         </Layout.Content>
       </Layout>
 
       {bottomNav && (
         <BottomNav
           tabs={phoneTabs}
-          active={activePath(nav, pathname)}
+          active={active}
           menuBadge={nav.some((g) => g.items.some((i) => !!i.badge && !tabPaths.has(i.path)))}
           onMenu={() => setDrawerOpen(true)}
         />

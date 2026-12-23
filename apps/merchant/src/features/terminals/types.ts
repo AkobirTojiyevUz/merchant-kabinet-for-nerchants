@@ -53,7 +53,12 @@ export interface TerminalDetails {
 
 export type ChangeAction = 'connect' | 'disable';
 
-export type SkipReason = 'mcc' | 'already' | 'uzcard_error' | 'not_connected';
+/**
+ * `category`: the business has no installments, or none short enough;
+ * `terminal_suspended`: Uzcard stopped the terminal.
+ */
+export type SkipReason =
+  'mcc' | 'already' | 'uzcard_error' | 'not_connected' | 'category' | 'terminal_suspended';
 
 export interface PreviewRow {
   tid: string;

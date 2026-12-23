@@ -71,8 +71,10 @@ function ProductCard({ code }: { code: ProductCode }) {
   const { t } = useTranslation(['products', 'common']);
   const navigate = useNavigate();
   const facts = useFacts();
-  const { summary, aggregate, totals, loading } = useProductData(code);
+  const { summary, aggregate, totals, unavailable, loading } = useProductData(code);
   const connected = isConnected(code, summary, totals);
+  // nothing to open and nothing to connect
+  const closed = unavailable && !totals.connected;
 
   return (
     <Card className={styles.card}>
@@ -96,14 +98,14 @@ function ProductCard({ code }: { code: ProductCode }) {
               </div>
             ))}
           </div>
-          <Button
-            type="primary"
-            block
-            className={styles.cardAction}
-            onClick={() => void navigate(productSlug(code))}
-          >
-            {connected ? t('open') : t('connect')}
-          </Button>
+          <Flex vertical gap={12} className={styles.cardAction}>
+            {summary?.unavailableReason === 'category' && (
+              <Typography.Text type="warning">{t('unavailable.category')}</Typography.Text>
+            )}
+            <Button type="primary" block disabled={closed} onClick={() => void navigate(productSlug(code))}>
+              {connected && !closed ? t('open') : t('connect')}
+            </Button>
+          </Flex>
         </Flex>
       )}
     </Card>

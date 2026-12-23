@@ -14,7 +14,12 @@ type T = TFunction<'home'>;
 const LOGO_STATES = ['none', 'review', 'ok', 'rejected'] as const;
 
 interface StepConfig {
-  cta?: { section: SectionKey; label: (t: T) => string };
+  cta?: {
+    section: SectionKey;
+    label: (t: T) => string;
+    /** Opens the list on what is left to do. */
+    filter?: (params: ChecklistItem['params']) => Record<string, string> | undefined;
+  };
   sub: (t: T, item: ChecklistItem) => string;
 }
 
@@ -26,7 +31,11 @@ const STEPS: Record<ChecklistStep, StepConfig> = {
       done && params.date ? formatDate(params.date) : t('checklist.offers.pending'),
   },
   terminals: {
-    cta: { section: 'terminals', label: (t) => t('checklist.open') },
+    cta: {
+      section: 'terminals',
+      label: (t) => t('checklist.open'),
+      filter: ({ error }) => (Number(error) ? { status: 'error' } : undefined),
+    },
     sub: (t, { params }) =>
       [
         t('checklist.terminals.sub', { active: params.active, total: params.total }),
@@ -36,7 +45,12 @@ const STEPS: Record<ChecklistStep, StepConfig> = {
         .join(' · '),
   },
   branches: {
-    cta: { section: 'branches', label: (t) => t('checklist.check') },
+    cta: {
+      section: 'branches',
+      label: (t) => t('checklist.check'),
+      filter: ({ visible, total }) =>
+        Number(visible) < Number(total) ? { filter: 'unpublished' } : undefined,
+    },
     sub: (t, { params }) => t('checklist.branches.sub', { visible: params.visible, total: params.total }),
   },
   firstSale: {
@@ -92,7 +106,12 @@ export function LaunchChecklist({ items }: { items: ChecklistItem[] }) {
                 <Caption>{step.sub(t, item)}</Caption>
               </Flex>
               {step.cta && !item.done && access.isOwner && (
-                <Button size="small" onClick={() => void navigate(cabinetPath(step.cta!.section))}>
+                <Button
+                  size="small"
+                  onClick={() =>
+                    void navigate(cabinetPath(step.cta!.section, step.cta!.filter?.(item.params)))
+                  }
+                >
                   {step.cta.label(t)}
                 </Button>
               )}

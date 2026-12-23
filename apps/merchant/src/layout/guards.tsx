@@ -2,7 +2,7 @@ import { LockOutlined } from '@ant-design/icons';
 import { Button, Flex, Result, Spin } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
-import { cabinetPath, SECTIONS, type Section } from '@/app/sections';
+import { canOpen, SECTIONS, type Section } from '@/app/sections';
 import { useSession } from '@/shared/session/useSession';
 
 export function FullScreenSpinner() {
@@ -39,11 +39,8 @@ function NoAccess() {
           : t('noAccess.other')
       }
       extra={
-        <Button
-          type="primary"
-          onClick={() => void navigate(access.scoped ? cabinetPath('operations') : cabinetPath('home'))}
-        >
-          {access.scoped ? t('noAccess.toOperations') : t('noAccess.toHome')}
+        <Button type="primary" onClick={() => void navigate('/cabinet')}>
+          {access.scoped && canOpen('operations', access) ? t('noAccess.toOperations') : t('noAccess.toHome')}
         </Button>
       }
     />

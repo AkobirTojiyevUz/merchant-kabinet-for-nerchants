@@ -3,10 +3,12 @@ export {
   neutralFor,
   baseTonesFor,
   calloutsFor,
+  huesFor,
   radii,
   shadowsFor,
   space,
   typography,
+  type Hue,
   type Neutral,
   type ThemeMode,
   type Tone,
@@ -27,6 +29,7 @@ export {
 } from './i18n/languages';
 export { createI18n, uiResources } from './i18n/createI18n';
 export { useLocalizedName } from './i18n/useLocalizedName';
+export { hueStyle } from './lib/hue';
 
 export {
   accessTokenOf,
@@ -71,6 +74,7 @@ export { AppShell, BrandMark, type NavGroup, type NavItem } from './components/A
 export { DataTable } from './components/data/DataTable';
 export { EmptyState } from './components/data/EmptyState';
 export { FilterBar } from './components/data/FilterBar';
+export { GoArrow, goArrowMotion } from './components/data/GoArrow';
 export { KeyValue, Panel, StatCard, StatDelta, StatGrid } from './components/data/Panel';
 export { Caption, CellText } from './components/data/Text';
 export { ViewTabs, type ViewTab } from './components/data/ViewTabs';

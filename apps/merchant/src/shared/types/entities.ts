@@ -13,13 +13,17 @@ export type TerminalReason =
   | 'processing_rejected'
   | 'approval_rejected'
   | 'mcc_not_allowed'
+  /** The whole organisation is blocked. */
   | 'merchant_blocked'
+  /** This terminal was stopped by Uzcard. */
+  | 'terminal_suspended'
   | 'offer_expired';
 
 export interface IslamicCondition {
   term: InstallmentTerm;
   source: 'default' | 'merchant';
-  status: 'pending' | 'active';
+  /** `suspended`: the product itself is, the term comes back with it. */
+  status: 'pending' | 'active' | 'suspended';
 }
 
 export interface Terminal {
