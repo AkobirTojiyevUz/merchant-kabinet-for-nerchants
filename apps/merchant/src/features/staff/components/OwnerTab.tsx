@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { feedback, formatDate, formatInn } from '@uzcard/ui';
-import { Alert, Button, Card, Col, Flex, Radio, Row, Select, Typography } from 'antd';
+import { feedback, formatInn } from '@uzcard/ui';
+import { Alert, Button, Card, Col, Flex, Row, Select, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { CertificatePicker } from '@/shared/eds/CertificatePicker';
 import { eds } from '@/shared/eds/client';
 import { useSignedAction } from '@/shared/eds/useSignedAction';
 import { sessionKeys, useMerchantId, useSession } from '@/shared/session/useSession';
@@ -75,27 +76,17 @@ function OwnerChange() {
                 {t('owner.keyHint', { inn: formatInn(inn) })}
               </Typography.Paragraph>
               {certs.isError && <Alert type="warning" showIcon title={t('owner.noEimzo')} />}
-              <Radio.Group
+              <CertificatePicker
+                certificates={usable}
                 value={certificateId}
-                onChange={(e) => setCertificateId(e.target.value as string)}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-              >
-                {usable.map((c) => (
-                  <Radio key={c.id} value={c.id}>
-                    <Flex gap={8} wrap align="center">
-                      <span>{c.holder}</span>
-                      <span className="muted">
-                        {[c.orgName, c.inn && formatInn(c.inn), formatDate(c.validTo)]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                      <Pill tone={c.inn === inn ? 'success' : 'danger'}>
-                        {t(c.inn === inn ? 'owner.innMatch' : 'owner.innOther')}
-                      </Pill>
-                    </Flex>
-                  </Radio>
-                ))}
-              </Radio.Group>
+                onChange={setCertificateId}
+                label={t('owner.keyTitle')}
+                mark={(c) => (
+                  <Pill tone={c.inn === inn ? 'success' : 'danger'}>
+                    {t(c.inn === inn ? 'owner.innMatch' : 'owner.innOther')}
+                  </Pill>
+                )}
+              />
             </div>
 
             {innMismatch && <Alert type="error" showIcon title={t('owner.innError')} />}

@@ -176,12 +176,9 @@
     "orgCaption": "Tashkilot · ERI sertifikatidan",
     "orgCaption_PINFL": "Yakka tartibdagi tadbirkor · ERI sertifikatidan",
     "verified": "Tekshirildi",
-    "formTitle": "Merchant va rahbar ma’lumotlari",
-    "formTitle_PINFL": "Merchant va tadbirkor ma’lumotlari",
     "formSubtitle": "Brend va toifani xaridorlar UZCARD ilovasida ko‘radi",
     "formSubtitleAgent": "Menejer to‘ldirgan — tekshiring, kerak bo‘lsa tuzating",
     "filled": "To‘ldirilgan",
-    "left": "Qoldi: {{list}}",
     "checking": "Tekshirilmoqda…",
     "name": {
       "label": "Kompaniya nomi",
@@ -203,7 +200,6 @@
     "phone_PINFL": "Tadbirkor telefoni",
     "getCode": "Kodni olish",
     "codeSent": "Kod {{phone}} raqamiga yuborildi",
-    "codeResent": "Kod qayta yuborildi",
     "resend": "Kod kelmadimi? Qayta yuborish",
     "phoneVerified": "Telefon tasdiqlandi",
     "email": "Merchant va rahbar e-maili",
@@ -216,7 +212,8 @@
       "rule": "Lotin harflari, raqamlar, nuqta yoki chiziqcha, 4–32 belgi",
       "taken": "«{{login}}» logini band — boshqasini tanlang",
       "free": "Login bo‘sh",
-      "check": "Login bo‘sh va to‘g‘ri to‘ldirilgan"
+      "check": "Login bo‘sh va to‘g‘ri to‘ldirilgan",
+      "empty": "Loginni kiriting"
     },
     "password": "Parol",
     "confirm": "Parolni tasdiqlash",
@@ -231,17 +228,30 @@
     },
     "category": {
       "label": "Faoliyat turi",
-      "suggested": "Protsessing ma’lumotlari bo‘yicha tanladik — tekshiring"
-    }
-  },
-  "missing": {
-    "name": "kompaniya nomi",
-    "name_PINFL": "tadbirkor nomi",
-    "brand": "brend",
-    "category": "faoliyat turi",
-    "phone": "telefon",
-    "email": "e-mail",
-    "credentials": "login va parol"
+      "suggested": "Protsessing ma’lumotlari bo‘yicha tanladik — tekshiring",
+      "empty": "Faoliyat turini tanlang"
+    },
+    "left_one": "{{count}} ta maydon qoldi",
+    "left_other": "{{count}} ta maydon qoldi",
+    "optional": "ixtiyoriy",
+    "section": {
+      "company": "Kompaniya",
+      "company_PINFL": "Tadbirkor",
+      "contacts": "Aloqa ma’lumotlari",
+      "contactsText": "Telefon SMS-kod bilan tasdiqlanadi",
+      "credentials": "Kabinetga kirish"
+    },
+    "phoneEmpty": "Telefon raqamini to‘liq kiriting",
+    "phoneHint": "Raqamga 6 xonali SMS-kod yuboramiz",
+    "codeNeeded": "«Kodni olish» tugmasini bosing va raqamni tasdiqlang",
+    "codeEnter": "SMS’dagi 6 xonali kodni kiriting",
+    "changePhone": "Raqamni o‘zgartirish",
+    "resendIn": "Qayta yuborish: {{seconds}} soniyadan keyin",
+    "emailEmpty": "E-mail manzilini kiriting",
+    "passwordEmpty": "Parolni kiriting",
+    "passwordWeak": "Parol pastdagi shartlarga mos emas",
+    "confirmEmpty": "Parolni takrorlang",
+    "confirmDiffers": "Parollar mos kelmadi"
   },
   "products": {
     "title": "Terminallar va mahsulotlar",
@@ -260,8 +270,8 @@
     "accept": "Platforma ofertasini o‘qib chiqdim va qabul qilaman"
   },
   "hint": {
-    "missing": "To‘ldiring: {{list}}",
-    "phone": "Telefonni SMS-kod bilan tasdiqlang",
+    "left_one": "Yana {{count}} ta maydonni to‘ldirish kerak",
+    "left_other": "Yana {{count}} ta maydonni to‘ldirish kerak",
     "offers": "Platforma ofertasini qabul qiling"
   },
   "submit": "Ro‘yxatdan o‘tish",
@@ -335,5 +345,22 @@
   "errors": {
     "agentLinkInvalid": "Menejer havolasi noto‘g‘ri",
     "sessionNotFound": "Ro‘yxatdan o‘tish topilmadi yoki havola eskirgan"
+  },
+  "panel": {
+    "title": "To‘ldirish holati",
+    "count": "{{done}} / {{total}}",
+    "empty": "qoldi",
+    "field": {
+      "name": "Kompaniya nomi",
+      "name_PINFL": "Tadbirkor nomi",
+      "brand": "Savdo nomi (brend)",
+      "category": "Faoliyat turi",
+      "phone": "Telefon",
+      "code": "SMS-kod bilan tasdiqlash",
+      "email": "E-mail",
+      "login": "Login",
+      "password": "Parol",
+      "confirm": "Parolni tasdiqlash"
+    }
   }
 }

@@ -2,6 +2,8 @@ import type { ISODate } from '@/shared/types/domain';
 
 export interface Certificate {
   id: string;
+  /** Serial number of the certificate, hexadecimal. */
+  serial: string | null;
   holder: string;
   /** Key of an organisation, or a personal one: a sole proprietor signs with it. */
   kind: 'director' | 'individual';
@@ -10,7 +12,7 @@ export interface Certificate {
   inn: string | null;
   /** Of the key's holder, in both kinds of keys. */
   pinfl: string | null;
-  pinflMasked: string | null;
+  validFrom: ISODate | null;
   validTo: ISODate;
   expired: boolean;
 }

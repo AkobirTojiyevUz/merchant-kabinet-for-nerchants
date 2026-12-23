@@ -1,14 +1,14 @@
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 import { feedback, initials } from '@uzcard/ui';
-import { Button, Divider, Flex, Form, Input, Typography, Upload } from 'antd';
+import { Button, Flex, Form, Input, Upload } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf, type TaxIdType } from '@/shared/taxId';
 import { CategorySelect } from '@/shared/categories/CategorySelect';
-import { EMAIL_PATTERN } from '../../lib/names';
+import type { Availability } from '../../lib/readiness';
+import type { FieldErrors } from '../../lib/useFieldErrors';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
-import { CredentialsFields, type LoginCheck } from './CredentialsFields';
 import { PhoneVerification } from './PhoneVerification';
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
@@ -16,30 +16,26 @@ const LOGO_MAX_MB = 2;
 
 type Feedback = { status?: 'error' | 'success' | 'validating'; help: ReactNode };
 
-interface Props {
-  session: RegistrationSession;
-  name: { available: boolean | undefined; checking: boolean };
-  login: LoginCheck;
-  phoneVerified: boolean;
-  onPhoneVerified: () => void;
-  logo: File | undefined;
-  onLogo: (file: File | undefined) => void;
-}
-
-function useNameFeedback(value: string, check: Props['name'], context: TaxIdType): Feedback {
+function useNameFeedback(value: string, check: Availability, error: string | undefined): Feedback {
   const { t } = useTranslation('registration');
   const name = value.trim();
-  if (!name) return { help: t('data.name.empty', { context }) };
+  if (!name) return { status: error ? 'error' : undefined, help: error };
   if (name.length < 2) return { status: 'error', help: t('data.name.short') };
   if (check.checking) return { status: 'validating', help: t('data.checking') };
   if (check.available === false) return { status: 'error', help: t('data.name.taken', { name }) };
+  if (check.available === undefined) return { help: undefined };
   return { status: 'success', help: t('data.name.free') };
 }
 
 /** The brand starts as the company name; the hint nudges to change it only when buyers know another name. */
-function useBrandFeedback(brand: string, name: string, context: TaxIdType): Feedback {
+function useBrandFeedback(
+  brand: string,
+  name: string,
+  context: TaxIdType,
+  error: string | undefined,
+): Feedback {
   const { t } = useTranslation('registration');
-  if (!brand.trim()) return { status: 'error', help: t('data.brand.empty') };
+  if (error) return { status: 'error', help: error };
   return { help: brand.trim() === name.trim() ? t('data.brand.same', { context }) : t('data.brand.own') };
 }
 
@@ -56,7 +52,12 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
 
   return (
     <Form.Item
-      label={t('data.logo.label')}
+      label={
+        <span>
+          {t('data.logo.label')} <span className="muted">({t('data.optional')})</span>
+        </span>
+      }
+      style={{ marginBottom: 0 }}
       extra={
         logo
           ? t('data.logo.uploaded', { file: logo.name })
@@ -97,34 +98,40 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
   );
 }
 
-/**
- * «Данные мерчанта и руководителя» — company name, brand, line of business,
- * phone with SMS, e-mail, login/password, logo.
- */
-export function MerchantFields({
-  session,
-  name,
-  login,
-  phoneVerified,
-  onPhoneVerified,
-  logo,
-  onLogo,
-}: Props) {
-  const { t } = useTranslation(['registration', 'ui']);
+interface CompanyProps {
+  session: RegistrationSession;
+  name: Availability;
+  errors: FieldErrors;
+  logo: File | undefined;
+  onLogo: (file: File | undefined) => void;
+}
+
+/** Company name, brand, line of business and the logo: what buyers will see. */
+export function CompanyFields({ session, name, errors, logo, onLogo }: CompanyProps) {
+  const { t } = useTranslation('registration');
   const form = Form.useFormInstance<RegistrationForm>();
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const context = taxIdTypeOf(session.taxIdType, session.inn);
-  const nameFeedback = useNameFeedback(values.name ?? '', name, context);
-  const brandFeedback = useBrandFeedback(values.brand ?? '', values.name ?? '', context);
+  const nameFeedback = useNameFeedback(values.name ?? '', name, errors.errorOf('name'));
+  const brandFeedback = useBrandFeedback(
+    values.brand ?? '',
+    values.name ?? '',
+    context,
+    errors.errorOf('brand'),
+  );
+  const categoryError = errors.errorOf('category');
 
   return (
     <>
       <Form.Item
         name="name"
         label={t('data.name.label', { context })}
+        required
         validateStatus={nameFeedback.status}
         help={nameFeedback.help}
-        hasFeedback={!!nameFeedback.status}
+        // always on: turning it on later would replace the input and drop the cursor
+        hasFeedback
+        data-field="name"
       >
         <Input
           maxLength={60}
@@ -139,13 +146,22 @@ export function MerchantFields({
       <Form.Item
         name="brand"
         label={t('data.brand.label')}
+        required
         validateStatus={brandFeedback.status}
         help={brandFeedback.help}
+        data-field="brand"
       >
         <Input maxLength={60} />
       </Form.Item>
 
-      <Form.Item name="category" label={t('data.category.label')}>
+      <Form.Item
+        name="category"
+        label={t('data.category.label')}
+        required
+        validateStatus={categoryError && 'error'}
+        help={categoryError}
+        data-field="category"
+      >
         <CategorySelect
           suggestedNote={
             values.category && values.category === session.prefill.category
@@ -155,29 +171,49 @@ export function MerchantFields({
         />
       </Form.Item>
 
+      <LogoField preparedLabel={session.prefill.logoLabel} value={logo} onChange={onLogo} />
+    </>
+  );
+}
+
+interface ContactProps {
+  session: RegistrationSession;
+  phoneVerified: boolean;
+  onPhoneVerified: () => void;
+  errors: FieldErrors;
+}
+
+/** Phone confirmed by SMS and the e-mail for documents. */
+export function ContactFields({ session, phoneVerified, onPhoneVerified, errors }: ContactProps) {
+  const { t } = useTranslation('registration');
+  const context = taxIdTypeOf(session.taxIdType, session.inn);
+  const emailError = errors.errorOf('email');
+
+  return (
+    <>
       <PhoneVerification
         sessionId={session.id}
         context={context}
         verified={phoneVerified}
         onVerified={onPhoneVerified}
+        errors={errors}
       />
-
       <Form.Item
         name="email"
         label={t('data.email', { context })}
-        extra={t('data.emailHint')}
-        rules={[{ pattern: EMAIL_PATTERN, message: t('ui:form.emailInvalid') }]}
-        validateTrigger="onBlur"
+        required
+        validateStatus={emailError && 'error'}
+        help={emailError ?? t('data.emailHint')}
+        style={{ marginBottom: 0 }}
+        data-field="email"
       >
-        <Input type="email" placeholder="name@company.uz" autoComplete="email" />
+        <Input
+          type="email"
+          placeholder="name@company.uz"
+          autoComplete="email"
+          onBlur={() => errors.leave('email')}
+        />
       </Form.Item>
-
-      <Divider style={{ margin: '8px 0 16px' }} />
-      <Typography.Paragraph type="secondary">{t('data.credentialsIntro', { context })}</Typography.Paragraph>
-
-      <CredentialsFields login={login} />
-
-      <LogoField preparedLabel={session.prefill.logoLabel} value={logo} onChange={onLogo} />
     </>
   );
 }

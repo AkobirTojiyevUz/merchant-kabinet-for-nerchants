@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { categoryQueries } from './api';
 
 interface Props {
+  /** Given by the form, so a click on the label opens the field. */
+  id?: string;
   /** Subcategory key, e.g. `electronics.mobile_phones`. */
   value?: string;
   onChange?: (key: string) => void;
@@ -17,7 +19,7 @@ interface Props {
  * Category → subcategory picker for forms. The merchant only chooses the business;
  * the MCC and what it means for acceptance and installments are shown, not typed.
  */
-export function CategorySelect({ value, onChange, disabled, suggestedNote }: Props) {
+export function CategorySelect({ id, value, onChange, disabled, suggestedNote }: Props) {
   const { t } = useTranslation('common');
   const localized = useLocalizedName();
   const hintOf = useCategoryHint();
@@ -41,6 +43,7 @@ export function CategorySelect({ value, onChange, disabled, suggestedNote }: Pro
   return (
     <Flex vertical gap={6}>
       <Cascader
+        id={id}
         value={found ? [found.group.key, found.subcategory.key] : undefined}
         options={options}
         onChange={(path) => {

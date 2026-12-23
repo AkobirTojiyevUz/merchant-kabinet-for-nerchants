@@ -1,0 +1,68 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--brand-accent);
+}
+
+.selected {
+  border-color: var(--brand-accent);
+  background: var(--brand-primary-soft);
+}
+
+.expired,
+.expired:hover {
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.expired dt,
+.expired dd {
+  opacity: 0.6;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  /* the radio group around it sets 0 */
+  font-size: 14px;
+}
+
+/* the name of the fact is dark and heavy, the fact itself is a step lighter */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  line-height: 1.5;
+}
+
+.line dt {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.line dd {
+  /* the value and its marks wrap one by one, so on a phone the number stays next to its name */
+  display: contents;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

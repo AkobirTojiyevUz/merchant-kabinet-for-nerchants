@@ -158,10 +158,9 @@
     "whatYouSign": "Nimani imzolaysiz",
     "key": "ERI kaliti",
     "kind": {
-      "director": "rahbar",
-      "individual": "jismoniy shaxs yoki YaTT"
+      "director": "Yuridik shaxs",
+      "individual": "Jismoniy shaxs / YaTT"
     },
-    "validTo": "{{date}} gacha",
     "passwordInEimzo": "Kalit parolini E-IMZO o‘z oynasida so‘raydi — sayt uni ko‘rmaydi. Keyingi imzolar parolsiz o‘tishi uchun u yerda «Запомнить на 6 час.» belgisini qo‘ying.",
     "sign": "Imzolash",
     "cancel": "Bekor qilish",
@@ -179,7 +178,15 @@
     "retry": "Qayta urinish",
     "noKey": "Tashkilot ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
     "noKey_PINFL": "Tadbirkorning ERI kaliti topilmadi. USB-kalitni ulang yoki sahifani kalit o‘rnatilgan kompyuterda oching.",
-    "onlyOwner": "Faqat egasi o‘z ERI kaliti bilan imzolaydi."
+    "onlyOwner": "Faqat egasi o‘z ERI kaliti bilan imzolaydi.",
+    "field": {
+      "serial": "Seriya raqami",
+      "inn": "STIR",
+      "pinfl": "JSHSHIR",
+      "org": "Tashkilot",
+      "holder": "F.I.SH.",
+      "validity": "Amal qilish muddati"
+    }
   },
   "categoryPicker": {
     "placeholder": "Kategoriya va subkategoriyani tanlang",

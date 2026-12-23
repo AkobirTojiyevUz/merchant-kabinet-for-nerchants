@@ -143,12 +143,13 @@ function toCertificate(entry: PfxEntry, index: number): Certificate | null {
   const validTo = certificateDate(f.VALIDTO);
   return {
     id: `pfx-${f.SERIALNUMBER ?? index}-${index}`,
+    serial: f.SERIALNUMBER ?? null,
     holder: (f.CN ?? '').toUpperCase(),
     kind: f.INN ? 'director' : 'individual',
     orgName: f.O ? f.O.toUpperCase() : null,
     inn: f.INN ?? null,
     pinfl: f.PINFL ?? null,
-    pinflMasked: f.PINFL ? `${f.PINFL.slice(0, 4)}*****` : null,
+    validFrom: certificateDate(f.VALIDFROM) || null,
     validTo,
     expired: !validTo || dayjs(validTo).endOf('day').isBefore(dayjs()),
   };

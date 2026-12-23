@@ -1,37 +1,18 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Caption, describeError, formatDate, formatInn } from '@uzcard/ui';
-import { Alert, Button, Flex, Modal, Radio, Spin, Typography } from 'antd';
+import { Caption, describeError } from '@uzcard/ui';
+import { Alert, Button, Flex, Modal, Spin, Typography } from 'antd';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf } from '@/shared/taxId';
-import { eds, EdsError, taxIdOfKey, type Certificate } from './client';
+import { CertificatePicker } from './CertificatePicker';
+import { eds, EdsError, taxIdOfKey } from './client';
 import { edsErrorKey, SignatureContext, type SignRequest, type SignResult } from './useSignature';
 
 interface Pending {
   request: SignRequest;
   resolve: (result: SignResult) => void;
   reject: (error: EdsError) => void;
-}
-
-function CertificateLabel({ cert }: { cert: Certificate }) {
-  const { t } = useTranslation('common');
-  return (
-    <Flex vertical>
-      <Typography.Text strong>{`${cert.holder} — ${t(`eds.kind.${cert.kind}`)}`}</Typography.Text>
-      <Caption>
-        {[
-          cert.orgName,
-          cert.inn
-            ? t('inn', { inn: formatInn(cert.inn) })
-            : cert.pinflMasked && t('inn', { context: 'PINFL', inn: cert.pinflMasked }),
-          t('eds.validTo', { date: formatDate(cert.validTo) }),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </Caption>
-    </Flex>
-  );
 }
 
 function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void }) {
@@ -132,23 +113,17 @@ function SignDialog({ pending, onDone }: { pending: Pending; onDone: () => void 
           )}
           {error && <Alert type="error" showIcon title={error} />}
 
-          {usable.length > 1 && (
-            <div>
+          {usable.length > 0 && (
+            <Flex vertical gap={8}>
               <Typography.Text type="secondary">{t('eds.key')}</Typography.Text>
-              <Radio.Group
+              <CertificatePicker
+                certificates={usable}
                 value={certificateId}
-                onChange={(e) => setPicked(e.target.value as string)}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}
-              >
-                {usable.map((c) => (
-                  <Radio key={c.id} value={c.id}>
-                    <CertificateLabel cert={c} />
-                  </Radio>
-                ))}
-              </Radio.Group>
-            </div>
+                onChange={setPicked}
+                label={t('eds.key')}
+              />
+            </Flex>
           )}
-          {usable.length === 1 && <CertificateLabel cert={usable[0]} />}
           {usable.length > 0 && (
             <Typography.Text type="secondary">{t('eds.passwordInEimzo')}</Typography.Text>
           )}

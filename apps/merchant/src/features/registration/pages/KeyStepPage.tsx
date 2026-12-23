@@ -1,15 +1,15 @@
 import { CopyOutlined, WarningFilled } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, Caption, describeError, feedback, formatDate, formatInn, Pill } from '@uzcard/ui';
-import { Alert, Button, Card, Flex, Radio, Skeleton, Typography } from 'antd';
+import { ApiError, describeError, feedback, Pill } from '@uzcard/ui';
+import { Alert, Button, Card, Flex, Skeleton, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { edsApi } from '@/shared/eds/api';
+import { CertificatePicker } from '@/shared/eds/CertificatePicker';
 import { eds, taxIdOfKey, type Certificate } from '@/shared/eds/client';
 import { edsErrorKey, isSignCancelled, useSignature } from '@/shared/eds/useSignature';
 import { taxIdTypeOf } from '@/shared/taxId';
-import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { registrationApi, registrationQueries } from '../api';
 import { AgentBanner } from '../components/AgentBanner';
 import { RegistrationSteps } from '../components/RegistrationSteps';
@@ -17,38 +17,11 @@ import { StepIntro } from '../components/StepIntro';
 import { TariffFacts } from '../components/TariffFacts';
 import { isValidAgentContext, useAgentContext } from '../lib/agentContext';
 import { ExistsStep } from '../steps/StatusSteps';
-import type { AgentContext, KeyTag } from '../types';
+import type { AgentContext } from '../types';
 import styles from '../registration.module.css';
 
 const NEEDS = ['key', 'contacts', 'requisites'] as const;
 const TROUBLES = ['noEimzo', 'blocked', 'noKey', 'expired'] as const;
-
-function CertificateOption({ cert, tag }: { cert: Certificate; tag: KeyTag | undefined }) {
-  const { t } = useTranslation(['registration', 'common']);
-  const subtitle = [
-    cert.orgName,
-    cert.inn
-      ? t('common:inn', { inn: formatInn(cert.inn) })
-      : cert.pinflMasked && t('common:inn', { context: 'PINFL', inn: cert.pinflMasked }),
-    t('common:eds.validTo', { date: formatDate(cert.validTo) }),
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
-  return (
-    <Flex justify="space-between" align="center" gap={12} wrap style={{ width: '100%' }}>
-      <Flex vertical>
-        <Typography.Text strong>{`${cert.holder} — ${t(`common:eds.kind.${cert.kind}`)}`}</Typography.Text>
-        <Caption>{subtitle}</Caption>
-      </Flex>
-      {tag && !cert.expired ? (
-        <Pill tone="info">{t(`key.tag.${tag}`)}</Pill>
-      ) : (
-        <StatusBadge group="certificate" value={cert.expired ? 'expired' : 'valid'} />
-      )}
-    </Flex>
-  );
-}
 
 type Organisation = { org: string; taxId: string };
 
@@ -118,23 +91,16 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
         <Typography.Text strong>{t('key.choose')}</Typography.Text>
         <Pill tone="success">{t('key.eimzoReady')}</Pill>
       </Flex>
-      <Radio.Group
+      <CertificatePicker
+        certificates={list}
         value={chosen?.id}
-        onChange={(e) => setSelected(e.target.value as string)}
-        style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-        aria-label={t('key.choose')}
-      >
-        {list.map((cert) => (
-          <label
-            key={cert.id}
-            className={`${styles.option} ${chosen?.id === cert.id ? styles.optionOn : ''}`}
-            style={{ opacity: cert.expired ? 0.55 : 1 }}
-          >
-            <Radio value={cert.id} disabled={cert.expired} />
-            <CertificateOption cert={cert} tag={tagOf(cert)} />
-          </label>
-        ))}
-      </Radio.Group>
+        onChange={setSelected}
+        label={t('key.choose')}
+        mark={(cert) => {
+          const tag = tagOf(cert);
+          return tag && !cert.expired && <Pill tone="info">{t(`key.tag.${tag}`)}</Pill>;
+        }}
+      />
 
       {!list.length && (
         <Alert

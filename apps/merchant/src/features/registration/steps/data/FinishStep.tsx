@@ -1,10 +1,12 @@
-import { Alert, Card, Form, Typography } from 'antd';
+import { Alert, Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf } from '@/shared/taxId';
+import { FormSection } from '../../components/FormSection';
 import { StepIntro } from '../../components/StepIntro';
 import { defaultLogin, LOGIN_PATTERN } from '../../lib/names';
-import { readiness } from '../../lib/readiness';
+import { CREDENTIAL_FIELDS, missingFields, type RequiredField } from '../../lib/readiness';
 import { useAvailability } from '../../lib/useAvailability';
+import { useFieldErrors } from '../../lib/useFieldErrors';
 import { useRegister, type Registered } from '../../lib/useRegister';
 import type { RegistrationForm, RegistrationSession } from '../../types';
 import styles from '../../registration.module.css';
@@ -27,12 +29,12 @@ export function FinishStep({ session, onRegistered }: Props) {
   const [form] = Form.useForm<RegistrationForm>();
   const values = Form.useWatch([], form) ?? ({} as Partial<RegistrationForm>);
   const login = useAvailability('login', values.login ?? '', LOGIN_PATTERN.test(values.login ?? ''));
-  const state = readiness(values, {
-    nameAvailable: undefined,
-    loginAvailable: login.available,
+  const missing = missingFields<RequiredField>([...CREDENTIAL_FIELDS, 'accepted'], values, {
+    name: { available: undefined, checking: false },
+    login,
     phoneVerified: true,
-    finishOnly: true,
   });
+  const { attempt, ...errors } = useFieldErrors(values, missing, context);
   const complete = useRegister(session, undefined);
   const approved = session.status === 'approved';
 
@@ -40,10 +42,11 @@ export function FinishStep({ session, onRegistered }: Props) {
     <Form<RegistrationForm>
       form={form}
       layout="vertical"
-      requiredMark={false}
+      className={styles.form}
+      noValidate
       initialValues={{ login: session.prefill.login || defaultLogin(session.head), accepted: false }}
       onFinish={() => {
-        if (state.blocker) return;
+        if (!attempt()) return;
         complete.mutate(form.getFieldsValue(true) as RegistrationForm, { onSuccess: onRegistered });
       }}
     >
@@ -60,17 +63,20 @@ export function FinishStep({ session, onRegistered }: Props) {
             badge={t(approved ? 'finish.approvedBadge' : 'finish.signedBadge')}
           />
 
-          <Card title={t('finish.credentialsTitle')}>
-            <Typography.Paragraph type="secondary">
-              {t('data.credentialsIntro', { context })}
-            </Typography.Paragraph>
-            <CredentialsFields login={login} />
-          </Card>
+          <FormSection
+            number={1}
+            title={t('finish.credentialsTitle')}
+            text={t('data.credentialsIntro', { context })}
+            left={missing.filter((f) => f !== 'accepted').length}
+          >
+            <CredentialsFields login={login} errors={errors} />
+          </FormSection>
         </div>
 
         <OffersPanel
-          blocker={state.blocker}
-          missing={state.missing}
+          fields={CREDENTIAL_FIELDS}
+          missing={missing}
+          errors={errors}
           context={context}
           submitting={complete.isPending}
         />

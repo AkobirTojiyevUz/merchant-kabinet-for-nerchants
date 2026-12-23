@@ -347,6 +347,181 @@
   color: var(--brand-accent);
 }
 
+/* a note under a field belongs to that field: close to it and clear of the next label */
+.form :global(.ant-form-item-explain),
+.form :global(.ant-form-item-extra) {
+  padding-top: 6px;
+  font-size: 13px;
+}
+
+.form :global(.ant-form-item-with-help) {
+  margin-bottom: 20px;
+}
+
+/* a numbered part of the form: number, title and what is left */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sectionNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionDone {
+  border-color: transparent;
+  background: var(--tone-success-bg);
+  color: var(--tone-success-fg);
+}
+
+.sectionTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.sectionTitle h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sectionTitle p {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.phoneRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+/* the SMS code stands in its own box, apart from the fields around it */
+.codeBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  text-align: center;
+}
+
+.inlineLink {
+  height: auto;
+  padding: 0;
+}
+
+@media (max-width: 560px) {
+  .sectionHead {
+    flex-wrap: wrap;
+  }
+
+  .sectionTitle {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .phoneRow {
+    flex-wrap: wrap;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* what is filled in and what is not */
+.fieldList {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fieldLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fieldLink:hover {
+  background: var(--color-surface-alt);
+}
+
+.fieldLink:focus-visible {
+  outline: 2px solid var(--brand-accent);
+}
+
+.fieldDot {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.fieldState {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.fieldWrong,
+.fieldWrong .fieldState {
+  color: var(--color-danger);
+}
+
+.panelPart {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.panelNote {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.offerError {
+  display: block;
+  margin-top: 4px;
+}
+
 /* Landing: «Всё для роста — в одном кабинете» */
 .showcase {
   padding: clamp(20px, 3vw, 36px);

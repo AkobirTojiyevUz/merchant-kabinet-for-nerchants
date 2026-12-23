@@ -1,6 +1,7 @@
 import { Button, Flex, Form, Input } from 'antd';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCooldown } from '@/shared/lib/useCooldown';
 
 const COOLDOWN_SECONDS = 60;
 const CODE_LENGTH = 6;
@@ -17,32 +18,26 @@ interface Props {
 export function OtpField({ onResend, autoFocus = true, autoSubmit = false }: Props) {
   const { t } = useTranslation(['auth', 'ui']);
   const form = Form.useFormInstance();
-  const [left, setLeft] = useState(COOLDOWN_SECONDS);
+  const { left, start } = useCooldown(COOLDOWN_SECONDS);
   const [sending, setSending] = useState(false);
-
-  useEffect(() => {
-    if (left <= 0) return;
-    const id = setTimeout(() => setLeft((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left]);
 
   const resend = async () => {
     setSending(true);
     try {
       await onResend();
-      setLeft(COOLDOWN_SECONDS);
+      start(COOLDOWN_SECONDS);
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <Flex vertical gap={4}>
+    <Flex vertical gap={10}>
       <Form.Item
         name="code"
         label={t('ui:form.otp')}
         rules={[{ pattern: /^\d{6}$/, required: true, message: t('ui:form.otpInvalid') }]}
-        style={{ marginBottom: 4 }}
+        style={{ marginBottom: 0 }}
       >
         <Input.OTP
           length={CODE_LENGTH}

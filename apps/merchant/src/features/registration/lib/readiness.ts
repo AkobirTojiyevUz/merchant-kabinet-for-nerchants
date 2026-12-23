@@ -2,46 +2,46 @@ import { checkPassword, isCompletePhone } from '@uzcard/ui';
 import type { RegistrationForm } from '../types';
 import { EMAIL_PATTERN, LOGIN_PATTERN } from './names';
 
-export type MissingField = 'name' | 'brand' | 'category' | 'phone' | 'email' | 'credentials';
-export type Blocker = 'missing' | 'phone' | 'offers';
+/** Required fields in the order they stand on the page; `code` is the SMS code of the phone. */
+export const COMPANY_FIELDS = ['name', 'brand', 'category'] as const;
+export const CONTACT_FIELDS = ['phone', 'code', 'email'] as const;
+export const CREDENTIAL_FIELDS = ['login', 'password', 'confirm'] as const;
 
-interface Checks {
-  nameAvailable: boolean | undefined;
-  loginAvailable: boolean | undefined;
-  phoneVerified: boolean;
-  /** A signed or approved application: only the login, the password and the offer are left. */
-  finishOnly?: boolean;
+export type FormField =
+  (typeof COMPANY_FIELDS)[number] | (typeof CONTACT_FIELDS)[number] | (typeof CREDENTIAL_FIELDS)[number];
+export type RequiredField = FormField | 'accepted';
+
+export interface Availability {
+  available: boolean | undefined;
+  checking: boolean;
 }
 
-/** What is still missing before «Зарегистрироваться» unlocks, in the order the hint reports it. */
-export function readiness(values: Partial<RegistrationForm>, checks: Checks) {
-  const needsForm = !checks.finishOnly;
-  const name = values.name?.trim() ?? '';
-  const credentials =
-    LOGIN_PATTERN.test(values.login ?? '') &&
-    checks.loginAvailable === true &&
-    checkPassword(values.password ?? '', values.confirm ?? '').valid;
+interface Checks {
+  name: Availability;
+  login: Availability;
+  phoneVerified: boolean;
+}
 
-  const missing: MissingField[] = needsForm
-    ? [
-        ...(name.length < 2 || checks.nameAvailable === false ? (['name'] as const) : []),
-        ...(values.brand?.trim() ? [] : (['brand'] as const)),
-        ...(values.category ? [] : (['category'] as const)),
-        ...(isCompletePhone(values.phone ?? '') ? [] : (['phone'] as const)),
-        ...(EMAIL_PATTERN.test(values.email ?? '') ? [] : (['email'] as const)),
-        ...(credentials ? [] : (['credentials'] as const)),
-      ]
-    : checks.finishOnly && !credentials
-      ? ['credentials']
-      : [];
+const free = ({ available, checking }: Availability) => !checking && available !== false;
 
-  const blocker: Blocker | null = missing.length
-    ? 'missing'
-    : needsForm && !checks.phoneVerified
-      ? 'phone'
-      : !values.accepted
-        ? 'offers'
-        : null;
-
-  return { missing, blocker, needsForm };
+/** Which of `fields` still stop the registration, in page order. */
+export function missingFields<F extends RequiredField>(
+  fields: readonly F[],
+  values: Partial<RegistrationForm>,
+  checks: Checks,
+): F[] {
+  const { results } = checkPassword(values.password ?? '', values.confirm ?? '');
+  const done: Record<RequiredField, boolean> = {
+    name: (values.name?.trim().length ?? 0) >= 2 && free(checks.name),
+    brand: !!values.brand?.trim(),
+    category: !!values.category,
+    phone: isCompletePhone(values.phone ?? ''),
+    code: checks.phoneVerified,
+    email: EMAIL_PATTERN.test(values.email?.trim() ?? ''),
+    login: LOGIN_PATTERN.test(values.login ?? '') && free(checks.login),
+    password: results.minLength && results.lettersDigits && results.uppercase,
+    confirm: results.match,
+    accepted: !!values.accepted,
+  };
+  return fields.filter((field) => !done[field]);
 }
