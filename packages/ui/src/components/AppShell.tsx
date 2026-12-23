@@ -1,4 +1,4 @@
-import { MenuOutlined } from '@ant-design/icons';
+import { DownOutlined, MenuOutlined } from '@ant-design/icons';
 import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +24,30 @@ export interface NavGroup {
   key: string;
   /** Small heading above the group; omit for the first, untitled group. */
   title?: ReactNode;
+  /** The heading folds the group; `closed` groups start folded. The user's own choice is remembered. */
+  fold?: 'open' | 'closed';
   items: NavItem[];
+}
+
+const FOLDED_KEY = 'ui.nav.folded';
+
+type Folded = Record<string, boolean>;
+
+function readFolded(): Folded {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '{}');
+    return value && typeof value === 'object' ? (value as Folded) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveFolded(value: Folded) {
+  try {
+    localStorage.setItem(FOLDED_KEY, JSON.stringify(value));
+  } catch {
+    // private mode: the choice lives until the page is closed
+  }
 }
 
 /** Logo and product name: in the sidebar, or in a public page header where a phone keeps only the logo. */
@@ -62,6 +85,16 @@ function activePath(groups: NavGroup[], pathname: string) {
 function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [folded, setFolded] = useState(readFolded);
+  const selected = activePath(groups, pathname);
+
+  // the group of the page just opened unfolds, so the current item is always in sight
+  const [opened, setOpened] = useState<string>();
+  if (selected !== opened) {
+    setOpened(selected);
+    const group = groups.find((g) => g.items.some((i) => i.path === selected));
+    if (group?.fold) setFolded((prev) => ({ ...prev, [group.key]: false }));
+  }
 
   const items = useMemo<MenuProps['items']>(() => {
     const toItem = (item: NavItem) => ({
@@ -77,22 +110,41 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
         </span>
       ),
     });
+    const toHeading = (group: NavGroup, closed: boolean) => {
+      const waiting = closed ? group.items.reduce((sum, item) => sum + (item.badge ?? 0), 0) : 0;
+      return (
+        <button
+          type="button"
+          className={styles.groupToggle}
+          aria-expanded={!closed}
+          onKeyDown={(e) => e.stopPropagation()}
+          onClick={() => {
+            const choice = { [group.key]: !closed };
+            setFolded({ ...folded, ...choice });
+            // only the choice itself: a group unfolded by opening its page is not one
+            saveFolded({ ...readFolded(), ...choice });
+          }}
+        >
+          <span>{group.title}</span>
+          {!!waiting && <Badge count={waiting} size="small" className={styles.counter} />}
+          <DownOutlined className={styles.groupArrow} />
+        </button>
+      );
+    };
     // the first group has no heading: its items sit at the top without an empty title line
-    return groups.flatMap<NonNullable<MenuProps['items']>[number]>((group) =>
-      group.title
-        ? [
-            {
-              type: 'group' as const,
-              key: group.key,
-              label: group.title,
-              children: group.items.map(toItem),
-            },
-          ]
-        : group.items.map(toItem),
-    );
-  }, [groups]);
-
-  const selected = activePath(groups, pathname);
+    return groups.flatMap<NonNullable<MenuProps['items']>[number]>((group) => {
+      if (!group.title) return group.items.map(toItem);
+      const closed = !!group.fold && (folded[group.key] ?? group.fold === 'closed');
+      return [
+        {
+          type: 'group' as const,
+          key: group.key,
+          label: group.fold ? toHeading(group, closed) : group.title,
+          children: closed ? [] : group.items.map(toItem),
+        },
+      ];
+    });
+  }, [groups, folded]);
 
   // a long menu scrolls: the current section is brought into sight when a page is opened by a link
   const root = useRef<HTMLDivElement>(null);
