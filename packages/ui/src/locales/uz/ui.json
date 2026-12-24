@@ -23,6 +23,9 @@
     "menu": "Menyu",
     "selectAll": "Barchasini tanlash",
     "openMenu": "Menyuni ochish",
+    "collapseMenu": "Menyuni qisqartirish",
+    "expandMenu": "Menyuni kengaytirish",
+    "contacts": "Qo‘llab-quvvatlash aloqasi",
     "more": "Amallar",
     "logout": "Chiqish"
   },

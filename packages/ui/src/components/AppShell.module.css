@@ -125,6 +125,65 @@
   }
 }
 
+/* narrowed menu: icons only */
+.collapsed .siderBrand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.collapsed .brandText {
+  display: none;
+}
+
+.collapsed .nav :global(.ant-menu) {
+  width: 100%;
+}
+
+.collapsed .nav {
+  scrollbar-width: none;
+}
+
+.collapsed .nav :global(.ant-menu-item) {
+  position: relative;
+  height: 40px;
+  /* percent of the menu, not of the item: less its 12px margin and half of the 20px icon */
+  padding: 0 calc(50% - 22px);
+}
+
+.collapsed .nav :global(.ant-menu-item .ant-menu-item-icon) {
+  font-size: 20px;
+}
+
+.collapsed .nav :global(.ant-menu-item-divider) {
+  margin: var(--space-xs) var(--space-md);
+}
+
+/* the counter does not fit: a dot says something waits there, the number is in the tooltip */
+.collapsed .nav .waiting::before {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-counter);
+  content: '';
+}
+
+.siderFooterIcon {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+}
+
+.toggle {
+  flex: none;
+  margin-inline-start: calc(-1 * var(--space-xs));
+  color: var(--color-text-muted);
+}
+
 .itemLabel {
   display: flex;
   align-items: center;

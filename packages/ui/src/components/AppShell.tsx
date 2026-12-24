@@ -1,11 +1,17 @@
-import { DownOutlined, MenuOutlined } from '@ant-design/icons';
-import { Badge, Button, Drawer, Grid, Layout, Menu, type MenuProps } from 'antd';
+import {
+  CustomerServiceOutlined,
+  DownOutlined,
+  MenuFoldOutlined,
+  MenuOutlined,
+  MenuUnfoldOutlined,
+} from '@ant-design/icons';
+import { Badge, Button, Drawer, Grid, Layout, Menu, Popover, Tooltip, type MenuProps } from 'antd';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { hueStyle, SectionMark } from '../lib/hue';
 import { useMediaQuery } from '../lib/useMediaQuery';
-import { PHONE_QUERY, SIDER_WIDTH } from '../theme/createTheme';
+import { PHONE_QUERY, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from '../theme/createTheme';
 import type { Hue } from '../tokens/semantic';
 import styles from './AppShell.module.css';
 
@@ -50,6 +56,28 @@ function saveFolded(value: Folded) {
   }
 }
 
+const COLLAPSED_KEY = 'ui.nav.collapsed';
+
+/** The menu narrowed to icons: the choice is remembered in this browser. */
+function useCollapsed() {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () => {
+    setCollapsed(!collapsed);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, collapsed ? '0' : '1');
+    } catch {
+      // private mode: the choice lives until the page is closed
+    }
+  };
+  return [collapsed, toggle] as const;
+}
+
 /** Logo and product name: in the sidebar, or in a public page header where a phone keeps only the logo. */
 export function BrandMark({
   title,
@@ -82,7 +110,16 @@ function activePath(groups: NavGroup[], pathname: string) {
     .sort((a, b) => b.length - a.length)[0];
 }
 
-function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () => void }) {
+function SideNav({
+  groups,
+  collapsed = false,
+  onNavigate,
+}: {
+  groups: NavGroup[];
+  /** Icons only, the name of a section in its tooltip. */
+  collapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [folded, setFolded] = useState(readFolded);
@@ -100,6 +137,7 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
     const toItem = (item: NavItem) => ({
       key: item.path,
       icon: item.icon,
+      className: item.badge ? styles.waiting : undefined,
       style: item.hue && hueStyle(item.hue),
       label: (
         <span className={styles.itemLabel}>
@@ -131,6 +169,12 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
         </button>
       );
     };
+    // icons have no headings to unfold a group with: every section is shown, a line parts the groups
+    if (collapsed)
+      return groups.flatMap<NonNullable<MenuProps['items']>[number]>((group, i) => [
+        ...(i ? [{ type: 'divider' as const, key: group.key }] : []),
+        ...group.items.map(toItem),
+      ]);
     // the first group has no heading: its items sit at the top without an empty title line
     return groups.flatMap<NonNullable<MenuProps['items']>[number]>((group) => {
       if (!group.title) return group.items.map(toItem);
@@ -144,18 +188,19 @@ function SideNav({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () =
         },
       ];
     });
-  }, [groups, folded]);
+  }, [groups, folded, collapsed]);
 
   // a long menu scrolls: the current section is brought into sight when a page is opened by a link
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     root.current?.querySelector('.ant-menu-item-selected')?.scrollIntoView({ block: 'nearest' });
-  }, [selected]);
+  }, [selected, collapsed]);
 
   return (
     <div ref={root}>
       <Menu
         mode="inline"
+        inlineCollapsed={collapsed}
         items={items}
         selectedKeys={selected ? [selected] : []}
         onClick={({ key }) => {
@@ -254,6 +299,7 @@ export function AppShell({
   const screens = Grid.useBreakpoint();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const compact = !screens.xl;
+  const [narrow, toggleNarrow] = useCollapsed();
   const phone = useMediaQuery(PHONE_QUERY);
   const { pathname } = useLocation();
   const bottomNav = phone && !!phoneTabs?.length;
@@ -264,22 +310,38 @@ export function AppShell({
     return item?.hue ? { icon: item.icon, hue: item.hue } : null;
   }, [nav, active]);
 
-  const sider = (onNavigate?: () => void) => (
-    <div className={styles.siderInner}>
+  const toggleText = t(narrow ? 'actions.expandMenu' : 'actions.collapseMenu');
+
+  const sider = (collapsed: boolean, onNavigate?: () => void) => (
+    <div className={collapsed ? `${styles.siderInner} ${styles.collapsed}` : styles.siderInner}>
       <div className={styles.siderBrand}>{brand}</div>
       <nav className={styles.nav}>
-        <SideNav groups={nav} onNavigate={onNavigate} />
+        <SideNav groups={nav} collapsed={collapsed} onNavigate={onNavigate} />
       </nav>
       {phone && phoneTools && <div className={styles.phoneTools}>{phoneTools}</div>}
-      {siderFooter && <div className={styles.siderFooter}>{siderFooter}</div>}
+      {siderFooter &&
+        (collapsed ? (
+          <div className={styles.siderFooterIcon}>
+            <Popover content={siderFooter} placement="rightBottom" trigger={['hover', 'click']}>
+              <Button type="text" icon={<CustomerServiceOutlined />} aria-label={t('actions.contacts')} />
+            </Popover>
+          </div>
+        ) : (
+          <div className={styles.siderFooter}>{siderFooter}</div>
+        ))}
     </div>
   );
 
   return (
     <Layout className={bottomNav ? `${styles.root} ${styles.withBottomNav}` : styles.root}>
       {!compact && (
-        <Layout.Sider width={SIDER_WIDTH} className={styles.sider}>
-          {sider()}
+        <Layout.Sider
+          width={SIDER_WIDTH}
+          collapsedWidth={SIDER_COLLAPSED_WIDTH}
+          collapsed={narrow}
+          className={styles.sider}
+        >
+          {sider(narrow)}
         </Layout.Sider>
       )}
 
@@ -291,11 +353,23 @@ export function AppShell({
         onClose={() => setDrawerOpen(false)}
         styles={{ body: { padding: 0 } }}
       >
-        {sider(() => setDrawerOpen(false))}
+        {sider(false, () => setDrawerOpen(false))}
       </Drawer>
 
       <Layout>
         <Layout.Header className={styles.header}>
+          {!compact && (
+            <Tooltip title={toggleText} placement="bottomLeft">
+              <Button
+                type="text"
+                className={styles.toggle}
+                icon={narrow ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+                aria-label={toggleText}
+                aria-expanded={!narrow}
+                onClick={toggleNarrow}
+              />
+            </Tooltip>
+          )}
           {compact && !bottomNav && (
             <Button
               type="text"

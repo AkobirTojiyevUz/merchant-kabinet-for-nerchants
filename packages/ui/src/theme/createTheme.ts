@@ -5,6 +5,8 @@ import { neutralFor, radii, shadowsFor, space, typography, type ThemeMode } from
 /** Height of the cabinet header: sticky table headers stop right under it. */
 export const HEADER_HEIGHT = 60;
 export const SIDER_WIDTH = 256;
+/** The menu narrowed to its icons. */
+export const SIDER_COLLAPSED_WIDTH = 72;
 /** Below this width the cabinet is used by thumb: see `touch` in `createTheme`. */
 export const PHONE_QUERY = '(max-width: 767px)';
 
