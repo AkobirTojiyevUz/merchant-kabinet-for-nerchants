@@ -109,7 +109,7 @@ sequenceDiagram
 
 Muhim: backend `pkcs7Info.documentBase64` ni o‘zi bergan matn bilan **bayt-bayt** solishtiradi (bitta probel, BOM yoki boshqa qator oxiri ham farq qiladi).
 
-Amallar va `params` (amal so‘rovidagi maydonlarning o‘zi): `offerSign {offerId}`, `productChange {action, product, tids, terms}`, `conditionChange {tid, product, op, term, newTerm}`, `terminalsConnect {tids, products, branchId}`, `ownerChange {previousOwner}` (yangi rahbar imzolaydi). Amal xato bilan tugasa — yangi hujjat olinib qayta imzolanadi. Frontda bularning hammasi bitta `useSignedAction` (`shared/eds/useSignedAction.ts`) orqali.
+Amallar va `params` (amal so‘rovidagi maydonlarning o‘zi): `offerSign {offerId}`, `productChange {action, product, tids, terms}`, `conditionChange {tid, product, op, term, newTerm}`, `terminalsConnect {tids, products, branchId}`, `ownerChange {previousOwner}` (yangi rahbar imzolaydi). Hujjat matni imzo oynasida o‘zgartirilmasdan ko‘rsatiladi. Rad etilgan amal (409, 422) hujjatni sarflamaydi: sababi tuzatilgach, o‘sha imzo va o‘sha `Idempotency-Key` bilan qayta yuboriladi (9 daqiqa ichida). Imzo, sertifikat yoki imzolovchi rad etilsa, yangi hujjat olinib qayta imzolanadi. Frontda bularning hammasi bitta `useSignedAction` (`shared/eds/useSignedAction.ts`) orqali.
 
 ## 5. Frontend tuzilishi
 

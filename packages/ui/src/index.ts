@@ -93,6 +93,7 @@ export { AuthPanel, PublicShell } from './components/PublicShell';
 export { QueryState } from './components/QueryState';
 export { ReasonModal } from './components/ReasonModal';
 export { RemoteImage } from './components/RemoteImage';
+export { applyFieldErrors } from './api/fieldErrors';
 export { RowActions, type RowAction, type RowActionTone } from './components/RowActions';
 export { initials, UserMenu } from './components/UserMenu';
 export { createStatusBadge, Pill, type StatusValue } from './components/StatusBadge';

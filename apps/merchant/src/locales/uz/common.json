@@ -184,7 +184,9 @@
       "org": "Tashkilot",
       "holder": "F.I.SH.",
       "validity": "Amal qilish muddati"
-    }
+    },
+    "document": "Imzolanadigan hujjat",
+    "documentRenewed": "Hujjat eskirgani uchun yangilandi va matni o‘zgardi. Uni o‘qib chiqib, qayta imzolang."
   },
   "categoryPicker": {
     "placeholder": "Kategoriya va subkategoriyani tanlang",

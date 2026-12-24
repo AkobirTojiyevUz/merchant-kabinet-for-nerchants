@@ -7,7 +7,7 @@
   "AUTH_CODE_INVALID": "Kod noto‘g‘ri. Qolgan urinishlar: {{attemptsLeft}}",
   "AUTH_CODE_EXPIRED": "Kod eskirgan yoki urinishlar tugagan. Yangi kod so‘rang.",
   "AUTH_PASSWORD_WEAK": "Parol juda oddiy: kamida 10 belgi, harflar, raqamlar va bosh harf kerak.",
-  "AUTH_EDS_REJECTED": "Imzo tekshiruvdan o‘tmadi. Kalit muddatini, kompyuterdagi sana va vaqtni tekshirib, qayta urinib ko‘ring.",
+  "AUTH_EDS_REJECTED": "Imzo tekshiruvdan o‘tmadi. Kompyuterdagi sana va vaqtni tekshirib, qayta urinib ko‘ring.",
   "AUTH_EDS_NOT_LINKED": "Bu ERI kaliti hech bir hisobga bog‘lanmagan. Onlayn ulaning yoki egasidan taklif so‘rang.",
   "AUTH_INVITE_NOT_FOUND": "Taklif topilmadi: havola noto‘g‘ri, taklif bekor qilingan yoki allaqachon qabul qilingan.",
   "AUTH_INVITE_EXPIRED": "Taklif muddati tugagan. Egasidan yangisini yuborishni so‘rang.",

@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { cabinetPath } from '@/app/sections';
+import { useCanSignOffer } from './useCanSignOffer';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
 import { isSignable, type OfferRecord } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
@@ -14,12 +15,13 @@ import { downloadFile } from '@/shared/api';
 import { useOfferSigning } from './useOfferSigning';
 
 function OfferDetails({ offer }: { offer: OfferRecord }) {
-  const { t } = useTranslation(['documents', 'common']);
+  const { t } = useTranslation(['documents', 'common', 'products']);
   const { access, membership } = useSession();
   const signing = useOfferSigning();
   const navigate = useNavigate();
   const list = cabinetPath('offers');
   const signable = isSignable(offer);
+  const canSignOffer = useCanSignOffer();
   const deadline = formatDate(offer.signDeadline);
   const deadlineLine =
     offer.state === 'signed'
@@ -100,7 +102,14 @@ function OfferDetails({ offer }: { offer: OfferRecord }) {
               ]}
             />
             {signable &&
-              (access.canSign ? (
+              (!canSignOffer(offer) ? (
+                <Alert
+                  type="warning"
+                  showIcon
+                  title={t('products:unavailable.category')}
+                  style={{ marginTop: 16 }}
+                />
+              ) : access.canSign ? (
                 <Flex vertical gap={8} style={{ marginTop: 16 }}>
                   <Typography.Text type="secondary">
                     {t('view.acceptNote', { version: offer.version })}

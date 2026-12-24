@@ -1,4 +1,4 @@
-import { isCompletePhone, PhoneInput, useAction } from '@uzcard/ui';
+import { applyFieldErrors, isCompletePhone, PhoneInput, useAction } from '@uzcard/ui';
 import { Form, Input, Modal, Typography } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,7 +39,13 @@ export function useCallbackModal() {
         layout="vertical"
         requiredMark={false}
         initialValues={{ phone: '+998 ' }}
-        onFinish={(v) => request.mutate(v, { onSuccess: () => setOpen(false) })}
+        onFinish={(v) =>
+          request.mutate(v, {
+            onSuccess: () => setOpen(false),
+            // the server names every wrong field at once
+            onError: (error) => applyFieldErrors(form, error),
+          })
+        }
       >
         <Form.Item
           name="storeName"

@@ -10,6 +10,7 @@ import { isSignable, type OfferRecord } from '@/shared/types/entities';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { documentQueries, documentUrls, type SignLogEntry } from './api';
 import { OfferView } from './OfferView';
+import { useCanSignOffer } from './useCanSignOffer';
 import { useOfferSigning } from './useOfferSigning';
 
 function PdfButton({ url, fileName }: { url: string; fileName: string }) {
@@ -30,6 +31,7 @@ function OffersTable() {
   const [, setParams] = useSearchParams();
   const offers = useQuery(documentQueries.offers(merchantId));
   const signing = useOfferSigning();
+  const canSignOffer = useCanSignOffer();
   const open = (o: OfferRecord) => setParams({ offer: o.id });
 
   const subtitle = (o: OfferRecord) => {
@@ -53,7 +55,7 @@ function OffersTable() {
 
   const actions = (o: OfferRecord) => (
     <Flex gap={8} justify="end" wrap onClick={stop}>
-      {access.canSign && isSignable(o) && (
+      {access.canSign && isSignable(o) && canSignOffer(o) && (
         <Button type="primary" size="small" loading={signing.pending} onClick={() => open(o)}>
           {t('viewAndSign')}
         </Button>

@@ -40,6 +40,14 @@
     "copied": "Nusxa olindi",
     "sentForApproval": "Ikkinchi xodimga tasdiqlash uchun yuborildi"
   },
+  "fieldError": {
+    "REQUIRED": "Majburiy maydon",
+    "TOO_SHORT": "Juda qisqa",
+    "TOO_LONG": "Juda uzun",
+    "INVALID_FORMAT": "Format noto‘g‘ri",
+    "OUT_OF_RANGE": "Ruxsat etilgan chegaradan tashqarida",
+    "INVALID": "Qiymat noto‘g‘ri"
+  },
   "form": {
     "required": "Majburiy maydon",
     "reason": "Sabab",

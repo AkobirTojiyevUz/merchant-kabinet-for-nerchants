@@ -1,0 +1,12 @@
+/* the document exactly as the server wrote it: line breaks kept, long lines wrapped */
+.document {
+  max-height: 260px;
+  margin: 0;
+  padding: var(--space-sm);
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

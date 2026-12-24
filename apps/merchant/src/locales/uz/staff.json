@@ -103,7 +103,7 @@
     "subtitle": "Egasi — ofertalar kimning ERI imzosi bilan imzolangan bo‘lsa, o‘sha. Uni faqat shu STIRga ega yangi rahbar almashtira oladi.",
     "current": "Hozirgi egasi:",
     "keyTitle": "Yangi rahbar o‘z ERI kalitini ulaydi",
-    "keyHint": "Kalit {{inn}} STIRga berilgan bo‘lishi kerak. Boshqa STIRli kalit qabul qilinmaydi.",
+    "keyHint": "Kalit {{inn}} STIRga berilgan bo‘lishi kerak. Boshqa STIRli kalit qabul qilinmaydi. Kalit egasi soliq reestrida tashkilot rahbari bo‘lishi shart.",
     "noEimzo": "E-IMZO topilmadi. E-IMZO’ni o‘rnating va sahifani yangilang.",
     "innMatch": "STIR mos",
     "innOther": "Boshqa STIR",

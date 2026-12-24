@@ -82,7 +82,7 @@ src/
 Qo‘shimcha:
 
 - `shared/session` — foydalanuvchi, yuridik shaxslar (bir foydalanuvchi bir nechta STIR’da turli rolda), tanlangan shaxs, ruxsatlar (`access.ts`). Har bir kabinet so‘rovi `/merchants/{id}/…` ko‘rinishida tanlangan shaxsga bog‘langan.
-- `shared/eds` — E-IMZO (ERI) imzosi. Haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket). Imzoli amallar `useSignedAction` orqali: server hujjat beradi (`POST /merchants/{id}/signing-documents`), E-IMZO uni o‘zgartirmasdan imzolaydi, so‘rovga `signingDocumentId` + `signature` qo‘shiladi; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
+- `shared/eds` — E-IMZO (ERI) imzosi. Haqiqiy E-IMZO adapteri (`eimzo/`, CAPIWS WebSocket). Imzoli amallar `useSignedAction` orqali: server hujjat beradi (`POST /merchants/{id}/signing-documents`), oyna uning matnini o‘zgartirmasdan ko‘rsatadi va E-IMZO shu matnni imzolaydi, so‘rovga `signingDocumentId` + `signature` qo‘shiladi; parolni sayt emas, E-IMZO o‘zi so‘raydi. To‘liq integratsiya, backend kontrakti va E-IMZO-SERVER sozlamasi: [docs/e-imzo.md](docs/e-imzo.md).
 
 ## Backend (MERCHANT-BFF)
 

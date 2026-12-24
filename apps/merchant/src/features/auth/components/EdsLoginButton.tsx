@@ -1,5 +1,5 @@
 import { SafetyCertificateOutlined } from '@ant-design/icons';
-import { describeError } from '@uzcard/ui';
+import { ApiError, describeError } from '@uzcard/ui';
 import { Button } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,8 +23,14 @@ export function EdsLoginButton({
   const { sign } = useSignature();
   const [busy, setBusy] = useState(false);
 
-  const describe = (error: unknown) =>
-    error instanceof EdsError ? t(`common:${edsErrorKey(error)}`) : describeError(error);
+  const describe = (error: unknown) => {
+    if (error instanceof EdsError) return t(`common:${edsErrorKey(error)}`);
+    const text = describeError(error);
+    // the status of E-IMZO-SERVER tells support why the key was refused
+    return error instanceof ApiError && error.is('AUTH_EDS_REJECTED') && error.params.status
+      ? `${text} (E-IMZO: ${error.params.status})`
+      : text;
+  };
 
   const signIn = async () => {
     setBusy(true);
