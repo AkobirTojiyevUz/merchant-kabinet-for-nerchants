@@ -1,4 +1,4 @@
-import { Checkbox, Flex, Input, Typography } from 'antd';
+import { Flex, Input, Switch, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { Hours, Weekday } from '@/shared/types/entities';
 import { DAY_OFF, isValidRange, normalizeRange, WEEKDAYS } from '../hours';
@@ -33,13 +33,19 @@ export function HoursField({ value, onChange, disabled }: Props) {
               onBlur={(e) => set(day, normalizeRange(e.target.value))}
               aria-label={t(`days.${day}`)}
             />
-            <Checkbox
-              checked={off}
-              disabled={disabled}
-              onChange={(e) => set(day, e.target.checked ? DAY_OFF : '')}
-            >
-              {t('form.dayOff')}
-            </Checkbox>
+            {/* the words follow the state: a constant «day off» label was read as the day being off */}
+            <Flex align="center" gap={8}>
+              <Switch
+                size="small"
+                checked={!off}
+                disabled={disabled}
+                onChange={(open) => set(day, open ? '' : DAY_OFF)}
+                aria-label={t('form.dayOpen', { day: t(`days.${day}`) })}
+              />
+              <Typography.Text type={off ? 'secondary' : undefined}>
+                {off ? t('form.dayOff') : hours[day] ? t('form.dayWorking') : t('form.dayUnset')}
+              </Typography.Text>
+            </Flex>
             {invalid && (
               <Typography.Text type="danger" style={{ fontSize: 12 }}>
                 {t('form.hoursFormat')}
