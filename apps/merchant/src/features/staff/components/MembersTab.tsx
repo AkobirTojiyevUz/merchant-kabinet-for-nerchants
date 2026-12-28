@@ -14,8 +14,9 @@ type RowAction = 'edit' | 'block' | 'resend' | 'unblock';
 
 const ACTIONS: Record<MemberStatus, RowAction[]> = {
   active: ['edit', 'block'],
-  invited: ['resend', 'edit'],
-  expired: ['resend', 'edit'],
+  // a block also withdraws the open invitation
+  invited: ['resend', 'edit', 'block'],
+  expired: ['resend', 'edit', 'block'],
   blocked: ['unblock'],
 };
 
@@ -104,8 +105,8 @@ export function MembersTab({
         <CellText strong primary={m.name} secondary={<span className="mono">{formatPhone(m.phone)}</span>} />
       ),
     },
-    { title: t('columns.role'), key: 'role', width: 220, render: (_, m) => role(m) },
-    { title: t('columns.scope'), key: 'scope', width: 220, render: (_, m) => scope(m) },
+    { title: t('columns.role'), key: 'role', width: 160, render: (_, m) => role(m) },
+    { title: t('columns.scope'), key: 'scope', width: 180, render: (_, m) => scope(m) },
     {
       title: t('columns.status'),
       align: 'center' as const,
@@ -116,7 +117,7 @@ export function MembersTab({
     {
       key: 'actions',
       align: 'center',
-      width: 320,
+      width: 460,
       className: 'uz-cell--actions',
       render: (_, m) => rowActions(m),
     },
@@ -132,7 +133,7 @@ export function MembersTab({
         onRowClick={(m) => {
           if (!m.isOwner && ACTIONS[m.status].includes('edit')) setDrawer(m);
         }}
-        scrollX={1100}
+        scrollX={1200}
         // on a phone the action tiles take their own line under the member
         renderMobile={(m) => (
           <Flex vertical gap={8}>

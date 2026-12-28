@@ -37,7 +37,7 @@
       "suspended_many": "{{count}} приостановлены",
       "suspended_other": "{{count}} приостановлены"
     },
-    "attention": "Требуют действия",
+    "attention": "Нерешённые вопросы",
     "issue": {
       "blocked": "Мерчант заблокирован банком-эквайером",
       "terminalErrors": "Терминалы с ошибкой: {{count}}",

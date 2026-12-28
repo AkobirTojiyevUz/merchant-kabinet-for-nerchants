@@ -1,14 +1,18 @@
-import { ErrorScreen, feedback, PageHeader } from '@uzcard/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { ErrorScreen, feedback, PageHeader, useAction } from '@uzcard/ui';
 import { Alert, Button, Flex, Skeleton } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
+import { terminalQueries, terminalsApi } from '@/features/terminals/api';
+import { NewTerminalsModal } from '@/features/terminals/components/NewTerminals';
 import { ReviewModal } from '@/features/terminals/components/ReviewModal';
 import { useTerminalRights } from '@/features/terminals/hooks';
 import { canConnect } from '@/features/terminals/status';
 import type { ChangeRequest } from '@/features/terminals/types';
 import { ComingSoon } from '@/shared/ui/ComingSoon';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
+import { useMerchantId } from '@/shared/session/useSession';
 import { isInstallment, type ProductCode } from '@/shared/types/domain';
 import { IslamicConnect } from './components/IslamicConnect';
 import { ProductTerminals } from './components/ProductTerminals';
@@ -30,6 +34,18 @@ function ProductView({ code }: { code: ProductCode }) {
   const leave = () => void navigate('/cabinet/products');
   const [wizard, setWizard] = useState(false);
   const [review, setReview] = useState<ChangeRequest | null>(null);
+  const [freshOpen, setFreshOpen] = useState(false);
+  const merchantId = useMerchantId();
+  const queryClient = useQueryClient();
+  /** Asks the acquirer for new terminals first: the list on the page may be older than what it has. */
+  const search = useAction(async () => {
+    await terminalsApi.sync(merchantId);
+    const [list, fresh] = await Promise.all([
+      queryClient.query({ ...terminalQueries.list(merchantId), staleTime: 0 }),
+      queryClient.query({ ...terminalQueries.fresh(merchantId), staleTime: 0 }),
+    ]);
+    return { items: list.items, fresh: fresh.items.length };
+  });
 
   if (loading || !info) return <Skeleton active paragraph={{ rows: 8 }} />;
 
@@ -37,11 +53,15 @@ function ProductView({ code }: { code: ProductCode }) {
   const showWizard = hasOfferStep(code) && (!connected || wizard);
   const comingSoon = COMING_SOON.includes(code);
 
-  const addTerminals = () => {
-    const tids = terminals.filter((x) => canConnect(x, code)).map((x) => x.tid);
-    if (!tids.length) feedback.info(t('allConnected'));
-    else setReview({ action: 'connect', product: code, tids });
-  };
+  const addTerminals = () =>
+    search.mutate(undefined, {
+      onSuccess: ({ items, fresh }) => {
+        const tids = items.filter((x) => canConnect(x, code)).map((x) => x.tid);
+        if (fresh) setFreshOpen(true);
+        else if (tids.length) setReview({ action: 'connect', product: code, tids });
+        else feedback.info(t('allConnected'));
+      },
+    });
 
   const tableAction =
     rights.change &&
@@ -49,7 +69,9 @@ function ProductView({ code }: { code: ProductCode }) {
     (hasOfferStep(code) ? (
       <Button onClick={() => setWizard(true)}>{t('table.connectOthers')}</Button>
     ) : (
-      <Button onClick={addTerminals}>{t('addTerminals')}</Button>
+      <Button loading={search.isPending} onClick={addTerminals}>
+        {t('addTerminals')}
+      </Button>
     ));
 
   const table = (
@@ -111,6 +133,12 @@ function ProductView({ code }: { code: ProductCode }) {
         body
       )}
       <ReviewModal request={review} onClose={() => setReview(null)} onDone={leave} />
+      <NewTerminalsModal
+        open={freshOpen}
+        product={code}
+        branches={branches}
+        onClose={() => setFreshOpen(false)}
+      />
     </>
   );
 }

@@ -25,6 +25,7 @@ import {
 } from './api';
 import { notificationPath } from './links';
 import styles from './Notifications.module.css';
+import { useActionableCount } from './useActionableCount';
 import { notificationTone, useNotificationText } from './useNotificationText';
 
 function NotificationRow({
@@ -74,19 +75,17 @@ export function NotificationsPage() {
   const { t } = useTranslation('notifications');
   const navigate = useNavigate();
   const merchantId = useMerchantId();
-  const { access, merchant, refreshContext } = useSession();
-  // the menu badge counts what needs an action: the page opens on the same list, so the numbers match
+  const { access, merchant } = useSession();
+  const actionable = useActionableCount();
+  // the menu badge counts what needs an action: the page opens on that list
   const [filter, setFilter] = useState<NotificationFilter>(() =>
-    merchant?.counters.notifications ? 'actionable' : 'all',
+    (actionable ?? merchant?.counters.notifications) ? 'actionable' : 'all',
   );
   const query = useQuery(notificationQueries.list(merchantId, filter));
 
   const after = { invalidate: [notificationKeys.all(merchantId)] };
-  const markRead = useAction(
-    (id: string) => notificationsApi.markRead(merchantId, id).then(refreshContext),
-    after,
-  );
-  const markAll = useAction(() => notificationsApi.markAllRead(merchantId).then(refreshContext), {
+  const markRead = useAction((id: string) => notificationsApi.markRead(merchantId, id), after);
+  const markAll = useAction(() => notificationsApi.markAllRead(merchantId), {
     ...after,
     success: t('allRead'),
   });
@@ -118,7 +117,7 @@ export function NotificationsPage() {
           tabs={NOTIFICATION_FILTERS.map((f) => ({
             key: f,
             label: t(`filters.${f}`),
-            count: f === 'all' || !counts ? undefined : counts[f],
+            count: f === 'all' ? undefined : f === 'actionable' ? actionable : counts?.unread,
           }))}
           value={filter}
           onChange={setFilter}

@@ -32,6 +32,8 @@ export function NewTerminalsCard({ count, onOpen }: { count: number; onOpen: () 
 
 interface ModalProps {
   open: boolean;
+  /** Ticked at the start; BNPL by default. */
+  product?: ProductCode;
   branches: BranchOption[];
   onClose: () => void;
 }
@@ -42,7 +44,7 @@ const NEW_BRANCH = 'new';
 type ModalValues = Pick<NewTerminalsConnect, 'products'> & { branchId: string };
 
 /** Connect freshly found terminals: products, branch and one signature. */
-export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
+export function NewTerminalsModal({ open, product = 'bnpl', branches, onClose }: ModalProps) {
   const { t } = useTranslation(['terminals', 'products', 'ui']);
   const navigate = useNavigate();
   const productName = useProductName();
@@ -133,7 +135,7 @@ export function NewTerminalsModal({ open, branches, onClose }: ModalProps) {
             layout="vertical"
             requiredMark={false}
             initialValues={{
-              products: (['bnpl'] satisfies ProductCode[]).filter(canConnectProduct),
+              products: [product].filter(canConnectProduct),
               branchId: branches[0]?.id ?? NEW_BRANCH,
             }}
             onFinish={submit}

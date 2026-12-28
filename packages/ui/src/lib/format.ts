@@ -70,7 +70,7 @@ export function phoneInputMask(raw: string) {
   return `+${parts.filter(Boolean).join(' ')}`;
 }
 
-export const UZ_PHONE_PATTERN = /^\+?998[\s-]?\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}$/;
+export const UZ_PHONE_PATTERN = /^\+?998[\s-]?[2-9]\d[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}$/;
 
 export const normalizePhone = (phone: string) => phone.replace(/\D/g, '');
 

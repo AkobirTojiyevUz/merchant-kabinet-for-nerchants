@@ -1,13 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
-import { Skeleton } from 'antd';
+import { Alert, Button, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { registrationQueries } from '../api';
 import styles from '../registration.module.css';
 
 /** Tariff facts from the server — rate, buyer terms, payout. Rendered as tiles or as label/value rows. */
 export function TariffFacts({ layout }: { layout: 'tiles' | 'rows' }) {
-  const { t } = useTranslation('registration');
-  const { data: tariff } = useQuery(registrationQueries.tariff());
+  const { t } = useTranslation(['registration', 'common']);
+  const { data: tariff, error, isFetching, refetch } = useQuery(registrationQueries.tariff());
+  if (error && !tariff) {
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        title={t('facts.failed')}
+        action={
+          <Button size="small" loading={isFetching} onClick={() => void refetch()}>
+            {t('common:eds.retry')}
+          </Button>
+        }
+      />
+    );
+  }
   if (!tariff) return <Skeleton active paragraph={{ rows: 2 }} title={false} />;
 
   const facts = [

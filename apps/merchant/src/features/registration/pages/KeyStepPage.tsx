@@ -1,8 +1,8 @@
 import { CopyOutlined, WarningFilled } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, describeError, feedback, Pill } from '@uzcard/ui';
-import { Alert, Button, Card, Flex, Skeleton, Typography } from 'antd';
-import { useState } from 'react';
+import { Alert, Button, Card, Flex, Skeleton, Spin, Typography } from 'antd';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { edsApi } from '@/shared/eds/api';
@@ -22,6 +22,46 @@ import styles from '../registration.module.css';
 
 const NEEDS = ['key', 'contacts', 'requisites'] as const;
 const TROUBLES = ['noEimzo', 'blocked', 'noKey', 'expired'] as const;
+
+const EIMZO_SITE = 'https://e-imzo.soliq.uz';
+
+/** Without E-IMZO the refusal comes in a second or two; a longer wait means a question is left unanswered. */
+const SLOW_MS = 4_000;
+
+/**
+ * E-IMZO is being looked for. The browser may be asking to let the site reach this computer, and the
+ * socket waits for that answer: it stays open, so that «Allow» continues by itself, and the page says why.
+ */
+function EimzoSearch() {
+  const { t } = useTranslation(['registration', 'common']);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (slow) {
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        title={t('key.slowTitle')}
+        description={t('key.slowText')}
+        action={
+          <Button size="small" href={EIMZO_SITE} target="_blank" rel="noreferrer">
+            {t('key.download')}
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <Flex align="center" gap={12} role="status">
+      <Spin size="small" />
+      <Typography.Text>{t('common:eds.searchingKeys')}</Typography.Text>
+    </Flex>
+  );
+}
 
 type Organisation = { org: string; taxId: string };
 
@@ -76,13 +116,36 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
     }
   };
 
-  if (available.isPending || (available.data && certs.isPending))
-    return <Skeleton active paragraph={{ rows: 4 }} />;
+  if (available.isPending || (available.data && certs.isPending)) return <EimzoSearch />;
 
   const unusable = available.error ?? certs.error;
-  if (unusable) return <Alert type="warning" showIcon title={t(`common:${edsErrorKey(unusable)}`)} />;
-  if (!available.data) {
-    return <Alert type="warning" showIcon title={t('key.noEimzoTitle')} description={t('key.noEimzoText')} />;
+  if (unusable || !available.data) {
+    return (
+      <Alert
+        type="warning"
+        showIcon
+        title={unusable ? t(`common:${edsErrorKey(unusable)}`) : t('key.noEimzoTitle')}
+        description={
+          <Flex vertical gap={12}>
+            {!unusable && t('key.noEimzoText')}
+            <Flex gap={8} wrap>
+              <Button
+                type="primary"
+                loading={available.isFetching || certs.isFetching}
+                onClick={() => void (available.data ? certs : available).refetch()}
+              >
+                {t('common:eds.retry')}
+              </Button>
+              {!unusable && (
+                <Button href={EIMZO_SITE} target="_blank" rel="noreferrer">
+                  {t('key.download')}
+                </Button>
+              )}
+            </Flex>
+          </Flex>
+        }
+      />
+    );
   }
 
   return (
@@ -106,7 +169,7 @@ function KeyChooser({ agent, onStarted, onExists }: ChooserProps) {
         <Alert
           type="warning"
           showIcon
-          title={t('key.trouble.noKey.title')}
+          title={t('key.noKeyTitle')}
           description={t('key.needKey')}
           action={
             <Button size="small" loading={certs.isFetching} onClick={() => void certs.refetch()}>

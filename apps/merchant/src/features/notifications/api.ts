@@ -14,7 +14,15 @@ export interface NotificationList {
 export const notificationsApi = {
   /** `link` is a ready cabinet route (`/cabinet/terminals?tid=…`), or null when there is nowhere to go. */
   list: (merchantId: string, filter: NotificationFilter) =>
-    unwrap(http.get<NotificationList>(merchantPath(merchantId, '/notifications'), { params: { filter } })),
+    unwrap(
+      http.get<NotificationList>(merchantPath(merchantId, '/notifications'), { params: { filter } }),
+    ).then((list) => {
+      if (filter !== 'actionable') return list;
+      // the tab promises only what still needs an action, whatever else the answer carries
+      const items = list.items.filter((n) => n.actionable);
+      const actionable = list.counts.actionable - (list.items.length - items.length);
+      return { items, counts: { ...list.counts, actionable } };
+    }),
   markRead: (merchantId: string, id: string) =>
     unwrap(http.post<void>(merchantPath(merchantId, `/notifications/${id}/read`))),
   markAllRead: (merchantId: string) =>

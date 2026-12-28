@@ -182,6 +182,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
   };
 
   const watched = values ?? initial;
+  const hoursText = watched.hours && labels.hours(watched.hours);
 
   const onPlace = (address: string, picked: boolean) => {
     const place = placeFromAddress(address);
@@ -260,7 +261,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
       <Form<BranchFormValues>
         form={form}
         layout="vertical"
-        requiredMark={false}
+        scrollToFirstError={{ block: 'center' }}
         initialValues={initial}
         onFinish={submit}
         onFinishFailed={({ errorFields }) => {
@@ -302,6 +303,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     <Form.Item
                       name="city"
                       label={t('form.city')}
+                      rules={[{ required: true, message: t('form.cityRequired') }]}
                       validateStatus={cityMismatch ? 'warning' : undefined}
                       help={cityMismatch ? mismatchHelp('city') : undefined}
                     >
@@ -315,6 +317,7 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                     <Form.Item
                       name="district"
                       label={t('form.district')}
+                      rules={[{ required: true, message: t('form.districtRequired') }]}
                       validateStatus={districtMismatch ? 'warning' : undefined}
                       help={districtMismatch ? mismatchHelp('district') : undefined}
                     >
@@ -386,6 +389,10 @@ function BranchForm({ branch, options }: { branch: Branch | null; options: Termi
                 <Form.Item name="hours" noStyle>
                   <HoursField />
                 </Form.Item>
+                {/* the same line as in the branch list, so the two are easy to compare */}
+                <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0', fontSize: 13 }}>
+                  {hoursText ? t('form.hoursShown', { hours: hoursText }) : t('form.hoursEmpty')}
+                </Typography.Paragraph>
               </Section>
 
               <Section title={t('photos.title')}>

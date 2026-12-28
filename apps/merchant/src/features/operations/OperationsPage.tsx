@@ -28,17 +28,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cabinetPath } from '@/app/sections';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
-import { INSTALLMENT_PRODUCTS, type InstallmentProduct } from '@/shared/types/domain';
+import { INSTALLMENT_PRODUCTS } from '@/shared/types/domain';
 import { operationQueries, operationsApi } from './api';
 import { OperationsList } from './OperationsList';
 import { OpsUnavailable } from './OpsUnavailable';
-import {
-  OPERATION_STATUSES,
-  PERIOD_PRESETS,
-  type OperationFilters,
-  type OperationStatus,
-  type PeriodPreset,
-} from './types';
+import { OPERATION_STATUSES, PERIOD_PRESETS, type OperationFilters, type PeriodPreset } from './types';
 
 const DEFAULTS = {
   period: '30',
@@ -53,7 +47,21 @@ const DEFAULTS = {
   pageSize: 20,
 };
 
-const orUndefined = <T extends string>(value: string) => (value || undefined) as T | undefined;
+const orUndefined = (value: string) => value || undefined;
+
+/** A value typed into the address that the server does not know counts as no filter. */
+const known = <T extends string>(options: readonly T[], value: string) => options.find((o) => o === value);
+
+const DAY = 'YYYY-MM-DD';
+
+/** Dates of «Свой период»: the last 30 days until the user picks their own. */
+function customRange(from: string, to: string) {
+  const valid = dayjs(from, DAY).isValid() && dayjs(to, DAY).isValid() && from <= to;
+  return valid ? { from, to } : { from: dayjs().subtract(29, 'day').format(DAY), to: dayjs().format(DAY) };
+}
+
+const positive = (value: number, fallback: number) =>
+  Number.isInteger(value) && value > 0 ? value : fallback;
 
 export function OperationsPage() {
   const { t } = useTranslation(['operations', 'common']);
@@ -67,17 +75,19 @@ export function OperationsPage() {
     if (rrn !== raw.rrn) setFilters({ rrn });
   }, [rrn, raw.rrn, setFilters]);
 
+  const period = known(PERIOD_PRESETS, raw.period) ?? (DEFAULTS.period as PeriodPreset);
+  const product = known(INSTALLMENT_PRODUCTS, raw.product);
+  const status = known(OPERATION_STATUSES, raw.status);
   const filters: OperationFilters = {
-    period: raw.period as PeriodPreset,
-    from: orUndefined(raw.from),
-    to: orUndefined(raw.to),
+    period,
+    ...(period === 'custom' && customRange(raw.from, raw.to)),
     branchId: orUndefined(raw.branchId),
     tid: orUndefined(raw.tid),
-    product: orUndefined<InstallmentProduct>(raw.product),
-    status: orUndefined<OperationStatus>(raw.status),
+    product,
+    status,
     rrn: orUndefined(raw.rrn),
-    page: raw.page,
-    pageSize: raw.pageSize,
+    page: positive(raw.page, 1),
+    pageSize: Math.min(positive(raw.pageSize, DEFAULTS.pageSize), 100),
   };
 
   const query = useQuery(operationQueries.list(merchantId, filters));
@@ -110,8 +120,8 @@ export function OperationsPage() {
           { key: '', label: t('statusAll') },
           ...OPERATION_STATUSES.map((s) => ({ key: s, label: t(`common:status.operation.${s}`) })),
         ]}
-        value={raw.status}
-        onChange={(status) => setFilters({ status })}
+        value={status ?? ''}
+        onChange={(next) => setFilters({ status: next })}
       />
       <FilterBar
         search={rrnInput}
@@ -121,11 +131,16 @@ export function OperationsPage() {
         <Select
           aria-label={t('filters.period')}
           value={filters.period}
-          onChange={(period) => setFilters({ period, from: '', to: '' })}
+          onChange={(next) =>
+            setFilters({
+              period: next,
+              ...(next === 'custom' ? customRange('', '') : { from: '', to: '' }),
+            })
+          }
           options={PERIOD_PRESETS.map((p) => ({ value: p, label: t(`periods.${p}`) }))}
           style={{ width: 150 }}
         />
-        {filters.period === 'custom' && (
+        {period === 'custom' && (
           <DatePicker.RangePicker
             aria-label={t('filters.dates')}
             format="DD.MM.YYYY"
@@ -164,8 +179,8 @@ export function OperationsPage() {
         />
         <Select
           aria-label={t('filters.product')}
-          value={raw.product}
-          onChange={(product) => setFilters({ product })}
+          value={product ?? ''}
+          onChange={(next) => setFilters({ product: next })}
           popupMatchSelectWidth={false}
           options={[
             { value: '', label: t('filters.allProducts') },
@@ -181,7 +196,9 @@ export function OperationsPage() {
     <div className="page">
       <PageHeader
         title={access.scoped ? t('titleScoped', { branch: membership?.scopeLabel ?? '' }) : t('title')}
-        description={access.scoped ? t('subtitleScoped', { date: asOf }) : t('subtitle', { date: asOf })}
+        description={
+          asOf && (access.scoped ? t('subtitleScoped', { date: asOf }) : t('subtitle', { date: asOf }))
+        }
         extra={
           access.has('export') && (
             <Button
@@ -231,12 +248,15 @@ export function OperationsPage() {
             value={sum(data.totals.refundAmount)}
             hint={t('stats.refundsHint', { count: data.totals.refundCount })}
           />
-          <StatCard
-            icon={<WalletOutlined />}
-            hue="violet"
-            label={t('stats.net')}
-            value={sum(data.totals.netAmount)}
-          />
+          {/* with only refunds or cancellations listed there are no sales to subtract from */}
+          {status !== 'refund' && status !== 'cancel' && (
+            <StatCard
+              icon={<WalletOutlined />}
+              hue="violet"
+              label={t('stats.net')}
+              value={sum(data.totals.netAmount)}
+            />
+          )}
         </StatGrid>
       )}
 

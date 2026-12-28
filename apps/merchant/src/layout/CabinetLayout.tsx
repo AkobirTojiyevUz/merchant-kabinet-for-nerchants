@@ -16,16 +16,18 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { cabinetPath, NAV_GROUP_ORDER, SECTIONS, type SectionKey } from '@/app/sections';
 import { features } from '@/config/env';
+import { useActionableCount } from '@/features/notifications/useActionableCount';
 import { SupportChat } from '@/features/support/SupportChat';
 import { useSession } from '@/shared/session/useSession';
 import { EntitySwitcher } from './EntitySwitcher';
 import { MerchantBanner } from './MerchantBanner';
 
-function useNav(): NavGroup[] {
+function useNav(notifications: number | undefined): NavGroup[] {
   const { t } = useTranslation('common');
   const { access, merchant } = useSession();
 
   return useMemo(() => {
+    const counters = { notifications, terminalsAttention: merchant?.counters.terminalsAttention };
     const visible = SECTIONS.filter((s) => s.visible(access));
     return NAV_GROUP_ORDER.map((group) => ({
       key: group,
@@ -33,7 +35,7 @@ function useNav(): NavGroup[] {
       items: visible
         .filter((s) => (access.scoped ? (s.group.scoped ?? s.group.full) : s.group.full) === group)
         .map((s) => {
-          const badge = (s.badge && merchant?.counters[s.badge]) || undefined;
+          const badge = (s.badge && counters[s.badge]) || undefined;
           return {
             path: `/cabinet/${s.path}`,
             icon: s.icon,
@@ -44,7 +46,7 @@ function useNav(): NavGroup[] {
           };
         }),
     })).filter((g) => g.items.length);
-  }, [access, merchant, t]);
+  }, [access, merchant, notifications, t]);
 }
 
 /** Everyday sections, in the order of the phone's bottom bar; the rest stay in «Меню». */
@@ -66,14 +68,13 @@ export function CabinetLayout() {
   const { t } = useTranslation(['common', 'ui']);
   const navigate = useNavigate();
   const { me, membership, merchant, access, signOut } = useSession();
-  const nav = useNav();
+  const actionable = useActionableCount();
+  const nav = useNav(actionable);
   const phoneTabs = usePhoneTabs(nav);
   const phone = useMediaQuery(PHONE_QUERY);
 
   const role = membership?.systemRole ? t(`role.${membership.systemRole}`) : (membership?.roleName ?? '');
   const support = merchant?.support;
-  /** Unread notifications that need an action — not every unread one. */
-  const actionable = merchant?.counters.notifications ?? 0;
 
   return (
     <AppShell

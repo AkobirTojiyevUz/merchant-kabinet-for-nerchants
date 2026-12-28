@@ -75,23 +75,29 @@ function send<T extends CapiwsAnswer>(command: object, timeoutMs = TIMEOUT_MS): 
       settled = true;
       window.clearTimeout(timer);
       socket.close();
-      const answer = JSON.parse(event.data) as T;
+      let answer: T;
+      try {
+        answer = JSON.parse(event.data) as T;
+      } catch {
+        reject(new CapiwsCallError('E-IMZO sent an unreadable answer'));
+        return;
+      }
       if (answer.success) resolve(answer);
       else reject(new CapiwsCallError(answer.reason ?? 'E-IMZO error'));
     };
     socket.onclose = (event) => {
       window.clearTimeout(timer);
-      if (!settled && event.code !== 1000) reject(new CapiwsConnectionError(event.code));
+      if (settled) return;
+      // closed politely but without an answer: E-IMZO is there, the call still has to end
+      reject(event.code === 1000 ? new CapiwsTimeoutError() : new CapiwsConnectionError(event.code));
     };
   });
 }
 
 export const capiws = {
-  version: () =>
-    send<CapiwsAnswer & { major: string; minor: string }>({ name: 'version' }, QUICK_TIMEOUT_MS),
+  version: () => send<CapiwsAnswer & { major: string; minor: string }>({ name: 'version' }, QUICK_TIMEOUT_MS),
   /** Flat list `[domain, key, domain, key, …]`; E-IMZO picks the pair for the page's host. */
-  apikey: (domainsAndKeys: string[]) =>
-    send({ name: 'apikey', arguments: domainsAndKeys }, QUICK_TIMEOUT_MS),
+  apikey: (domainsAndKeys: string[]) => send({ name: 'apikey', arguments: domainsAndKeys }, QUICK_TIMEOUT_MS),
   call: <T extends CapiwsAnswer>(plugin: string, name: string, args?: unknown[], timeoutMs?: number) =>
     send<T>({ plugin, name, ...(args && { arguments: args }) }, timeoutMs),
 };

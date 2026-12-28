@@ -56,7 +56,8 @@
     "termsValue": "Kassada {{pos}} oy · QR orqali {{qr}}",
     "and": "va",
     "payout": "To‘lov",
-    "payoutValue": "Ekvayer, ertasi kuni"
+    "payoutValue": "Ekvayer, ertasi kuni",
+    "failed": "Shartlarni yuklab bo‘lmadi"
   },
   "steps": {
     "sign": "ERI imzosi",
@@ -80,7 +81,11 @@
     "copyLink": "Havoladan nusxa olish",
     "linkCopied": "Havola nusxalandi — uni buxgalterga yuboring",
     "noEimzoTitle": "E-IMZO topilmadi",
-    "noEimzoText": "E-IMZO’ni o‘rnating va sahifani yangilang. ERI kaliti shu kompyuterga ulangan bo‘lishi kerak.",
+    "noEimzoText": "E-IMZO’ni o‘rnating yoki ishga tushiring va «Qayta urinish» tugmasini bosing. ERI kaliti shu kompyuterda bo‘lishi kerak.",
+    "noKeyTitle": "Kalit topilmadi",
+    "download": "E-IMZO’ni yuklab olish",
+    "slowTitle": "E-IMZO hozircha javob bermayapti",
+    "slowText": "Brauzer yoki E-IMZO shu sayt uchun ruxsat so‘rayotgan bo‘lsa — ruxsat bering, sahifa o‘zi davom etadi. E-IMZO o‘rnatilmagan bo‘lsa, uni o‘rnating va ishga tushiring.",
     "needsTitle": "Nima kerak bo‘ladi",
     "needs": {
       "key": "Shu kompyuterda tashkilot yoki YaTT ERI kaliti (E-IMZO)",
@@ -90,19 +95,19 @@
     "troubleTitle": "Nimadir chiqmadimi?",
     "trouble": {
       "noEimzo": {
-        "title": "E-IMZO topilmadi",
-        "text": "E-IMZO’ni o‘rnating va sahifani yangilang."
+        "title": "E-IMZO topilmasa",
+        "text": "E-IMZO’ni o‘rnating yoki ishga tushiring va sahifani yangilang."
       },
       "blocked": {
-        "title": "Brauzer E-IMZO’ga ulamayapti",
+        "title": "Brauzer E-IMZO’ga ulamasa",
         "text": "Manzil chapidagi belgi → «Sayt sozlamalari» → «Shu qurilmadagi ilovalar» → «Ruxsat berish»."
       },
       "noKey": {
-        "title": "Kalit topilmadi",
+        "title": "Kalit topilmasa",
         "text": "USB-kalitni ulang yoki havolani buxgalter kompyuterida oching."
       },
       "expired": {
-        "title": "Sertifikat muddati tugagan",
+        "title": "Sertifikat muddati tugagan bo‘lsa",
         "text": "Kalitni ERI ro‘yxatga olish markazida uzaytiring va qayting."
       }
     },

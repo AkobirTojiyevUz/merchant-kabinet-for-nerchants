@@ -68,9 +68,13 @@ async function version() {
   try {
     return await capiws.version();
   } catch (e) {
-    // a refused socket looks like a missing E-IMZO; tell the two apart when the browser itself said no
-    if (e instanceof CapiwsConnectionError && (await localAccessState()) === 'denied')
-      throw new EdsError('blocked', e.message);
+    // a refused socket looks like a missing E-IMZO; tell the two apart when the browser itself said no,
+    // or when the socket never opened because the browser's question was left unanswered
+    if (e instanceof CapiwsConnectionError) {
+      const access = await localAccessState();
+      if (access === 'denied' || (access === 'prompt' && e.closeCode === null))
+        throw new EdsError('blocked', e.message);
+    }
     throw e;
   }
 }

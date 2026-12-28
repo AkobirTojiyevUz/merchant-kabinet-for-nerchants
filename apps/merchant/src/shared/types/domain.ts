@@ -105,7 +105,7 @@ export interface MerchantContext {
   } | null;
   /**
    * `notifications` — unread ones that need an action (not every unread one); null when the
-   * notification service did not answer.
+   * notification service did not answer. Not for display: the list has its own count, see `useActionableCount`.
    */
   counters: { notifications: number | null; terminalsAttention: number };
   /** Every catalogue product by code; null while product states are unknown. */

@@ -90,6 +90,8 @@ export function OperationsList({ page, loading, error, onRetry, onPage, toolbar 
   if (error && !page) {
     return (
       <Panel>
+        {/* the filters stay: another choice may be what brings the list back */}
+        {toolbar}
         <Result
           status="warning"
           title={t('ui:state.loadFailed')}

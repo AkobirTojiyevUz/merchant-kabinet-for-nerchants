@@ -27,7 +27,7 @@
       "suspended_one": "{{count}} tasi to‘xtatilgan",
       "suspended_other": "{{count}} tasi to‘xtatilgan"
     },
-    "attention": "Amal talab qiladi",
+    "attention": "Hal qilinmagan masalalar",
     "issue": {
       "blocked": "Merchant ekvayer bank tomonidan bloklangan",
       "terminalErrors": "Xatoli terminallar: {{count}}",

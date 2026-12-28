@@ -13,8 +13,8 @@ import {
   useUrlFilters,
   ViewTabs,
 } from '@uzcard/ui';
-import { Button, Flex, type TableProps } from 'antd';
-import { useEffect, useState } from 'react';
+import { Button, Flex, Select, type TableProps } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMerchantId, useSession } from '@/shared/session/useSession';
@@ -26,7 +26,7 @@ import { ImportModal } from './components/ImportModal';
 import { BRANCH_FILTERS, type BranchFilter } from './types';
 import { useBranchLabels } from './useBranchLabels';
 
-const DEFAULTS = { q: '', filter: 'all' };
+const DEFAULTS = { q: '', filter: 'all', city: '', district: '' };
 
 export function BranchesPage() {
   const { t } = useTranslation('branches');
@@ -46,6 +46,23 @@ export function BranchesPage() {
 
   const filter = filters.filter as BranchFilter;
   const query = useQuery(branchQueries.list(merchantId, { q: filters.q || undefined, filter }));
+
+  // the list comes whole, so the place is filtered here; only places that have branches are offered
+  const items = query.data?.items;
+  const cities = useMemo(() => [...new Set((items ?? []).flatMap((b) => (b.city ? [b.city] : [])))], [items]);
+  const districts = useMemo(
+    () => [
+      ...new Set((items ?? []).flatMap((b) => (b.city === filters.city && b.district ? [b.district] : []))),
+    ],
+    [items, filters.city],
+  );
+  const rows = items?.filter(
+    (b) =>
+      (!filters.city || b.city === filters.city) &&
+      (!filters.city || !filters.district || b.district === filters.district),
+  );
+  const withChosen = (values: string[], chosen: string) =>
+    chosen && !values.includes(chosen) ? [...values, chosen] : values;
 
   const restore = useAction((id: string) => branchesApi.restore(merchantId, id), {
     invalidate: [branchKeys.all(merchantId)],
@@ -182,7 +199,7 @@ export function BranchesPage() {
       <DataTable<Branch>
         rowKey="id"
         columns={columns}
-        rows={query.data?.items}
+        rows={rows}
         loading={query.isFetching && !query.data}
         onRowClick={openRow}
         toolbar={
@@ -196,7 +213,34 @@ export function BranchesPage() {
               value={filter}
               onChange={(value) => setFilters({ filter: value })}
             />
-            <FilterBar search={search} onSearch={setSearch} searchPlaceholder={t('search')} />
+            <FilterBar search={search} onSearch={setSearch} searchPlaceholder={t('search')}>
+              <Select
+                aria-label={t('form.city')}
+                value={filters.city}
+                onChange={(city) => setFilters({ city, district: '' })}
+                popupMatchSelectWidth={false}
+                options={[
+                  { value: '', label: t('allCities') },
+                  ...withChosen(cities, filters.city).map((c) => ({ value: c, label: labels.city(c) })),
+                ]}
+                style={{ width: 180 }}
+              />
+              <Select
+                aria-label={t('form.district')}
+                value={filters.city ? filters.district : ''}
+                onChange={(district) => setFilters({ district })}
+                disabled={!filters.city}
+                popupMatchSelectWidth={false}
+                options={[
+                  { value: '', label: t('allDistricts') },
+                  ...withChosen(districts, filters.district).map((d) => ({
+                    value: d,
+                    label: labels.district(filters.city, d),
+                  })),
+                ]}
+                style={{ width: 190 }}
+              />
+            </FilterBar>
           </>
         }
         renderMobile={(b) => (
@@ -214,6 +258,7 @@ export function BranchesPage() {
             compact
             action={
               filter === 'all' &&
+              !filters.city &&
               !search && (
                 <Button
                   type="primary"

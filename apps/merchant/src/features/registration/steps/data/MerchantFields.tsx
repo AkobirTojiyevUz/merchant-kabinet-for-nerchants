@@ -1,7 +1,7 @@
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 import { feedback, initials } from '@uzcard/ui';
 import { Button, Flex, Form, Input, Upload } from 'antd';
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { taxIdTypeOf, type TaxIdType } from '@/shared/taxId';
 import { CategorySelect } from '@/shared/categories/CategorySelect';
@@ -49,6 +49,8 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
   const { t } = useTranslation(['registration', 'ui']);
   const form = Form.useFormInstance<RegistrationForm>();
   const brand = Form.useWatch('brand', form) ?? '';
+  const preview = useMemo(() => logo && URL.createObjectURL(logo), [logo]);
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   return (
     <Form.Item
@@ -67,9 +69,13 @@ function LogoField({ preparedLabel, value: logo, onChange }: LogoProps) {
       }
     >
       <Flex align="center" gap={12}>
-        <span className={styles.logo} aria-hidden>
-          {preparedLabel ?? initials(brand || '—')}
-        </span>
+        {preview ? (
+          <img className={`${styles.logo} ${styles.logoImage}`} src={preview} alt={t('data.logo.label')} />
+        ) : (
+          <span className={styles.logo} aria-hidden>
+            {preparedLabel ?? initials(brand || '—')}
+          </span>
+        )}
         <Upload
           accept={LOGO_TYPES.join(',')}
           showUploadList={false}
