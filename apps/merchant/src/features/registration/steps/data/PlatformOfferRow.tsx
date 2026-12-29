@@ -10,6 +10,7 @@ import styles from '../../registration.module.css';
 export function PlatformOfferRow() {
   const { t, i18n } = useTranslation(['registration', 'common']);
   const offer = useQuery(registrationQueries.platformOffer());
+  const failed = offer.isError && !offer.data;
 
   return (
     <div className={styles.offer}>
@@ -26,7 +27,7 @@ export function PlatformOfferRow() {
             </div>
           )}
         </div>
-        {offer.isError ? (
+        {failed ? (
           <Button type="link" size="small" loading={offer.isFetching} onClick={() => void offer.refetch()}>
             {t('offers.retry')}
           </Button>
@@ -47,7 +48,7 @@ export function PlatformOfferRow() {
           </Button>
         )}
       </Flex>
-      {offer.isError && (
+      {failed && (
         <Typography.Text type="danger" className={styles.offerError} role="alert">
           {describeError(offer.error)}
         </Typography.Text>

@@ -1,7 +1,9 @@
 import { CheckCircleFilled } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
 import { Button, Card, Checkbox, Flex, Form, Progress, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { TaxIdType } from '@/shared/taxId';
+import { registrationQueries } from '../../api';
 import type { FormField, RequiredField } from '../../lib/readiness';
 import { goToField, type FieldErrors } from '../../lib/useFieldErrors';
 import styles from '../../registration.module.css';
@@ -71,6 +73,7 @@ function FieldsProgress({ fields, missing, errors, context }: Omit<Props, 'submi
  */
 export function OffersPanel({ submitting, signedBy, onDecline, ...progress }: Props) {
   const { t } = useTranslation('registration');
+  const offer = useQuery(registrationQueries.platformOffer());
   const left = progress.missing.filter((f) => f !== 'accepted').length;
   const offerError = progress.errors.errorOf('accepted');
 
@@ -86,7 +89,8 @@ export function OffersPanel({ submitting, signedBy, onDecline, ...progress }: Pr
           <PlatformOfferRow />
           <div data-field="accepted">
             <Form.Item name="accepted" valuePropName="checked" noStyle>
-              <Checkbox>{t('offers.accept')}</Checkbox>
+              {/* nobody accepts a text they cannot open */}
+              <Checkbox disabled={!offer.data}>{t('offers.accept')}</Checkbox>
             </Form.Item>
             {offerError && (
               <Typography.Text type="danger" className={styles.offerError}>
