@@ -269,9 +269,9 @@
   "offers": {
     "title": "Oferta",
     "read": "O‘qish",
-    "hide": "Yashirish",
-    "textPlaceholder": "[OFERTA MATNI — yuristlardan]",
-    "summary": "Kabinet, ma’lumotlar, topshiriq · v1.0",
+    "retry": "Qayta urinish",
+    "summary": "Kabinet, ma’lumotlar, topshiriq",
+    "version": "{{version}}-versiya · {{date}} dan amal qiladi",
     "accept": "Platforma ofertasini o‘qib chiqdim va qabul qilaman"
   },
   "hint": {

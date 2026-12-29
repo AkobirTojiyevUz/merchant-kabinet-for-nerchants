@@ -43,6 +43,7 @@
   "sessions": {
     "title": "Faol seanslar",
     "current": "Shu seans",
+    "automated": "API yoki skript (brauzer emas)",
     "endOthers": "Boshqalarini yakunlash",
     "endOthersConfirm": "Shu seansdan boshqa barcha seanslar yakunlansinmi?",
     "ended": "Boshqa seanslar yakunlandi",

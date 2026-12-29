@@ -1,9 +1,9 @@
-import { DesktopOutlined } from '@ant-design/icons';
+import { ApiOutlined, DesktopOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import { Caption, ConfirmButton, formatDate, joinMeta, Pill, QueryState, useAction } from '@uzcard/ui';
 import { Card, Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { accountApi, sessionsQuery } from './api';
+import { accountApi, sessionsQuery, UNKNOWN_DEVICE } from './api';
 
 export function SessionsCard() {
   const { t } = useTranslation('account');
@@ -33,16 +33,20 @@ export function SessionsCard() {
       <QueryState query={query} skeletonRows={3}>
         {({ sessions }) => (
           <Flex vertical gap={12}>
-            {sessions.map((s) => (
-              <Flex key={s.id} align="center" gap={12}>
-                <DesktopOutlined style={{ fontSize: 18, color: 'var(--color-text-muted)' }} />
-                <Flex vertical style={{ flex: 1 }}>
-                  <Typography.Text strong>{s.device}</Typography.Text>
-                  <Caption>{joinMeta(s.ip, formatDate(s.lastSeenAt, 'dateTime'))}</Caption>
+            {sessions.map((s) => {
+              const automated = s.device === UNKNOWN_DEVICE;
+              const DeviceIcon = automated ? ApiOutlined : DesktopOutlined;
+              return (
+                <Flex key={s.id} align="center" gap={12}>
+                  <DeviceIcon style={{ fontSize: 18, color: 'var(--color-text-muted)' }} />
+                  <Flex vertical style={{ flex: 1 }}>
+                    <Typography.Text strong>{automated ? t('sessions.automated') : s.device}</Typography.Text>
+                    <Caption>{joinMeta(s.ip, formatDate(s.lastSeenAt, 'dateTime'))}</Caption>
+                  </Flex>
+                  {s.current && <Pill tone="info">{t('sessions.current')}</Pill>}
                 </Flex>
-                {s.current && <Pill tone="info">{t('sessions.current')}</Pill>}
-              </Flex>
-            ))}
+              );
+            })}
             {!hasOthers && <Typography.Text type="secondary">{t('sessions.onlyThis')}</Typography.Text>}
           </Flex>
         )}

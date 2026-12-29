@@ -1,11 +1,11 @@
 import { CheckCircleFilled } from '@ant-design/icons';
 import { Button, Card, Checkbox, Flex, Form, Progress, Typography } from 'antd';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TaxIdType } from '@/shared/taxId';
 import type { FormField, RequiredField } from '../../lib/readiness';
 import { goToField, type FieldErrors } from '../../lib/useFieldErrors';
 import styles from '../../registration.module.css';
+import { PlatformOfferRow } from './PlatformOfferRow';
 
 interface Props {
   /** Every required field of this form, in page order. */
@@ -70,8 +70,7 @@ function FieldsProgress({ fields, missing, errors, context }: Omit<Props, 'submi
  * Product offers are not part of registration — they are signed when a product is first connected.
  */
 export function OffersPanel({ submitting, signedBy, onDecline, ...progress }: Props) {
-  const { t } = useTranslation(['registration', 'common']);
-  const [open, setOpen] = useState(false);
+  const { t } = useTranslation('registration');
   const left = progress.missing.filter((f) => f !== 'accepted').length;
   const offerError = progress.errors.errorOf('accepted');
 
@@ -84,18 +83,7 @@ export function OffersPanel({ submitting, signedBy, onDecline, ...progress }: Pr
           <Typography.Title level={5} style={{ margin: 0 }}>
             {t('offers.title')}
           </Typography.Title>
-          <div className={styles.offer}>
-            <Flex justify="space-between" align="center" gap={8}>
-              <div>
-                <Typography.Text strong>{t('common:offerDocument.platform')}</Typography.Text>
-                <div className={styles.hint}>{t('offers.summary')}</div>
-              </div>
-              <Button type="link" size="small" aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? t('offers.hide') : t('offers.read')}
-              </Button>
-            </Flex>
-            {open && <div className={styles.offerText}>{t('offers.textPlaceholder')}</div>}
-          </div>
+          <PlatformOfferRow />
           <div data-field="accepted">
             <Form.Item name="accepted" valuePropName="checked" noStyle>
               <Checkbox>{t('offers.accept')}</Checkbox>

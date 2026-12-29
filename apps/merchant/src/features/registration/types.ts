@@ -75,6 +75,15 @@ export interface RegistrationSession {
   rejectReason: string | null;
 }
 
+/** `GET /registration/platform-offer`: the version in force, public. The id changes with each version. */
+export interface PlatformOffer {
+  id: string;
+  version: string;
+  effectiveFrom: ISODate;
+  /** Languages the PDF exists in. */
+  languages: string[];
+}
+
 /** Tags the server attaches to keys it recognises (shown next to the certificate). */
 export type KeyTag = 'agent';
 

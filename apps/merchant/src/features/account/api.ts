@@ -5,6 +5,7 @@ import type { ISODate, Me } from '@/shared/types/domain';
 
 export interface AccountSession {
   id: string;
+  /** «Chrome · Windows», or `UNKNOWN_DEVICE` when neither browser nor system is recognised. */
   device: string;
   /** `city` is in the contract too, but always null until GeoIP is connected: not shown. */
   ip: string;
@@ -14,6 +15,9 @@ export interface AccountSession {
   lastSeenAt: ISODate;
   current: boolean;
 }
+
+/** What the server sends for a session opened by a script or a tool rather than a browser. */
+export const UNKNOWN_DEVICE = 'API/Automated';
 
 export interface SessionsInfo {
   sessions: AccountSession[];

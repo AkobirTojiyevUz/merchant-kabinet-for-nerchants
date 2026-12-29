@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { unwrap } from '@uzcard/ui';
+import { env } from '@/config/env';
 import { http } from '@/shared/api';
 import type {
   AgentContext,
@@ -11,6 +12,7 @@ import type {
   DeclineReason,
   KeyTag,
   OtpSent,
+  PlatformOffer,
   RegistrationSession,
   Tariff,
 } from './types';
@@ -26,6 +28,7 @@ export const registrationApi = {
   /** Public: who sent the link (404 not found, 422 expired). */
   agentLink: (token: string) =>
     unwrap(http.get<AgentLink>(`/registration/agent-links/${encodeURIComponent(token)}`)),
+  platformOffer: () => unwrap(http.get<PlatformOffer>('/registration/platform-offer')),
   /**
    * `pkcs7` signs an E-IMZO-SERVER challenge; requisites come from its certificate.
    * An open application of the same person is returned instead of a new one — also an approved one,
@@ -54,6 +57,12 @@ export const registrationApi = {
     unwrap(http.post<{ id: string }>('/callback-requests', { storeName, phone })),
 };
 
+/** Public inline PDF, opened by the browser itself: a plain link works on phones and with popups blocked. */
+export const platformOfferUrl = (offer: PlatformOffer, language: string) => {
+  const lang = offer.languages.includes(language) ? language : offer.languages[0];
+  return `${env.apiUrl}/registration/platform-offer/${encodeURIComponent(offer.id)}.pdf${lang ? `?lang=${lang}` : ''}`;
+};
+
 export const registrationKeys = {
   session: (id: string) => ['registration', 'session', id] as const,
 };
@@ -69,6 +78,8 @@ export const registrationQueries = {
       queryFn: () => registrationApi.keyTags(agentToken),
       staleTime: Infinity,
     }),
+  platformOffer: () =>
+    queryOptions({ queryKey: ['registration', 'platform-offer'], queryFn: registrationApi.platformOffer }),
   /** Read once: the link is checked again when the session starts. */
   agentLink: (token: string) =>
     queryOptions({
